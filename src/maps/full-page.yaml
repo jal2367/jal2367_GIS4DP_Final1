@@ -639,6 +639,39 @@ layers:
   # GitHub (Región Metropolitana file). The comuna picked in the dropdown is
   # (or clicked on the map) is drawn thicker and in white; picking it also flies the map there (see
   # src/scripts/comuna-zoom.js).
+  # Collector density per comuna: km of collector network (Sistema Colector)
+  # inside the comuna divided by its built area in 2024 (km per km2 built),
+  # one point per comuna (colector_density.geojson, made by a script). Drawn
+  # as a feathered glowing circle in the collector's violet, its area
+  # proportional to the density (radius ~ sqrt). Off when the page opens.
+  - id: colector-density-glow
+    type: circle
+    layout: { visibility: none }
+    source:
+      type: geojson
+      url: "/data/colector_density.geojson"
+    paint:
+      circle-color: "#9400d3"
+      circle-radius: ["interpolate", ["linear"], ["zoom"], 10, ["*", 32, ["sqrt", ["get", "Density_km_per_km2"]]], 13, ["*", 86, ["sqrt", ["get", "Density_km_per_km2"]]]]
+      circle-blur: 1
+      circle-opacity: 0.55
+      circle-pitch-alignment: map
+    legend: false
+
+  - id: colector-density
+    type: circle
+    layout: { visibility: none }
+    source:
+      type: geojson
+      url: "/data/colector_density.geojson"
+    paint:
+      circle-color: "#9400d3"
+      circle-radius: ["interpolate", ["linear"], ["zoom"], 10, ["*", 17, ["sqrt", ["get", "Density_km_per_km2"]]], 13, ["*", 46, ["sqrt", ["get", "Density_km_per_km2"]]]]
+      circle-blur: 0.55
+      circle-opacity: 0.9
+      circle-pitch-alignment: map
+    legend: false
+
   # Metro-area comunas outside the Province of Santiago (the commuter belt:
   # Puente Alto, San Bernardo, Padre Hurtado, Pirque, Colina, Lampa, Calera
   # de Tango, Buin, Paine, Talagante, Peñaflor), for context: dashed outlines
@@ -715,4 +748,21 @@ layers:
       text-color: "#e8e8e8"       # very light gray
       text-halo-color: "#0a0a0a"  # very dark gray outline (onyx)
       text-halo-width: 1.5
+    legend: false
+
+  # Comuna highlight: when a comuna is picked (dropdown) or clicked, everything
+  # outside it is dimmed with a feathered edge: rings 0-1,950 m outside its
+  # boundary get gradually darker (opacity easing up to 0.66), then the rest
+  # (comuna_masks.geojson, made by a script). A click takes precedence over
+  # the dropdown. Drawn last, so it dims every layer outside the comuna.
+  - id: comuna-mask
+    type: fill
+    source:
+      type: geojson
+      url: "/data/comuna_masks.geojson"
+    filter: ["case", ["!=", ["global-state", "highlight"], ""], ["==", ["get", "COMUNA"], ["global-state", "highlight"]], ["==", ["get", "COMUNA"], ["global-state", "comuna"]]]
+    paint:
+      fill-color: "#050506"
+      fill-opacity: ["get", "op"]
+      fill-antialias: false
     legend: false

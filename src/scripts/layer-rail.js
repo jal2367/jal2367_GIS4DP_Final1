@@ -86,6 +86,14 @@ const STACK = [
       { label: "Reservoirs", color: "#dba8ff", layers: ["hydro-reservoirs", "hydro-reservoirs-glow"], drawLayer: "hydro-reservoirs", where: (p) => p.TIPO === "Reservoirs and ponds", width: 0.7 },
     ],
   },
+  // Collector density per comuna (km of collector per km2 built): glowing
+  // circles in the collector violet, area proportional to the density.
+  {
+    label: "Collector density", swatch: "#9400d3", section: "hydro",
+    parts: [
+      { label: "km per km² built", color: "#9400d3", layers: ["colector-density", "colector-density-glow"], drawLayer: "colector-density", bubbles: true },
+    ],
+  },
   {
     label: "Comunas", swatch: "#9aa4ac", section: "base",
     layers: ["comunas-fill", "comunas-shadow", "comunas-outline", "comunas-labels", "comunas-metro-outline", "comunas-metro-labels"],
@@ -300,11 +308,35 @@ async function drawHeat(ctx, proj, map, part) {
   return true;
 }
 
+// Bubble preview: a feathered circle per point, area proportional to its
+// collector density, like the map layer.
+async function drawBubbles(ctx, proj, map, part) {
+  const data = await layerData(map, part.drawLayer);
+  if (!data || !data.features || !data.features.length) return false;
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  for (const f of data.features) {
+    const [x, y] = proj.lonLat(f.geometry.coordinates[0], f.geometry.coordinates[1]);
+    const r = 2.6 * Math.sqrt(f.properties.Density_km_per_km2 || 0);
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r * 1.8);
+    g.addColorStop(0, part.color);
+    g.addColorStop(0.45, part.color + "aa");
+    g.addColorStop(1, part.color + "00");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r * 1.8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+  return true;
+}
+
 // A card with parts draws only the parts switched on, each in its colour.
 async function drawParts(ctx, proj, map, parts) {
   let ok = true;
   for (const part of parts) {
     if (!part.on) continue;
+    if (part.bubbles) { const drew = await drawBubbles(ctx, proj, map, part); ok = ok && drew !== false; continue; }
     if (part.heat) { const drew = await drawHeat(ctx, proj, map, part); ok = ok && drew !== false; continue; }
     const color = part.alpha ? hexAlpha(part.color, part.alpha) : part.color;
     const drew = await drawVector(ctx, proj, map, {

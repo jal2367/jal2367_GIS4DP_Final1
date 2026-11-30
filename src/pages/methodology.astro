@@ -178,6 +178,7 @@ const H = 686;
         <li><b>Lighten for the web:</b> lines simplified to 8 m, coordinates rounded to about 1 m, fragments under 1 m removed, and all lines of a type merged into one feature (9.1 → 4.3 MB).</li>
         <li><b>Collector network:</b> cut to the Región Metropolitana (1,265 of 2,937 lines), keeping name, length and update date; simplified to 5 m (1.0 → 0.4 MB).</li>
         <li><b>Style:</b> each type drawn with a glow; width, opacity and glow step down with size.</li>
+        <li><b>Collector density:</b> collector lines cut at the comuna boundaries (measured in 25 m steps); km of collector inside each comuna divided by its built area in 2024 (from the Urbanization expansion layers), shown as one glowing circle per comuna.</li>
       </ol>
 
       <h3>Key decisions</h3>
@@ -186,6 +187,7 @@ const H = 686;
         <li><b>Visual hierarchy by size.</b> Rivers 3–8 px wide at full opacity with a strong glow, down to ravines 0.4–1 px, dashed, at 45%.</li>
         <li><b>Whole region, not clipped</b> to the 32 comunas, so rivers and ravines read as continuous systems from the Andes.</li>
         <li><b>Engineered features start off</b> to keep the opening map readable; natural features start on.</li>
+        <li><b>Density normalized by built surface</b> (km of collector per km² built), not by total comuna area, so comunas with large unbuilt land (Lo Barnechea, Pudahuel) are compared on the ground that needs drainage. Circle area is proportional to the density (radius ∝ √density). Off at start.</li>
       </ul>
 
       <h3>Sources</h3>

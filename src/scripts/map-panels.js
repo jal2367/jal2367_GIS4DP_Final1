@@ -245,6 +245,16 @@ function comunaPanel(root) {
     left.classList.remove("is-covered");
     left.inert = left.classList.contains("is-collapsed");
   };
+  // The × also clears the comuna highlight (and the dropdown), so the map's
+  // dimming mask goes away.
+  const clearSelection = () => {
+    if (map.setGlobalStateProperty) map.setGlobalStateProperty("highlight", "");
+    const select = root.querySelector(".rail-comuna select");
+    if (select && select.selectedIndex > 0) {
+      select.selectedIndex = 0;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  };
   // Numbers with a thousands separator and fixed decimals.
   const fmt = (v, d = 1) => (v == null ? "—" : Number(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }));
   const row = (k, v) => `<div class="cp-row"><span>${k}</span><b>${v ?? "—"}</b></div>`;
@@ -277,6 +287,9 @@ function comunaPanel(root) {
     panel.innerHTML = `
       <div class="cp-head"><h2>${p.COMUNA}</h2>
         <button type="button" class="cp-close" aria-label="Close comuna info" title="Close">×</button></div>
+      ${/* Same order as the layer rail: purple group, Urbanization, Hydrography. */ ""}
+      ${counts ? group("hash", "Puntos críticos (invierno 2026)",
+        row("Total", total) + RISK.map((r) => row(r, counts[r])).join("")) : ""}
       ${group("growth", "Urbanization",
         row("Mean year", p.Mean_year) + row("Period", p.Period) +
         row("Years covered", `${p.First_year}–${p.Last_year}`) + row("Hexagons", p.Hexagons))}
@@ -285,9 +298,10 @@ function comunaPanel(root) {
         row("Growth 2000–2024", p.Growth_pct_2000_2024 == null ? "—" : `+${fmt(p.Growth_pct_2000_2024, 0)}%`) +
         row("Rate 2000–2024", `${fmt(p.Rate_ha_yr_2000_2024)} ha/yr`) +
         row(`Rate since ${p.First_year}`, `${fmt(p.Rate_ha_yr_total)} ha/yr`)) : ""}
-      ${counts ? group("hash", "Puntos críticos (invierno 2026)",
-        row("Total", total) + RISK.map((r) => row(r, counts[r])).join("")) : ""}`;
-    panel.querySelector(".cp-close").addEventListener("click", close);
+      ${p.Collector_density != null ? group("hydro", "Collector network",
+        row("Collector length", `${fmt(p.Collector_km)} km`) +
+        row("Density", `${fmt(p.Collector_density, 2)} km per km² built`)) : ""}`;
+    panel.querySelector(".cp-close").addEventListener("click", () => { close(); clearSelection(); });
     // Each info group folds from its header (open/closed remembered while
     // the page is open).
     for (const sec of panel.querySelectorAll(".cp-group")) {
