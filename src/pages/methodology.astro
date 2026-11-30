@@ -26,22 +26,27 @@ const pages = [
 const W = 720;
 type Box = [number, number, number, number, "input" | "step" | "todo" | "output", string, string[]];
 const boxes: Box[] = [
-  [20, 20, 210, 88, "todo", "Built area layers", ["Historic Growth 1541–2000;", "Built_Only 2000 … 2024", "TO FILL: sources"]],
-  [255, 20, 210, 88, "input", "500 m hexagon grid", ["Flat-top hexagons,", "500 m flat to flat"]],
-  [490, 20, 210, 88, "input", "Comuna boundaries", ["32 comunas,", "Province of Santiago"]],
-  [20, 130, 680, 56, "step", "1 · Urban expansion layers", ["Each Built_Only year minus all older layers: only the ground first built that year"]],
-  [20, 210, 680, 56, "step", "2 · Intersect", ["Expansion pieces clipped to each hexagon (area per year, UTM 19S); comuna by hexagon centre"]],
-  [20, 290, 680, 56, "step", "3 · Summarize per hexagon", ["Earliest, latest and area-weighted mean year; built area (ha and % of hexagon)"]],
-  [20, 370, 680, 56, "step", "4 · Keep hexagons ≥ 10% built", ["13,297 hexagons"]],
-  [20, 450, 680, 56, "step", "5 · Urbanization rate", ["Built ha ÷ years it took to build (ha/yr)"]],
-  [20, 530, 680, 56, "step", "6 · Classify & size", ["Colour: 5 natural breaks of the mean year · Size: urbanization rate"]],
-  [20, 610, 680, 56, "output", "Urbanization layer · Explore", ["Reprojected to EPSG:4326 for the web map"]],
+  [20, 20, 210, 88, "input", "MapBiomas Chile", ["Land cover rasters 2000,", "2005, 2010, 2015, 2020, 2024", "TO FILL: collection"]],
+  [255, 20, 210, 88, "todo", "Historic Growth", ["Urban growth 1541–2000", "(crecimiento)", "TO FILL: source"]],
+  [490, 20, 210, 88, "input", "Hexagons & comunas", ["500 m hexagon grid;", "32 comunas, Province", "of Santiago"]],
+  [20, 130, 680, 74, "step", "0 · Built area from MapBiomas (QGIS)", ["Reproject · raster calculator: class 24 (infrastructure) only · sieve ·", "polygonize · keep value 1 · fix geometries → Built_Only 2000 … 2024"]],
+  [20, 228, 680, 56, "step", "1 · Urban expansion layers", ["Each Built_Only year minus Historic Growth and all older years: ground first built that year"]],
+  [20, 308, 680, 56, "step", "2 · Intersect", ["Expansion pieces clipped to each hexagon (area per year, UTM 19S); comuna by hexagon centre"]],
+  [20, 388, 680, 56, "step", "3 · Summarize per hexagon", ["Earliest, latest and area-weighted mean year; built area (ha and % of hexagon)"]],
+  [20, 468, 680, 56, "step", "4 · Keep hexagons ≥ 10% built", ["13,297 hexagons"]],
+  [20, 548, 680, 56, "step", "5 · Urbanization rate", ["Built ha ÷ years it took to build (ha/yr)"]],
+  [20, 628, 680, 56, "step", "6 · Classify & size", ["Colour: 5 natural breaks of the mean year · Size: urbanization rate"]],
+  [20, 708, 680, 56, "output", "Urbanization layer · Explore", ["Reprojected to EPSG:4326 for the web map"]],
 ];
+// MapBiomas feeds step 0; Historic Growth and the hexagons/comunas run down
+// the sides to the steps that use them (1 and 2).
 const arrows = [
-  "M125,108 V128", "M360,108 V128", "M595,108 V128",
-  "M360,186 V208", "M360,266 V288", "M360,346 V368", "M360,426 V448", "M360,506 V528", "M360,586 V608",
+  "M125,108 V128",
+  "M360,108 V118 H8 V256 H16",
+  "M595,108 V118 H712 V336 H704",
+  "M360,204 V226", "M360,284 V306", "M360,364 V386", "M360,444 V466", "M360,524 V546", "M360,604 V626", "M360,684 V706",
 ];
-const H = 686;
+const H = 784;
 ---
 
 <PageLayout title="Methodology" description={SITE.DESCRIPTION}>
@@ -79,7 +84,7 @@ const H = 686;
       <h2><span class="toc-num">01</span> Urbanization</h2>
       <p>
         How the city's built footprint grew: a 500 m hexagon grid summarizing the built-area
-        built-area layers by the year each area was first built: the Historic Growth classes (<code>crecimiento</code>, 1541–2000) and the satellite built-area layers for 2000, 2005, 2010, 2015, 2020 and 2024 (<code>year</code>).
+        built-area layers by the year each area was first built: the Historic Growth classes (<code>crecimiento</code>, 1541–2000) and built area for 2000, 2005, 2010, 2015, 2020 and 2024 (<code>year</code>) extracted from MapBiomas Chile land cover.
       </p>
 
       <figure class="method-diagram">
@@ -117,8 +122,8 @@ const H = 686;
           </tr>
           <tr class="todo-row">
             <td>Built_Only 2000, 2005, 2010, 2015, 2020, 2024</td>
-            <td><span class="todo-tag">TO FILL</span> dataset, classification, resolution, link</td>
-            <td>Supplied by the author: built-area rasters polygonized on a ~24.5 × 30.3 m grid (EPSG:8951).</td>
+            <td>MapBiomas Chile, annual land cover and land use maps (Landsat-based, about 30 m). <span class="todo-tag">TO FILL</span> collection/version, access date, link</td>
+            <td>Prepared by the author in QGIS: class 24 (infrastructure) extracted, sieved, polygonized and fixed (see step 0). <span class="todo-tag">TO FILL</span> sieve threshold.</td>
           </tr>
           <tr>
             <td>Comuna boundaries (32 comunas + 11 commuter-belt comunas)</td>
@@ -135,6 +140,7 @@ const H = 686;
 
       <h3>Key decisions</h3>
       <ul class="m-decisions">
+        <li><b>Built area from MapBiomas class 24.</b> For each year, only MapBiomas' infrastructure class (ID 24) is kept with the raster calculator; small isolated clusters of pixels are removed with a sieve before polygonizing, so single misclassified pixels don't count as urban; only value 1 (built) is exported and geometries are fixed. The rasters are reprojected to EPSG:8951 (UTM 19S) first, so areas are in metres.</li>
         <li><b>First year built.</b> Each Built_Only layer is clipped by everything built before it (Historic Growth and every earlier year), so each piece of ground is counted once, in the first year it appears ("once built, stays built"). Historic Growth comes first, so its 2000 class takes precedence over Built_Only_2000.</li>
         <li><b>Area-weighted mean year.</b> Each hexagon's mean year weights every <code>crecimiento</code> year by the built area it covers inside the hexagon, not a simple average of the years present. A hexagon 90% built in 2010 and 10% in 1900 reads about 1999, not 1955, so small slivers of old fabric don't drag recent areas back in time.</li>
         <li><b>500 m hexagons.</b> Fine enough to follow the edge of the built area and its gaps (parks, rivers, industrial land) while keeping the web file light (about 4 MB).</li>
@@ -159,7 +165,7 @@ const H = 686;
       <h3>Limitations</h3>
       <ul>
         <li>The 2000 class mixes a historic growth ring with outlying towns mapped at that date, so 1998→2000 is not a real two-year change.</li>
-        <li>The Built_Only layers come from satellite classification, a different kind of source than the historic growth map; part of the jump at 2000 (489 km² of new built area outside Historic Growth) is a change of method, and classification noise (ground built one year, not the next) is absorbed by counting each piece only the first time it appears.</li>
+        <li>The Built_Only layers come from MapBiomas' satellite classification (about 30 m pixels), a different kind of source than the historic growth map; part of the jump at 2000 (489 km² of new built area outside Historic Growth) is a change of method, and classification noise (ground built one year, not the next) is absorbed by counting each piece only the first time it appears.</li>
         <li>Comuna figures assign each hexagon to the comuna containing its centre.</li>
         <li><span class="todo-tag">TO FILL</span> other limitations (e.g. accuracy of the source maps).</li>
       </ul>
