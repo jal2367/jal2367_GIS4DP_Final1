@@ -53,40 +53,40 @@ layers:
       fill-pattern: grid-1   # #9b00e8 grid
       fill-opacity: 0.75
 
-  - id: story-1752-1934
+  - id: story-1752-1943
     type: fill
     source: hexa_sized
-    filter: ["all", [">=", ["get", "Year_Mean"], 1751.45], ["<", ["get", "Year_Mean"], 1934.25]]
+    filter: ["all", [">=", ["get", "Year_Mean"], 1751.45], ["<", ["get", "Year_Mean"], 1943.85]]
     layout:
       visibility: none
     paint:
       fill-pattern: grid-2   # #ff00ff grid
       fill-opacity: 0.75
 
-  - id: story-1935-1977
+  - id: story-1944-1984
     type: fill
     source: hexa_sized
-    filter: ["all", [">=", ["get", "Year_Mean"], 1934.25], ["<", ["get", "Year_Mean"], 1977.95]]
+    filter: ["all", [">=", ["get", "Year_Mean"], 1943.85], ["<", ["get", "Year_Mean"], 1984.75]]
     layout:
       visibility: none
     paint:
       fill-pattern: grid-3   # #ff4d94 grid
       fill-opacity: 0.75
 
-  - id: story-1978-2004
+  - id: story-1985-2007
     type: fill
     source: hexa_sized
-    filter: ["all", [">=", ["get", "Year_Mean"], 1977.95], ["<", ["get", "Year_Mean"], 2004.45]]
+    filter: ["all", [">=", ["get", "Year_Mean"], 1984.75], ["<", ["get", "Year_Mean"], 2007.35]]
     layout:
       visibility: none
     paint:
       fill-pattern: grid-4   # #ffa31a grid
       fill-opacity: 0.75
 
-  - id: story-2005-2024
+  - id: story-2008-2024
     type: fill
     source: hexa_sized
-    filter: [">=", ["get", "Year_Mean"], 2004.45]
+    filter: [">=", ["get", "Year_Mean"], 2007.35]
     layout:
       visibility: none
     paint:
@@ -117,10 +117,10 @@ layers:
       line-width: ["interpolate", ["linear"], ["zoom"], 10, 0.6, 14, 1.6]
       line-opacity: 0.95
 
-  - id: story-1752-1934-glow
+  - id: story-1752-1943-glow
     type: line
     source: hexa_sized
-    filter: ["all", [">=", ["get", "Year_Mean"], 1751.45], ["<", ["get", "Year_Mean"], 1934.25]]
+    filter: ["all", [">=", ["get", "Year_Mean"], 1751.45], ["<", ["get", "Year_Mean"], 1943.85]]
     layout:
       visibility: none
     paint:
@@ -129,10 +129,10 @@ layers:
       line-blur: ["interpolate", ["linear"], ["zoom"], 10, 2.5, 14, 7]
       line-opacity: 0.45
 
-  - id: story-1752-1934-line
+  - id: story-1752-1943-line
     type: line
     source: hexa_sized
-    filter: ["all", [">=", ["get", "Year_Mean"], 1751.45], ["<", ["get", "Year_Mean"], 1934.25]]
+    filter: ["all", [">=", ["get", "Year_Mean"], 1751.45], ["<", ["get", "Year_Mean"], 1943.85]]
     layout:
       visibility: none
     paint:
@@ -140,10 +140,10 @@ layers:
       line-width: ["interpolate", ["linear"], ["zoom"], 10, 0.6, 14, 1.6]
       line-opacity: 0.95
 
-  - id: story-1935-1977-glow
+  - id: story-1944-1984-glow
     type: line
     source: hexa_sized
-    filter: ["all", [">=", ["get", "Year_Mean"], 1934.25], ["<", ["get", "Year_Mean"], 1977.95]]
+    filter: ["all", [">=", ["get", "Year_Mean"], 1943.85], ["<", ["get", "Year_Mean"], 1984.75]]
     layout:
       visibility: none
     paint:
@@ -152,10 +152,10 @@ layers:
       line-blur: ["interpolate", ["linear"], ["zoom"], 10, 2.5, 14, 7]
       line-opacity: 0.45
 
-  - id: story-1935-1977-line
+  - id: story-1944-1984-line
     type: line
     source: hexa_sized
-    filter: ["all", [">=", ["get", "Year_Mean"], 1934.25], ["<", ["get", "Year_Mean"], 1977.95]]
+    filter: ["all", [">=", ["get", "Year_Mean"], 1943.85], ["<", ["get", "Year_Mean"], 1984.75]]
     layout:
       visibility: none
     paint:
@@ -163,10 +163,10 @@ layers:
       line-width: ["interpolate", ["linear"], ["zoom"], 10, 0.6, 14, 1.6]
       line-opacity: 0.95
 
-  - id: story-1978-2004-glow
+  - id: story-1985-2007-glow
     type: line
     source: hexa_sized
-    filter: ["all", [">=", ["get", "Year_Mean"], 1977.95], ["<", ["get", "Year_Mean"], 2004.45]]
+    filter: ["all", [">=", ["get", "Year_Mean"], 1984.75], ["<", ["get", "Year_Mean"], 2007.35]]
     layout:
       visibility: none
     paint:
@@ -175,10 +175,10 @@ layers:
       line-blur: ["interpolate", ["linear"], ["zoom"], 10, 2.5, 14, 7]
       line-opacity: 0.45
 
-  - id: story-1978-2004-line
+  - id: story-1985-2007-line
     type: line
     source: hexa_sized
-    filter: ["all", [">=", ["get", "Year_Mean"], 1977.95], ["<", ["get", "Year_Mean"], 2004.45]]
+    filter: ["all", [">=", ["get", "Year_Mean"], 1984.75], ["<", ["get", "Year_Mean"], 2007.35]]
     layout:
       visibility: none
     paint:
@@ -186,10 +186,10 @@ layers:
       line-width: ["interpolate", ["linear"], ["zoom"], 10, 0.6, 14, 1.6]
       line-opacity: 0.95
 
-  - id: story-2005-2024-glow
+  - id: story-2008-2024-glow
     type: line
     source: hexa_sized
-    filter: [">=", ["get", "Year_Mean"], 2004.45]
+    filter: [">=", ["get", "Year_Mean"], 2007.35]
     layout:
       visibility: none
     paint:
@@ -198,10 +198,10 @@ layers:
       line-blur: ["interpolate", ["linear"], ["zoom"], 10, 2.5, 14, 7]
       line-opacity: 0.45
 
-  - id: story-2005-2024-line
+  - id: story-2008-2024-line
     type: line
     source: hexa_sized
-    filter: [">=", ["get", "Year_Mean"], 2004.45]
+    filter: [">=", ["get", "Year_Mean"], 2007.35]
     layout:
       visibility: none
     paint:
@@ -290,9 +290,9 @@ chapters:
       show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-highlight]
 
   - id: period-2
-    title: 1752–1934
+    title: 1752–1943
     description: >-
-      <p>[Write about this period: 253 hexagons spreading around the
+      <p>[Write about this period: 406 hexagons spreading around the
       centre.]</p>
     center: [-70.653, -33.460]
     zoom: 12
@@ -300,13 +300,13 @@ chapters:
     bearing: -10
     alignment: right
     layers:
-      show: [story-1752-1934, story-1752-1934-glow, story-1752-1934-line]
+      show: [story-1752-1943, story-1752-1943-glow, story-1752-1943-line]
       hide: [story-highlight]
 
   - id: period-3
-    title: 1935–1977
+    title: 1944–1984
     description: >-
-      <p>[Write about this period: 1,265 hexagons, the city growing outward in
+      <p>[Write about this period: 1,436 hexagons, the city growing outward in
       every direction.]</p>
     center: [-70.643, -33.481]
     zoom: 11
@@ -314,12 +314,12 @@ chapters:
     bearing: 0
     alignment: left
     layers:
-      show: [story-1935-1977, story-1935-1977-glow, story-1935-1977-line]
+      show: [story-1944-1984, story-1944-1984-glow, story-1944-1984-line]
 
   - id: period-4
-    title: 1978–2004
+    title: 1985–2007
     description: >-
-      <p>[Write about this period: 1,810 hexagons filling in the outer
+      <p>[Write about this period: 7,943 hexagons filling in the outer
       comunas.]</p>
     center: [-70.70, -33.47]
     zoom: 10.6
@@ -327,12 +327,12 @@ chapters:
     bearing: 15
     alignment: right
     layers:
-      show: [story-1978-2004, story-1978-2004-glow, story-1978-2004-line]
+      show: [story-1985-2007, story-1985-2007-glow, story-1985-2007-line]
 
   - id: period-5
-    title: 2005–2024
+    title: 2008–2024
     description: >-
-      <p>[Write about the newest period: 7,967 hexagons, the most recent
+      <p>[Write about the newest period: 3,500 hexagons, the most recent
       additions.]</p>
     center: [-70.70, -33.47]
     zoom: 10.4
@@ -340,7 +340,7 @@ chapters:
     bearing: -15
     alignment: left
     layers:
-      show: [story-2005-2024, story-2005-2024-glow, story-2005-2024-line]
+      show: [story-2008-2024, story-2008-2024-glow, story-2008-2024-line]
 
   - id: outro
     title: Santiago today

@@ -14,9 +14,9 @@ const CARD_H = 104; // CSS px per card
 // Period colours of the hexagons, as in src/maps/full-page.yaml.
 const PERIODS = [
   [1751.45, "#9b00e8"],
-  [1934.25, "#ff00ff"],
-  [1977.95, "#ff4d94"],
-  [2004.45, "#ffa31a"],
+  [1943.85, "#ff00ff"],
+  [1984.75, "#ff4d94"],
+  [2007.35, "#ffa31a"],
   [Infinity, "#ffff00"],
 ];
 const periodColor = (y) => PERIODS.find(([max]) => y < max)[1];

@@ -15,10 +15,10 @@ import { buildLayerRail, railGroups, railPills, railWidth, selectSection } from 
 
 const PERIOD_COLORS = {
   "1576–1751": "#9b00e8",
-  "1752–1934": "#ff00ff",
-  "1935–1977": "#ff4d94",
-  "1978–2004": "#ffa31a",
-  "2005–2024": "#ffff00",
+  "1752–1943": "#ff00ff",
+  "1944–1984": "#ff4d94",
+  "1985–2007": "#ffa31a",
+  "2008–2024": "#ffff00",
 };
 
 function leftColumn(root) {

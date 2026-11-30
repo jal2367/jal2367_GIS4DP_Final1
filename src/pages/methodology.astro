@@ -26,21 +26,22 @@ const pages = [
 const W = 720;
 type Box = [number, number, number, number, "input" | "step" | "todo" | "output", string, string[]];
 const boxes: Box[] = [
-  [20, 20, 210, 88, "todo", "Built_Hist_2024", ["Built area by year built", "(crecimiento), 1541–2024", "TO FILL: source"]],
+  [20, 20, 210, 88, "todo", "Built area layers", ["Historic Growth 1541–2000;", "Built_Only 2000 … 2024", "TO FILL: sources"]],
   [255, 20, 210, 88, "input", "500 m hexagon grid", ["Flat-top hexagons,", "500 m flat to flat"]],
   [490, 20, 210, 88, "input", "Comuna boundaries", ["32 comunas,", "Province of Santiago"]],
-  [20, 130, 680, 56, "step", "1 · Intersect", ["Built polygons clipped to each hexagon (area per year, UTM 19S); comuna by hexagon centre"]],
-  [20, 210, 680, 56, "step", "2 · Summarize per hexagon", ["Earliest, latest and area-weighted mean year; built area (ha and % of hexagon)"]],
-  [20, 290, 680, 56, "step", "3 · Keep hexagons ≥ 10% built", ["11,307 hexagons"]],
-  [20, 370, 680, 56, "step", "4 · Urbanization rate", ["Built ha ÷ years it took to build (ha/yr)"]],
-  [20, 450, 680, 56, "step", "5 · Classify & size", ["Colour: 5 natural breaks of the mean year · Size: urbanization rate"]],
-  [20, 530, 680, 56, "output", "Urbanization layer · Explore", ["Reprojected to EPSG:4326 for the web map"]],
+  [20, 130, 680, 56, "step", "1 · Urban expansion layers", ["Each Built_Only year minus all older layers: only the ground first built that year"]],
+  [20, 210, 680, 56, "step", "2 · Intersect", ["Expansion pieces clipped to each hexagon (area per year, UTM 19S); comuna by hexagon centre"]],
+  [20, 290, 680, 56, "step", "3 · Summarize per hexagon", ["Earliest, latest and area-weighted mean year; built area (ha and % of hexagon)"]],
+  [20, 370, 680, 56, "step", "4 · Keep hexagons ≥ 10% built", ["13,297 hexagons"]],
+  [20, 450, 680, 56, "step", "5 · Urbanization rate", ["Built ha ÷ years it took to build (ha/yr)"]],
+  [20, 530, 680, 56, "step", "6 · Classify & size", ["Colour: 5 natural breaks of the mean year · Size: urbanization rate"]],
+  [20, 610, 680, 56, "output", "Urbanization layer · Explore", ["Reprojected to EPSG:4326 for the web map"]],
 ];
 const arrows = [
   "M125,108 V128", "M360,108 V128", "M595,108 V128",
-  "M360,186 V208", "M360,266 V288", "M360,346 V368", "M360,426 V448", "M360,506 V528",
+  "M360,186 V208", "M360,266 V288", "M360,346 V368", "M360,426 V448", "M360,506 V528", "M360,586 V608",
 ];
-const H = 606;
+const H = 686;
 ---
 
 <PageLayout title="Methodology" description={SITE.DESCRIPTION}>
@@ -78,7 +79,7 @@ const H = 606;
       <h2><span class="toc-num">01</span> Urbanization</h2>
       <p>
         How the city's built footprint grew: a 500 m hexagon grid summarizing the built-area
-        layer <code>Built_Hist_2024</code> by the year each area was built (<code>crecimiento</code>).
+        built-area layers by the year each area was first built: the Historic Growth classes (<code>crecimiento</code>, 1541–2000) and the satellite built-area layers for 2000, 2005, 2010, 2015, 2020 and 2024 (<code>year</code>).
       </p>
 
       <figure class="method-diagram">
@@ -110,19 +111,14 @@ const H = 606;
         <thead><tr><th>Data</th><th>Source</th><th>Notes</th></tr></thead>
         <tbody>
           <tr class="todo-row">
-            <td>Built_Hist_2024: Historic_Growth (1541–2000)</td>
+            <td>Historic Growth (crecimiento 1541–2000)</td>
             <td><span class="todo-tag">TO FILL</span> author, year, title, link</td>
-            <td>Supplied by the author (Historic_Growth.shp).</td>
+            <td>Supplied by the author (Historic Growth.geojson, EPSG:8951).</td>
           </tr>
           <tr class="todo-row">
-            <td>Built_Hist_2024: built area 2010 (Built_10_clip)</td>
-            <td><span class="todo-tag">TO FILL</span> dataset, year, resolution, link</td>
-            <td>Supplied by the author (Land Use – Cover / Built Poly).</td>
-          </tr>
-          <tr class="todo-row">
-            <td>Built_Hist_2024: built area 2024 (Built_24_clip)</td>
-            <td><span class="todo-tag">TO FILL</span> dataset, year, resolution, link</td>
-            <td>Supplied by the author (Land Use – Cover / Built Poly).</td>
+            <td>Built_Only 2000, 2005, 2010, 2015, 2020, 2024</td>
+            <td><span class="todo-tag">TO FILL</span> dataset, classification, resolution, link</td>
+            <td>Supplied by the author: built-area rasters polygonized on a ~24.5 × 30.3 m grid (EPSG:8951).</td>
           </tr>
           <tr>
             <td>Comuna boundaries (32 comunas + 11 commuter-belt comunas)</td>
@@ -139,29 +135,31 @@ const H = 606;
 
       <h3>Key decisions</h3>
       <ul class="m-decisions">
+        <li><b>First year built.</b> Each Built_Only layer is clipped by everything built before it (Historic Growth and every earlier year), so each piece of ground is counted once, in the first year it appears ("once built, stays built"). Historic Growth comes first, so its 2000 class takes precedence over Built_Only_2000.</li>
         <li><b>Area-weighted mean year.</b> Each hexagon's mean year weights every <code>crecimiento</code> year by the built area it covers inside the hexagon, not a simple average of the years present. A hexagon 90% built in 2010 and 10% in 1900 reads about 1999, not 1955, so small slivers of old fabric don't drag recent areas back in time.</li>
         <li><b>500 m hexagons.</b> Fine enough to follow the edge of the built area and its gaps (parks, rivers, industrial land) while keeping the web file light (about 4 MB).</li>
         <li><b>At least 10% built.</b> Hexagons that only graze scattered built patches are left out, so the layer represents urban surface rather than every cell touched by a building.</li>
         <li><b>Areas from geometry.</b> All areas are measured from the polygons in UTM zone 19S (true metres), not taken from the source's stored area fields.</li>
-        <li><b>Urbanization rate.</b> Built hectares divided by the years it took to build, counted from the map date before the earliest year present (the source maps are dated 1541, 1600, 1900, 1920, 1940, 1952, 1960, 1970, 1982, 1996, 1998, 2000, 2010 and 2024) to the latest. A hexagon built entirely by 2010 counts as built over 2000–2010.</li>
+        <li><b>Urbanization rate.</b> Built hectares divided by the years it took to build, counted from the map date before the earliest year present (the source maps are dated 1541, 1600, 1900, 1920, 1940, 1952, 1960, 1970, 1982, 1996, 1998, 2000, 2005, 2010, 2015, 2020 and 2024) to the latest. A hexagon first built in 2010 counts as built over 2005–2010.</li>
         <li><b>Natural breaks (Jenks), 5 classes</b> of the area-weighted mean year for colour, so periods follow the data rather than fixed dates.</li>
-        <li><b>Size cap at the 90th percentile.</b> Hexagon width runs from 20% (0 ha/yr) to 100% at 1.15 ha/yr, so a few extreme values don't shrink everything else.</li>
+        <li><b>Size cap at the 90th percentile.</b> Hexagon width runs from 20% (0 ha/yr) to 100% at 1.35 ha/yr, so a few extreme values don't shrink everything else.</li>
         <li><b>Comuna assignment by centre.</b> Each hexagon belongs to the comuna that contains its centre. Comuna figures (built area 2000 and 2024, growth, rates) use all built area inside the comuna, before the 10% filter.</li>
       </ul>
 
       <h3>Key figures</h3>
       <ul class="m-figures">
-        <li>Built area: <b>1,373.5 km²</b> in the region, 658 km² in the 32 comunas (2024).</li>
-        <li>Hexagons: <b>11,307</b> (at least 10% built).</li>
-        <li>Periods (natural breaks of the area-weighted mean year): 1576–1751 · 1752–1934 · 1935–1977 · 1978–2004 · 2005–2024.</li>
-        <li>Urbanization rate per hexagon: 0.02–10.8 ha/yr, median 0.40; full size from 1.15 ha/yr (90th percentile).</li>
-        <li>Built footprint of the region: 35 km² (1900) · 104 (1940) · 314 (1970) · 696 (2000) · 1,179 (2010) · 1,374 (2024).</li>
+        <li>Built area: <b>1,642.2 km²</b> in the region, 688 km² in the 32 comunas (2024).</li>
+        <li>Hexagons: <b>13,297</b> (at least 10% built).</li>
+        <li>Periods (natural breaks of the area-weighted mean year): 1576–1751 · 1752–1943 · 1944–1984 · 1985–2007 · 2008–2024.</li>
+        <li>Urbanization rate per hexagon: median 0.48 ha/yr, up to 10.8; full size from 1.35 ha/yr (90th percentile).</li>
+        <li>Built footprint of the region: 35 km² (1900) · 104 (1940) · 314 (1970) · 1,185 (2000) · 1,301 (2005) · 1,403 (2010) · 1,488 (2015) · 1,601 (2020) · 1,642 (2024).</li>
+        <li>New built area by layer: Historic Growth 696.1 km² · 2000: 489.0 · 2005: 115.6 · 2010: 102.4 · 2015: 84.6 · 2020: 113.1 · 2024: 41.3.</li>
       </ul>
 
       <h3>Limitations</h3>
       <ul>
         <li>The 2000 class mixes a historic growth ring with outlying towns mapped at that date, so 1998→2000 is not a real two-year change.</li>
-        <li>2010 and 2024 come from a different kind of source (land cover) than the historic growth map; part of the 2000–2010 jump may be a change of method.</li>
+        <li>The Built_Only layers come from satellite classification, a different kind of source than the historic growth map; part of the jump at 2000 (489 km² of new built area outside Historic Growth) is a change of method, and classification noise (ground built one year, not the next) is absorbed by counting each piece only the first time it appears.</li>
         <li>Comuna figures assign each hexagon to the comuna containing its centre.</li>
         <li><span class="todo-tag">TO FILL</span> other limitations (e.g. accuracy of the source maps).</li>
       </ul>

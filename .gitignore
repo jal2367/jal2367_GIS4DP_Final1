@@ -30,3 +30,5 @@ public/data/Hydrografia2.geojson
 public/data/Sistema Colector.geojson
 public/data/Hexagons.geojson
 public/data/Built_Hist_2024.geojson
+public/data/Built_Only_*.geojson
+public/data/Historic Growth.geojson
