@@ -60,8 +60,16 @@ function wire(element) {
   map.on("click", "comunas-fill", (event) => {
     const feature = event.features && event.features[0];
     if (!feature) return;
-    setHighlight(map, feature.properties.COMUNA);
-    flyToComuna(map, feature.properties.COMUNA);
+    const name = feature.properties.COMUNA;
+    setHighlight(map, name);
+    // Show the clicked comuna in the dropdown too (same state as picking it).
+    if (map.setGlobalStateProperty) map.setGlobalStateProperty("comuna", name);
+    const select = element.querySelector(".rail-comuna select, .ml-map-params select");
+    if (select) {
+      const i = [...select.options].findIndex((o) => o.text === name);
+      if (i >= 0) select.selectedIndex = i;
+    }
+    flyToComuna(map, name);
   });
 }
 
@@ -74,6 +82,7 @@ document.addEventListener("ml-map:parameter-change", (event) => {
   if (key !== "comuna") return;
   const map = event.target && event.target.getMap ? event.target.getMap() : null;
   if (!map) return;
-  setHighlight(map, ""); // the dropdown choice is highlighted by its own state
+  // Same as clicking the comuna: highlighted (outline and mask) and flown to.
+  setHighlight(map, value && value !== "All comunas" ? value : "");
   flyToComuna(map, value);
 });

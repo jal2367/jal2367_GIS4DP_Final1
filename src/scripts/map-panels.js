@@ -260,7 +260,6 @@ function comunaPanel(root) {
   const row = (k, v) => `<div class="cp-row"><span>${k}</span><b>${v ?? "—"}</b></div>`;
   // An info group, its header in the colour of the layer it comes from
   // (data-section matches the rail's section colours).
-  const cpOpen = {};
   const group = (section, title, body) => `
     <section class="cp-group" data-section="${section}" data-key="${title}">
       <button type="button" class="cp-group-head" aria-expanded="true">
@@ -302,16 +301,24 @@ function comunaPanel(root) {
         row("Collector length", `${fmt(p.Collector_km)} km`) +
         row("Density", `${fmt(p.Collector_density, 2)} km per km² built`)) : ""}`;
     panel.querySelector(".cp-close").addEventListener("click", () => { close(); clearSelection(); });
-    // Each info group folds from its header (open/closed remembered while
-    // the page is open).
+    // Each info group folds from its header. When the panel opens, only the
+    // groups whose layers are switched on in the map start expanded.
+    const visible = (id) => map.getLayer(id) && map.getLayoutProperty(id, "visibility") !== "none";
+    const anyOn = (test) => map.getLayersOrder().some((id) => test(id) && visible(id));
+    const ACTIVE = {
+      "Puntos críticos (invierno 2026)": () => anyOn((id) => /^pc-(bajo|medio|alto|muy-alto)$/.test(id)),
+      "Urbanization": () => anyOn((id) => id.startsWith("hexa-")),
+      "Urbanization rate": () => anyOn((id) => id.startsWith("hexa-")),
+      "Collector network": () => visible("colector-density") || visible("sistema-colector"),
+    };
     for (const sec of panel.querySelectorAll(".cp-group")) {
       const btn = sec.querySelector(".cp-group-head");
       const set = (open) => {
         sec.classList.toggle("is-closed", !open);
         btn.setAttribute("aria-expanded", String(open));
-        cpOpen[sec.dataset.key] = open;
       };
-      set(cpOpen[sec.dataset.key] !== false);
+      const isActive = ACTIVE[sec.dataset.key];
+      set(isActive ? !!isActive() : true);
       btn.addEventListener("click", () => set(sec.classList.contains("is-closed")));
     }
     panel.hidden = false;

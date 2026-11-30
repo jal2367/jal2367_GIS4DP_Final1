@@ -32,9 +32,11 @@ images:
   grid-4: { url: "/img/grid-4.png", pixelRatio: 2 }
   grid-5: { url: "/img/grid-5.png", pixelRatio: 2 }
 
-# Comuna filter: a dropdown in the layer panel. Every hexagon layer's `filter`
-# reads the choice with ["global-state", "comuna"] and shows either all
-# hexagons or only that comuna's. The comuna outlines highlight the choice.
+# Comuna picker: the dropdown at the top of the layer rail. Picking a comuna
+# works exactly like clicking it on the map: the map flies there, the comuna
+# is outlined, everything outside it is dimmed (comuna-mask) and its info
+# panel opens (src/scripts/comuna-zoom.js, map-panels.js). Hexagons are not
+# filtered; all stay visible under the mask.
 state:
   comuna:
     default: "All comunas"
@@ -188,7 +190,7 @@ layers:
   - id: hexa-sized-1576-1751
     type: fill
     source: hexa_sized
-    filter: ["all", ["<", ["get", "Year_Mean"], 1751.45], ["any", ["==", ["global-state", "comuna"], "All comunas"], ["==", ["get", "COMUNA"], ["global-state", "comuna"]]], ["==", ["global-state", "p1"], true], ["==", ["global-state", "sizes"], true]]
+    filter: ["all", ["<", ["get", "Year_Mean"], 1751.45], ["==", ["global-state", "p1"], true], ["==", ["global-state", "sizes"], true]]
     paint:
       fill-pattern: grid-1
       fill-opacity: ["interpolate", ["linear"], ["zoom"], 12, 0.8, 14.5, 0.55]
@@ -197,7 +199,7 @@ layers:
   - id: hexa-sized-1752-1943
     type: fill
     source: hexa_sized
-    filter: ["all", [">=", ["get", "Year_Mean"], 1751.45], ["<", ["get", "Year_Mean"], 1943.85], ["any", ["==", ["global-state", "comuna"], "All comunas"], ["==", ["get", "COMUNA"], ["global-state", "comuna"]]], ["==", ["global-state", "p2"], true], ["==", ["global-state", "sizes"], true]]
+    filter: ["all", [">=", ["get", "Year_Mean"], 1751.45], ["<", ["get", "Year_Mean"], 1943.85], ["==", ["global-state", "p2"], true], ["==", ["global-state", "sizes"], true]]
     paint:
       fill-pattern: grid-2
       fill-opacity: ["interpolate", ["linear"], ["zoom"], 12, 0.8, 14.5, 0.55]
@@ -206,7 +208,7 @@ layers:
   - id: hexa-sized-1944-1984
     type: fill
     source: hexa_sized
-    filter: ["all", [">=", ["get", "Year_Mean"], 1943.85], ["<", ["get", "Year_Mean"], 1984.75], ["any", ["==", ["global-state", "comuna"], "All comunas"], ["==", ["get", "COMUNA"], ["global-state", "comuna"]]], ["==", ["global-state", "p3"], true], ["==", ["global-state", "sizes"], true]]
+    filter: ["all", [">=", ["get", "Year_Mean"], 1943.85], ["<", ["get", "Year_Mean"], 1984.75], ["==", ["global-state", "p3"], true], ["==", ["global-state", "sizes"], true]]
     paint:
       fill-pattern: grid-3
       fill-opacity: ["interpolate", ["linear"], ["zoom"], 12, 0.8, 14.5, 0.55]
@@ -215,7 +217,7 @@ layers:
   - id: hexa-sized-1985-2007
     type: fill
     source: hexa_sized
-    filter: ["all", [">=", ["get", "Year_Mean"], 1984.75], ["<", ["get", "Year_Mean"], 2007.35], ["any", ["==", ["global-state", "comuna"], "All comunas"], ["==", ["get", "COMUNA"], ["global-state", "comuna"]]], ["==", ["global-state", "p4"], true], ["==", ["global-state", "sizes"], true]]
+    filter: ["all", [">=", ["get", "Year_Mean"], 1984.75], ["<", ["get", "Year_Mean"], 2007.35], ["==", ["global-state", "p4"], true], ["==", ["global-state", "sizes"], true]]
     paint:
       fill-pattern: grid-4
       fill-opacity: ["interpolate", ["linear"], ["zoom"], 12, 0.8, 14.5, 0.55]
@@ -224,7 +226,7 @@ layers:
   - id: hexa-sized-2008-2024
     type: fill
     source: hexa_sized
-    filter: ["all", [">=", ["get", "Year_Mean"], 2007.35], ["any", ["==", ["global-state", "comuna"], "All comunas"], ["==", ["get", "COMUNA"], ["global-state", "comuna"]]], ["==", ["global-state", "p5"], true], ["==", ["global-state", "sizes"], true]]
+    filter: ["all", [">=", ["get", "Year_Mean"], 2007.35], ["==", ["global-state", "p5"], true], ["==", ["global-state", "sizes"], true]]
     paint:
       fill-pattern: grid-5
       fill-opacity: ["interpolate", ["linear"], ["zoom"], 12, 0.8, 14.5, 0.55]
@@ -234,7 +236,7 @@ layers:
   - id: hexa-full-1576-1751
     type: fill
     source: hexa
-    filter: ["all", ["<", ["get", "Year_Mean"], 1751.45], ["any", ["==", ["global-state", "comuna"], "All comunas"], ["==", ["get", "COMUNA"], ["global-state", "comuna"]]], ["==", ["global-state", "p1"], true], ["==", ["global-state", "sizes"], false]]
+    filter: ["all", ["<", ["get", "Year_Mean"], 1751.45], ["==", ["global-state", "p1"], true], ["==", ["global-state", "sizes"], false]]
     paint:
       fill-pattern: grid-1
       fill-opacity: ["interpolate", ["linear"], ["zoom"], 12, 0.8, 14.5, 0.55]
@@ -243,7 +245,7 @@ layers:
   - id: hexa-full-1752-1943
     type: fill
     source: hexa
-    filter: ["all", [">=", ["get", "Year_Mean"], 1751.45], ["<", ["get", "Year_Mean"], 1943.85], ["any", ["==", ["global-state", "comuna"], "All comunas"], ["==", ["get", "COMUNA"], ["global-state", "comuna"]]], ["==", ["global-state", "p2"], true], ["==", ["global-state", "sizes"], false]]
+    filter: ["all", [">=", ["get", "Year_Mean"], 1751.45], ["<", ["get", "Year_Mean"], 1943.85], ["==", ["global-state", "p2"], true], ["==", ["global-state", "sizes"], false]]
     paint:
       fill-pattern: grid-2
       fill-opacity: ["interpolate", ["linear"], ["zoom"], 12, 0.8, 14.5, 0.55]
@@ -252,7 +254,7 @@ layers:
   - id: hexa-full-1944-1984
     type: fill
     source: hexa
-    filter: ["all", [">=", ["get", "Year_Mean"], 1943.85], ["<", ["get", "Year_Mean"], 1984.75], ["any", ["==", ["global-state", "comuna"], "All comunas"], ["==", ["get", "COMUNA"], ["global-state", "comuna"]]], ["==", ["global-state", "p3"], true], ["==", ["global-state", "sizes"], false]]
+    filter: ["all", [">=", ["get", "Year_Mean"], 1943.85], ["<", ["get", "Year_Mean"], 1984.75], ["==", ["global-state", "p3"], true], ["==", ["global-state", "sizes"], false]]
     paint:
       fill-pattern: grid-3
       fill-opacity: ["interpolate", ["linear"], ["zoom"], 12, 0.8, 14.5, 0.55]
@@ -261,7 +263,7 @@ layers:
   - id: hexa-full-1985-2007
     type: fill
     source: hexa
-    filter: ["all", [">=", ["get", "Year_Mean"], 1984.75], ["<", ["get", "Year_Mean"], 2007.35], ["any", ["==", ["global-state", "comuna"], "All comunas"], ["==", ["get", "COMUNA"], ["global-state", "comuna"]]], ["==", ["global-state", "p4"], true], ["==", ["global-state", "sizes"], false]]
+    filter: ["all", [">=", ["get", "Year_Mean"], 1984.75], ["<", ["get", "Year_Mean"], 2007.35], ["==", ["global-state", "p4"], true], ["==", ["global-state", "sizes"], false]]
     paint:
       fill-pattern: grid-4
       fill-opacity: ["interpolate", ["linear"], ["zoom"], 12, 0.8, 14.5, 0.55]
@@ -270,7 +272,7 @@ layers:
   - id: hexa-full-2008-2024
     type: fill
     source: hexa
-    filter: ["all", [">=", ["get", "Year_Mean"], 2007.35], ["any", ["==", ["global-state", "comuna"], "All comunas"], ["==", ["get", "COMUNA"], ["global-state", "comuna"]]], ["==", ["global-state", "p5"], true], ["==", ["global-state", "sizes"], false]]
+    filter: ["all", [">=", ["get", "Year_Mean"], 2007.35], ["==", ["global-state", "p5"], true], ["==", ["global-state", "sizes"], false]]
     paint:
       fill-pattern: grid-5
       fill-opacity: ["interpolate", ["linear"], ["zoom"], 12, 0.8, 14.5, 0.55]
@@ -282,7 +284,7 @@ layers:
   - id: hexa-glow-sized
     type: line
     source: hexa_sized
-    filter: ["all", ["any", ["==", ["global-state", "comuna"], "All comunas"], ["==", ["get", "COMUNA"], ["global-state", "comuna"]]], ["==", ["global-state", "sizes"], true], ["any", ["all", ["<", ["get", "Year_Mean"], 1751.45], ["==", ["global-state", "p1"], true]], ["all", [">=", ["get", "Year_Mean"], 1751.45], ["<", ["get", "Year_Mean"], 1943.85], ["==", ["global-state", "p2"], true]], ["all", [">=", ["get", "Year_Mean"], 1943.85], ["<", ["get", "Year_Mean"], 1984.75], ["==", ["global-state", "p3"], true]], ["all", [">=", ["get", "Year_Mean"], 1984.75], ["<", ["get", "Year_Mean"], 2007.35], ["==", ["global-state", "p4"], true]], ["all", [">=", ["get", "Year_Mean"], 2007.35], ["==", ["global-state", "p5"], true]]]]
+    filter: ["all", ["==", ["global-state", "sizes"], true], ["any", ["all", ["<", ["get", "Year_Mean"], 1751.45], ["==", ["global-state", "p1"], true]], ["all", [">=", ["get", "Year_Mean"], 1751.45], ["<", ["get", "Year_Mean"], 1943.85], ["==", ["global-state", "p2"], true]], ["all", [">=", ["get", "Year_Mean"], 1943.85], ["<", ["get", "Year_Mean"], 1984.75], ["==", ["global-state", "p3"], true]], ["all", [">=", ["get", "Year_Mean"], 1984.75], ["<", ["get", "Year_Mean"], 2007.35], ["==", ["global-state", "p4"], true]], ["all", [">=", ["get", "Year_Mean"], 2007.35], ["==", ["global-state", "p5"], true]]]]
     paint:
       line-color: ["step", ["get", "Year_Mean"], "#9b00e8", 1751.45, "#ff00ff", 1943.85, "#ff4d94", 1984.75, "#ffa31a", 2007.35, "#ffff00"]
       line-width: ["interpolate", ["linear"], ["zoom"], 10, 3, 14, 9]
@@ -293,7 +295,7 @@ layers:
   - id: hexa-line-sized
     type: line
     source: hexa_sized
-    filter: ["all", ["any", ["==", ["global-state", "comuna"], "All comunas"], ["==", ["get", "COMUNA"], ["global-state", "comuna"]]], ["==", ["global-state", "sizes"], true], ["any", ["all", ["<", ["get", "Year_Mean"], 1751.45], ["==", ["global-state", "p1"], true]], ["all", [">=", ["get", "Year_Mean"], 1751.45], ["<", ["get", "Year_Mean"], 1943.85], ["==", ["global-state", "p2"], true]], ["all", [">=", ["get", "Year_Mean"], 1943.85], ["<", ["get", "Year_Mean"], 1984.75], ["==", ["global-state", "p3"], true]], ["all", [">=", ["get", "Year_Mean"], 1984.75], ["<", ["get", "Year_Mean"], 2007.35], ["==", ["global-state", "p4"], true]], ["all", [">=", ["get", "Year_Mean"], 2007.35], ["==", ["global-state", "p5"], true]]]]
+    filter: ["all", ["==", ["global-state", "sizes"], true], ["any", ["all", ["<", ["get", "Year_Mean"], 1751.45], ["==", ["global-state", "p1"], true]], ["all", [">=", ["get", "Year_Mean"], 1751.45], ["<", ["get", "Year_Mean"], 1943.85], ["==", ["global-state", "p2"], true]], ["all", [">=", ["get", "Year_Mean"], 1943.85], ["<", ["get", "Year_Mean"], 1984.75], ["==", ["global-state", "p3"], true]], ["all", [">=", ["get", "Year_Mean"], 1984.75], ["<", ["get", "Year_Mean"], 2007.35], ["==", ["global-state", "p4"], true]], ["all", [">=", ["get", "Year_Mean"], 2007.35], ["==", ["global-state", "p5"], true]]]]
     paint:
       line-color: ["step", ["get", "Year_Mean"], "#9b00e8", 1751.45, "#ff00ff", 1943.85, "#ff4d94", 1984.75, "#ffa31a", 2007.35, "#ffff00"]
       line-width: ["interpolate", ["linear"], ["zoom"], 10, 0.6, 14, 1.6]
@@ -303,7 +305,7 @@ layers:
   - id: hexa-glow-full
     type: line
     source: hexa
-    filter: ["all", ["any", ["==", ["global-state", "comuna"], "All comunas"], ["==", ["get", "COMUNA"], ["global-state", "comuna"]]], ["==", ["global-state", "sizes"], false], ["any", ["all", ["<", ["get", "Year_Mean"], 1751.45], ["==", ["global-state", "p1"], true]], ["all", [">=", ["get", "Year_Mean"], 1751.45], ["<", ["get", "Year_Mean"], 1943.85], ["==", ["global-state", "p2"], true]], ["all", [">=", ["get", "Year_Mean"], 1943.85], ["<", ["get", "Year_Mean"], 1984.75], ["==", ["global-state", "p3"], true]], ["all", [">=", ["get", "Year_Mean"], 1984.75], ["<", ["get", "Year_Mean"], 2007.35], ["==", ["global-state", "p4"], true]], ["all", [">=", ["get", "Year_Mean"], 2007.35], ["==", ["global-state", "p5"], true]]]]
+    filter: ["all", ["==", ["global-state", "sizes"], false], ["any", ["all", ["<", ["get", "Year_Mean"], 1751.45], ["==", ["global-state", "p1"], true]], ["all", [">=", ["get", "Year_Mean"], 1751.45], ["<", ["get", "Year_Mean"], 1943.85], ["==", ["global-state", "p2"], true]], ["all", [">=", ["get", "Year_Mean"], 1943.85], ["<", ["get", "Year_Mean"], 1984.75], ["==", ["global-state", "p3"], true]], ["all", [">=", ["get", "Year_Mean"], 1984.75], ["<", ["get", "Year_Mean"], 2007.35], ["==", ["global-state", "p4"], true]], ["all", [">=", ["get", "Year_Mean"], 2007.35], ["==", ["global-state", "p5"], true]]]]
     paint:
       line-color: ["step", ["get", "Year_Mean"], "#9b00e8", 1751.45, "#ff00ff", 1943.85, "#ff4d94", 1984.75, "#ffa31a", 2007.35, "#ffff00"]
       line-width: ["interpolate", ["linear"], ["zoom"], 10, 3, 14, 9]
@@ -314,7 +316,7 @@ layers:
   - id: hexa-line-full
     type: line
     source: hexa
-    filter: ["all", ["any", ["==", ["global-state", "comuna"], "All comunas"], ["==", ["get", "COMUNA"], ["global-state", "comuna"]]], ["==", ["global-state", "sizes"], false], ["any", ["all", ["<", ["get", "Year_Mean"], 1751.45], ["==", ["global-state", "p1"], true]], ["all", [">=", ["get", "Year_Mean"], 1751.45], ["<", ["get", "Year_Mean"], 1943.85], ["==", ["global-state", "p2"], true]], ["all", [">=", ["get", "Year_Mean"], 1943.85], ["<", ["get", "Year_Mean"], 1984.75], ["==", ["global-state", "p3"], true]], ["all", [">=", ["get", "Year_Mean"], 1984.75], ["<", ["get", "Year_Mean"], 2007.35], ["==", ["global-state", "p4"], true]], ["all", [">=", ["get", "Year_Mean"], 2007.35], ["==", ["global-state", "p5"], true]]]]
+    filter: ["all", ["==", ["global-state", "sizes"], false], ["any", ["all", ["<", ["get", "Year_Mean"], 1751.45], ["==", ["global-state", "p1"], true]], ["all", [">=", ["get", "Year_Mean"], 1751.45], ["<", ["get", "Year_Mean"], 1943.85], ["==", ["global-state", "p2"], true]], ["all", [">=", ["get", "Year_Mean"], 1943.85], ["<", ["get", "Year_Mean"], 1984.75], ["==", ["global-state", "p3"], true]], ["all", [">=", ["get", "Year_Mean"], 1984.75], ["<", ["get", "Year_Mean"], 2007.35], ["==", ["global-state", "p4"], true]], ["all", [">=", ["get", "Year_Mean"], 2007.35], ["==", ["global-state", "p5"], true]]]]
     paint:
       line-color: ["step", ["get", "Year_Mean"], "#9b00e8", 1751.45, "#ff00ff", 1943.85, "#ff4d94", 1984.75, "#ffa31a", 2007.35, "#ffff00"]
       line-width: ["interpolate", ["linear"], ["zoom"], 10, 0.6, 14, 1.6]
