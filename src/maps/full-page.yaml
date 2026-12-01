@@ -122,9 +122,11 @@ parameters:
 # EPSG:8951, UTM zone 19S) intersected with the urban expansion layers
 # (Urban_Expansion_1541_2024: Historic Growth classes 1541-2000 by
 # crecimiento, then each Built_Only 2000/2005/2010/2015/2020/2024 layer
-# minus everything built before it, by year; 1,642 km2 in all). A hexagon
-# is kept only if at least 10% of it is built (13,297 of 94,164; 17,133
-# touch built area at all). Per hexagon (year = crecimiento or layer year):
+# minus everything built before it, by year; 1,642 km2 in all), keeping
+# only the continuous city: pieces less than 500 m apart are joined and only
+# the main urban mass of 2024 is kept (1,593.5 km2; 48.7 km2 of separate
+# towns and patches left out). A hexagon is kept only if at least 10% of it
+# is built (12,669 of 94,164; 15,854 touch built area at all). Per hexagon (year = crecimiento or layer year):
 #   Year_Min / Year_Max  earliest / latest year built inside it
 #   Year_Mean            year built averaged by built area (area-weighted)
 #   #Years               Year_Max - Year_Min

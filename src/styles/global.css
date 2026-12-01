@@ -2503,3 +2503,23 @@ ml-map .maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color:
   list-style: disc;
   padding-left: 1.2rem;
 }
+
+/* Historic maps in the Findings chapter cards. */
+ml-scrollytelling .story-map {
+  margin: 0 0 12px;
+}
+ml-scrollytelling .story-map img {
+  display: block;
+  width: 100%;
+  max-height: 52vh;
+  object-fit: contain;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+  background: #0e0f11;
+}
+ml-scrollytelling .story-map figcaption {
+  margin-top: 6px;
+  font-size: 11px;
+  color: #9aa0a6;
+  line-height: 1.4;
+}

@@ -276,6 +276,20 @@ chapters:
     bearing: 80
     alignment: left
 
+  # Historic map, 1552 (Wikimedia Commons; web copy in public/img/historic/).
+  - id: map-1552
+    title: "1552"
+    description: >-
+      <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1552.jpg" alt="Mapa de Santiago en 1552" loading="lazy">
+      <figcaption>Mapa de Santiago en 1552 · Wikimedia Commons, public domain
+      [TO FILL: source link]</figcaption></figure>
+      <p>[Write about Santiago a decade after its founding (1541): the grid of blocks laid out by Pedro de Valdivia between the Mapocho river and Santa Lucía hill.]</p>
+    center: [-70.648, -33.438]
+    zoom: 14.2
+    pitch: 35
+    bearing: 0
+    alignment: left
+
   - id: period-1
     title: 1576–1751
     description: >-
@@ -288,6 +302,34 @@ chapters:
     alignment: left
     layers:
       show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-highlight]
+
+  # Historic map, 1600–1610 (Wikimedia Commons; web copy in public/img/historic/).
+  - id: map-1600
+    title: 1600–1610
+    description: >-
+      <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1600-1610.jpg" alt="Carte de 1600–1610" loading="lazy">
+      <figcaption>Carte de 1600–1610 · Wikimedia Commons, public domain
+      [TO FILL: source link]</figcaption></figure>
+      <p>[Write about the colonial town around 1600: what the map shows of the grid, the river and the surrounding fields.]</p>
+    center: [-70.650, -33.440]
+    zoom: 13.8
+    pitch: 35
+    bearing: -10
+    alignment: right
+
+  # Historic map, 1646 (Wikimedia Commons; web copy in public/img/historic/).
+  - id: map-1646
+    title: "1646"
+    description: >-
+      <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1646.jpg" alt="Santiago de Chile, 1646" loading="lazy">
+      <figcaption>Santiago de Chile, 1646 · Wikimedia Commons, public domain
+      [TO FILL: source link]</figcaption></figure>
+      <p>[Write about Santiago in 1646.]</p>
+    center: [-70.652, -33.442]
+    zoom: 13.6
+    pitch: 35
+    bearing: 10
+    alignment: left
 
   - id: period-2
     title: 1752–1943
@@ -302,6 +344,62 @@ chapters:
     layers:
       show: [story-1752-1943, story-1752-1943-glow, story-1752-1943-line]
       hide: [story-highlight]
+
+  # Historic map, 1831 (Wikimedia Commons; web copy in public/img/historic/).
+  - id: map-1831
+    title: "1831"
+    description: >-
+      <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1831.jpg" alt="Plano de Santiago (1831)" loading="lazy">
+      <figcaption>Plano de Santiago (1831) · Wikimedia Commons, public domain
+      [TO FILL: source link]</figcaption></figure>
+      <p>[Write about the city after independence, around 1831.]</p>
+    center: [-70.655, -33.445]
+    zoom: 13.2
+    pitch: 35
+    bearing: -15
+    alignment: right
+
+  # Historic map, 1871 (Wikimedia Commons; web copy in public/img/historic/).
+  - id: map-1871
+    title: "1871"
+    description: >-
+      <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1871.jpg" alt="Plano topográfico de Santiago, 1871" loading="lazy">
+      <figcaption>Plano topográfico de Santiago, 1871 · Wikimedia Commons, public domain
+      [TO FILL: source link]</figcaption></figure>
+      <p>[Write about Santiago in 1871: the city of Vicuña Mackenna's transformation plan.]</p>
+    center: [-70.655, -33.448]
+    zoom: 12.9
+    pitch: 35
+    bearing: 5
+    alignment: left
+
+  # Historic map, 1895 (Wikimedia Commons; web copy in public/img/historic/).
+  - id: map-1895
+    title: "1895"
+    description: >-
+      <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1895.jpg" alt="Plano de Santiago, por Nicolás Boloña, 1895" loading="lazy">
+      <figcaption>Plano de Santiago, por Nicolás Boloña, 1895 · Wikimedia Commons, public domain
+      [TO FILL: source link]</figcaption></figure>
+      <p>[Write about Santiago in 1895.]</p>
+    center: [-70.656, -33.452]
+    zoom: 12.6
+    pitch: 35
+    bearing: -5
+    alignment: right
+
+  # Historic map, 1929 (Wikimedia Commons; web copy in public/img/historic/).
+  - id: map-1929
+    title: "1929"
+    description: >-
+      <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1929.jpg" alt="Santiago, 1929" loading="lazy">
+      <figcaption>Santiago, 1929 · Wikimedia Commons, public domain
+      [TO FILL: source link]</figcaption></figure>
+      <p>[Write about Santiago in 1929, on the eve of its fastest growth.]</p>
+    center: [-70.655, -33.455]
+    zoom: 12.3
+    pitch: 35
+    bearing: 10
+    alignment: left
 
   - id: period-3
     title: 1944–1984
@@ -319,7 +417,7 @@ chapters:
   - id: period-4
     title: 1985–2007
     description: >-
-      <p>[Write about this period: 7,943 hexagons filling in the outer
+      <p>[Write about this period: 7,466 hexagons filling in the outer
       comunas.]</p>
     center: [-70.70, -33.47]
     zoom: 10.6
@@ -332,7 +430,7 @@ chapters:
   - id: period-5
     title: 2008–2024
     description: >-
-      <p>[Write about the newest period: 3,500 hexagons, the most recent
+      <p>[Write about the newest period: 3,349 hexagons, the most recent
       additions.]</p>
     center: [-70.70, -33.47]
     zoom: 10.4

@@ -32,3 +32,11 @@ public/data/Hexagons.geojson
 public/data/Built_Hist_2024.geojson
 public/data/Built_Only_*.geojson
 public/data/Historic Growth.geojson
+# Full-size historic maps (web copies in public/img/historic/).
+public/img/Carte_de_1600_-_1610.jpg
+public/img/Mapa_Santiago_en_1552.jpg
+public/img/Plano_de_Santiago,_por_Nicolás_Boloña_1895.jpg
+public/img/Plano_de_Santiago_(1831).jpg
+public/img/Plano_topografico_de_Santiago_1871.jpg
+public/img/Santiago1929.jpg
+public/img/Santiago_de_Chile_1646.jpg
