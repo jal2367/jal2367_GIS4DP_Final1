@@ -31,10 +31,10 @@ const boxes: Box[] = [
   [490, 20, 210, 88, "input", "Hexagons & comunas", ["500 m hexagon grid;", "32 comunas, Province", "of Santiago"]],
   [20, 130, 680, 74, "step", "0 · Built area from MapBiomas (QGIS)", ["Reproject · raster calculator: class 24 (infrastructure) only · sieve ·", "polygonize · keep value 1 · fix geometries → Built_Only 2000 … 2024"]],
   [20, 228, 680, 56, "step", "1 · Urban expansion layers", ["Each Built_Only year minus Historic Growth and all older years: ground first built that year"]],
-  [20, 308, 680, 56, "step", "2 · Keep the continuous city", ["Pieces less than 500 m apart are joined; only the main mass of 2024 is kept (1,593.5 of 1,642.2 km²)"]],
+  [20, 308, 680, 56, "step", "2 · Remove roads · keep the continuous city", ["Long strips under 120 m wide removed; fabric ≥ 120 m wide less than 500 m apart joined; main mass kept (1,258 km²)"]],
   [20, 388, 680, 56, "step", "3 · Intersect", ["Expansion pieces clipped to each hexagon (area per year, UTM 19S); comuna by hexagon centre"]],
   [20, 468, 680, 56, "step", "4 · Summarize per hexagon", ["Earliest, latest and area-weighted mean year; built area (ha and % of hexagon)"]],
-  [20, 548, 680, 56, "step", "5 · Keep hexagons ≥ 10% built", ["12,669 hexagons"]],
+  [20, 548, 680, 56, "step", "5 · Keep hexagons ≥ 10% built", ["8,376 hexagons"]],
   [20, 628, 680, 56, "step", "6 · Urbanization rate", ["Built ha ÷ years it took to build (ha/yr)"]],
   [20, 708, 680, 56, "step", "7 · Classify & size", ["Colour: 5 natural breaks of the mean year · Size: urbanization rate"]],
   [20, 788, 680, 56, "output", "Urbanization layer · Explore", ["Reprojected to EPSG:4326 for the web map"]],
@@ -142,7 +142,8 @@ const H = 864;
       <h3>Key decisions</h3>
       <ul class="m-decisions">
         <li><b>Built area from MapBiomas class 24.</b> For each year, only MapBiomas' infrastructure class (ID 24) is kept with the raster calculator; small isolated clusters of pixels are removed with a sieve before polygonizing, so single misclassified pixels don't count as urban; only value 1 (built) is exported and geometries are fixed. The rasters are reprojected to EPSG:8951 (UTM 19S) first, so areas are in metres.</li>
-        <li><b>Continuous urban area only (500 m rule).</b> The map follows the continuous city, not every built patch in the region. Built pieces separated by a gap of 500 m or less are treated as one urban mass (each piece grown by 250 m on a 25 m grid; pieces whose grown areas touch belong together). Only the largest mass, the continuous city of 2024, is kept: 1,593.5 of 1,642.2 km². The 48.7 km² left out are 178 separate masses: satellite towns, villages and isolated sites more than 500 m from the city. Pieces keep the year they were first built, so ground that started as a leapfrog patch and was later reached by the city counts from its real year.</li>
+        <li><b>Roads removed.</b> MapBiomas' infrastructure class includes highways and rural roads, which show up as long thin lines of "built" ground. On a 25 m grid, everything narrower than 120 m is separated from the urban fabric (a morphological opening with a 60 m radius); of those thin strips, the ones at least 400 m long and on average under 70 m wide are taken as roads and cut out of the built area (812 strips, about 31 km²).</li>
+        <li><b>Continuous urban area only (500 m rule).</b> The map follows the continuous city, not every built patch in the region. Only urban fabric at least 120 m wide can link two places, so roads and single rows of roadside houses never bridge a gap. Fabric separated by 500 m or less is one urban mass (each grown by 250 m; masses whose grown areas touch belong together). The largest mass in 2024 is the continuous city; thin built ground is kept only within 250 m of it. This keeps 1,258 of 1,642 km²: satellite towns linked to Santiago only by highways (Colina and Chicureo, Lampa, Peñaflor and Talagante, the Cajón del Maipo) are left out. Pieces keep the year they were first built.</li>
         <li><b>First year built.</b> Each Built_Only layer is clipped by everything built before it (Historic Growth and every earlier year), so each piece of ground is counted once, in the first year it appears ("once built, stays built"). Historic Growth comes first, so its 2000 class takes precedence over Built_Only_2000.</li>
         <li><b>Area-weighted mean year.</b> Each hexagon's mean year weights every <code>crecimiento</code> year by the built area it covers inside the hexagon, not a simple average of the years present. A hexagon 90% built in 2010 and 10% in 1900 reads about 1999, not 1955, so small slivers of old fabric don't drag recent areas back in time.</li>
         <li><b>500 m hexagons.</b> Fine enough to follow the edge of the built area and its gaps (parks, rivers, industrial land) while keeping the web file light (about 4 MB).</li>
@@ -156,12 +157,11 @@ const H = 864;
 
       <h3>Key figures</h3>
       <ul class="m-figures">
-        <li>Built area: <b>1,593.5 km²</b> of continuous city (1,642.2 km² built in the region), 685 km² in the 32 comunas (2024).</li>
-        <li>Hexagons: <b>12,669</b> (at least 10% built).</li>
-        <li>Periods (natural breaks of the area-weighted mean year): 1576–1751 · 1752–1943 · 1944–1984 · 1985–2007 · 2008–2024.</li>
-        <li>Urbanization rate per hexagon: median 0.49 ha/yr, up to 10.8; full size from 1.35 ha/yr (90th percentile).</li>
-        <li>Continuous city footprint: 35 km² (1900) · 104 (1940) · 314 (1970) · 1,158 (2000) · 1,265 (2005) · 1,362 (2010) · 1,444 (2015) · 1,553 (2020) · 1,594 (2024).</li>
-        <li>New built area by layer (continuous city): Historic Growth 694.9 km² · 2000: 462.9 · 2005: 107.0 · 2010: 97.0 · 2015: 82.3 · 2020: 109.4 · 2024: 40.0.</li>
+        <li>Built area: <b>1,258 km²</b> of continuous city without roads (1,642.2 km² built in the region), 675 km² in the 32 comunas (2024).</li>
+        <li>Hexagons: <b>8,376</b> (at least 10% built).</li>
+        <li>Periods (natural breaks of the area-weighted mean year): 1576–1751 · 1752–1929 · 1930–1964 · 1965–1991 · 1992–2024.</li>
+        <li>Urbanization rate per hexagon: median 0.54 ha/yr, up to 10.8; full size from 1.35 ha/yr (90th percentile).</li>
+        <li>Continuous city footprint: 35 km² (1900) · 104 (1940) · 314 (1970) · 951 (2000) · 1,017 (2005) · 1,088 (2010) · 1,156 (2015) · 1,230 (2020) · 1,258 (2024).</li>
       </ul>
 
       <h3>Limitations</h3>
@@ -170,6 +170,7 @@ const H = 864;
         <li>The Built_Only layers come from MapBiomas' satellite classification (about 30 m pixels), a different kind of source than the historic growth map; part of the jump at 2000 (463 km² of new built area outside Historic Growth) is a change of method, and classification noise (ground built one year, not the next) is absorbed by counting each piece only the first time it appears.</li>
         <li>Comuna figures assign each hexagon to the comuna containing its centre.</li>
         <li>The 500 m rule is measured on the 2024 city: a town that joins the city later is in the map for all its years, and one still separate in 2024 is left out entirely, even if it is old.</li>
+        <li>Road detection is geometric (long, thin strips on a 25 m grid), not from a road network: roads inside dense fabric stay in, and a long narrow row of buildings can be taken for a road. The 120 m width, 400 m length and 70 m mean width are judgement calls.</li>
         <li><span class="todo-tag">TO FILL</span> other limitations (e.g. accuracy of the source maps).</li>
       </ul>
     </section>
