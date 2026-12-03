@@ -2523,3 +2523,360 @@ ml-scrollytelling .story-map figcaption {
   color: #9aa0a6;
   line-height: 1.4;
 }
+
+/* Findings layout: every chapter is glass that fades into the map (an ombré,
+   like the urbanization GIF), with map-only space between chapters so one
+   melts into the next.
+   - align-left / align-right: text against that edge (the left one beside
+     the story panel); the glass fades out toward the map and at the top and
+     bottom.
+   - align-full: glass over the whole map, fading in at the top and out at
+     the bottom; text in a centred column.
+   The glass is a ::before layer (frosted like the Explore side panel,
+   --map-glass) shaped by a mask, so the text itself never fades. */
+ml-scrollytelling .scrolly-chapter:is(.align-left, .align-right, .align-full),
+ml-scrollytelling .scrolly-chapter:first-child:is(.align-left, .align-right, .align-full) {
+  padding: 0;
+  align-items: stretch;
+}
+/* Room between chapters: only the map shows there. */
+ml-scrollytelling .scrolly-chapter + .scrolly-chapter {
+  margin-top: 35vh;
+}
+ml-scrollytelling .scrolly-chapter:is(.align-left, .align-right, .align-full) .chapter-content {
+  background: transparent !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+ml-scrollytelling .scrolly-chapter:is(.align-left, .align-right, .align-full) .chapter-content::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--map-glass);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+}
+
+/* Side panels: a wide sheet whose glass is solid behind the text and fades
+   to clear toward the map, and softly at the top and bottom. */
+ml-scrollytelling .scrolly-chapter:is(.align-left, .align-right) .chapter-content {
+  width: 700px;
+  max-width: 100%;
+  min-height: 180vh;
+  padding: 40vh 0;
+}
+ml-scrollytelling .scrolly-chapter:is(.align-left, .align-right) .chapter-content > * {
+  width: 440px;
+  max-width: calc(100% - 64px);
+}
+ml-scrollytelling .scrolly-chapter.align-left .chapter-content {
+  align-items: flex-start;
+  padding-left: 36px;
+}
+ml-scrollytelling .scrolly-chapter.align-right .chapter-content {
+  align-items: flex-end;
+  padding-right: 36px;
+}
+ml-scrollytelling .scrolly-chapter.align-left .chapter-content::before {
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 55%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 55%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+ml-scrollytelling .scrolly-chapter.align-right .chapter-content::before {
+  -webkit-mask-image: linear-gradient(270deg, #000 0%, #000 55%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(270deg, #000 0%, #000 55%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* Full pages: they open on the map alone (a clear first screen, so the
+   chapter starts and the camera moves before any text), then the glass
+   fades in over the whole width and out again at the bottom. */
+ml-scrollytelling .scrolly-chapter.align-full .chapter-content {
+  width: 100%;
+  min-height: 220vh;
+  align-items: center;
+  text-align: left;
+  padding: 125vh 6vw 30vh;
+}
+ml-scrollytelling .scrolly-chapter.align-full .chapter-content::before {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, transparent 80vh, #000 115vh, #000 calc(100% - 25vh), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, transparent 80vh, #000 115vh, #000 calc(100% - 25vh), transparent 100%);
+}
+ml-scrollytelling .scrolly-chapter.align-full .chapter-content > * {
+  width: 100%;
+  max-width: 820px;
+}
+ml-scrollytelling .scrolly-chapter.align-full .story-map img {
+  max-height: 64vh;
+}
+
+/* Intro (growth slider): text on the left, the glass fading out to the
+   right so the growing city shows, and at the bottom into the next chapter. */
+ml-scrollytelling .scrolly-chapter[data-chapter-id="intro"] .chapter-content {
+  align-items: flex-start;
+  min-height: 210vh;
+  padding: 100vh 0 25vh 40px;
+}
+ml-scrollytelling .scrolly-chapter[data-chapter-id="intro"] .chapter-content::before {
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 32%, transparent 62%), linear-gradient(180deg, transparent 0, transparent 65vh, #000 95vh, #000 calc(100% - 25vh), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 32%, transparent 62%), linear-gradient(180deg, transparent 0, transparent 65vh, #000 95vh, #000 calc(100% - 25vh), transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+ml-scrollytelling .scrolly-chapter[data-chapter-id="intro"] .chapter-content > * {
+  max-width: 440px;
+}
+
+/* Historic maps inside a period chapter: a small heading, then each map
+   with its caption and text, spaced apart. */
+ml-scrollytelling .story-maps-head {
+  margin: 28px 0 10px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 13px;
+  color: var(--map-accent);
+}
+ml-scrollytelling .chapter-description .story-map {
+  margin-top: 22px;
+}
+ml-scrollytelling .scrolly-chapter:is(.align-left, .align-right) .story-map img {
+  max-height: 60vh;
+}
+
+/* Scroll cue on the intro's first screen (map only), added by
+   src/scripts/story-growth.js. */
+.story-scroll-cue {
+  position: absolute;
+  left: 50%;
+  top: calc(100vh - 70px);
+  transform: translateX(-50%);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e8e8e8;
+  text-shadow: 0 0 8px #000;
+  pointer-events: none;
+  animation: story-cue 2s ease-in-out infinite;
+}
+@keyframes story-cue {
+  0%, 100% { opacity: 0.45; transform: translate(-50%, 0); }
+  50% { opacity: 1; transform: translate(-50%, 6px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-scroll-cue { animation: none; }
+}
+
+/* Growth slider and population chart (src/scripts/story-growth.js). */
+.growth-ui {
+  margin-top: 18px;
+}
+.growth-ui .gu-year {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 72px;
+  line-height: 1;
+  color: #e8e8e8;
+}
+.growth-ui .gu-area {
+  margin-top: 6px;
+  font-size: 13px;
+  color: #d4d7db;
+}
+.growth-ui .gu-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+.growth-ui .gu-play {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--map-accent);
+  color: var(--map-accent);
+  background: rgba(255, 0, 128, 0.08);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+.growth-ui .gu-play:hover,
+.growth-ui .gu-play:focus-visible {
+  background: rgba(255, 0, 128, 0.22);
+}
+.growth-ui .gu-range {
+  flex: 1;
+  accent-color: var(--map-accent);
+  cursor: pointer;
+}
+.growth-ui .gu-ticks {
+  position: relative;
+  height: 14px;
+  margin: 2px 0 0 42px;
+  font-size: 10px;
+  color: #9aa0a6;
+}
+.growth-ui .gu-ticks span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+.growth-ui .gu-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 12px;
+  font-size: 11px;
+  color: #d4d7db;
+}
+.growth-ui .gu-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.growth-ui .gu-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+.growth-ui .gu-note {
+  margin-top: 6px;
+  font-size: 10px;
+  color: #9aa0a6;
+}
+.growth-chart {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.growth-chart .gc-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 13px;
+  color: var(--map-accent);
+}
+/* Reminder that the population figures are placeholders. */
+.growth-chart .gc-sample {
+  font-family: var(--font-sans);
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 700;
+  font-size: 10px;
+  color: #111;
+  background: #ffa31a;
+  border-radius: 3px;
+  padding: 2px 6px;
+}
+.growth-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 6px;
+  overflow: visible;
+}
+.growth-chart svg text {
+  font-family: var(--font-sans);
+  font-size: 9px;
+  fill: #9aa0a6;
+}
+.growth-chart .gc-grid {
+  stroke: rgba(255, 255, 255, 0.08);
+}
+.growth-chart .gc-area {
+  fill: rgba(255, 0, 128, 0.14);
+}
+.growth-chart .gc-line {
+  fill: none;
+  stroke: #ff0080;
+  stroke-width: 1.6;
+}
+.growth-chart .gc-mark {
+  stroke: #e8e8e8;
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+.growth-chart .gc-dot {
+  fill: #e8e8e8;
+  stroke: #ff0080;
+  stroke-width: 1.5;
+}
+.growth-chart .gc-value {
+  margin-top: 2px;
+  font-size: 11px;
+  color: #d4d7db;
+}
+
+/* Phones: panels take the full width. */
+@media (max-width: 768px) {
+  ml-scrollytelling .scrolly-chapter:is(.align-left, .align-right) .chapter-content {
+    width: 100%;
+  }
+  ml-scrollytelling .scrolly-chapter[data-chapter-id="intro"] .chapter-content {
+    padding-left: 20px;
+  }
+  ml-scrollytelling .scrolly-chapter[data-chapter-id="intro"] .chapter-content::before {
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, transparent 65vh, #000 95vh, #000 calc(100% - 25vh), transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0, transparent 65vh, #000 95vh, #000 calc(100% - 25vh), transparent 100%);
+  }
+}
+/* Phones: side panels fade only at the top and bottom (text spans the width). */
+@media (max-width: 768px) {
+  ml-scrollytelling .scrolly-chapter:is(.align-left, .align-right) .chapter-content::before {
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+  }
+}
+
+/* Side panels: their glass is one fixed strip per run of panels
+   (.story-glass, placed by src/scripts/story-glass.js), so the chapters
+   themselves draw none, and there is no gap between two panels. */
+ml-scrollytelling .scrolly-chapter.align-left .chapter-content::before {
+  content: none;
+}
+ml-scrollytelling .scrolly-chapter.align-left + .scrolly-chapter.align-left {
+  margin-top: 0;
+}
+ml-scrollytelling .story-glass {
+  position: fixed;
+  left: var(--rail-w);
+  width: 700px;
+  max-width: calc(100vw - var(--rail-w));
+  z-index: 0;
+  pointer-events: none;
+  background: var(--map-glass);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 55%, transparent 100%), linear-gradient(180deg, transparent 0, #000 220px, #000 calc(100% - 220px), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 55%, transparent 100%), linear-gradient(180deg, transparent 0, #000 220px, #000 calc(100% - 220px), transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+@media (max-width: 768px) {
+  ml-scrollytelling .story-glass {
+    width: auto;
+    right: 0;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 220px, #000 calc(100% - 220px), transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0, #000 220px, #000 calc(100% - 220px), transparent 100%);
+  }
+}

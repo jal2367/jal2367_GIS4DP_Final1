@@ -41,8 +41,34 @@ sources:
   hexa_sized:
     type: geojson
     url: "/data/Hexa_sized.geojson"
+  # Filled in by src/scripts/story-growth.js: the hexagons at the slider's
+  # year in the first chapter (each drawn at its built area at that date).
+  growth:
+    type: geojson
+    data: { type: FeatureCollection, features: [] }
 
 layers:
+  # Growth slider (first chapter): full-size hexagons scaled to their built
+  # area at the slider's year, the period grid patterns by mean year built.
+  - id: story-growth
+    type: fill
+    source: growth
+    layout:
+      visibility: none
+    paint:
+      fill-pattern: ["step", ["get", "Year_Mean"], "grid-1", 1751.45, "grid-2", 1929.15, "grid-3", 1964.15, "grid-4", 1991.15, "grid-5"]
+      fill-opacity: 0.8
+
+  - id: story-growth-line
+    type: line
+    source: growth
+    layout:
+      visibility: none
+    paint:
+      line-color: ["step", ["get", "Year_Mean"], "#9b00e8", 1751.45, "#ff00ff", 1929.15, "#ff4d94", 1964.15, "#ffa31a", 1991.15, "#ffff00"]
+      line-width: ["interpolate", ["linear"], ["zoom"], 10, 0.5, 14, 1.4]
+      line-opacity: 0.9
+
   - id: story-1576-1751
     type: fill
     source: hexa_sized
@@ -251,18 +277,27 @@ layers:
       line-width: 3.5
 
 chapters:
+  # Full page: the growth slider and population chart (added by
+  # src/scripts/story-growth.js under this text), on a panel that fades out
+  # to the right so the growing city shows.
   - id: intro
-    title: Santiago, 1680–2024
+    title: Santiago, 1541–2024
     description: >-
       <p>[Introduce your project: what the hexagons measure, where the data
       comes from, and the question you are asking about Santiago.]</p>
-      <p>Each hexagon is coloured by its mean year and sized by its number of
-      years. Scroll to watch the city build up, period by period.</p>
-    center: [-70.70, -33.47]
-    zoom: 10.2
+      <p>Drag the slider or press play: each hexagon grows with the built
+      area inside it, coloured by its mean year built. Then scroll to go
+      through the city period by period.</p>
+    center: [-70.66, -33.47]
+    zoom: 9.9
     pitch: 45
     bearing: -20
-    alignment: center
+    alignment: full
+    # Camera centred in the clear part right of the text column.
+    padding: { left: 640, top: 40, right: 20, bottom: 0 }
+    layers:
+      show: [story-growth, story-growth-line]
+      hide: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight]
 
   - id: valley
     title: A city between mountains
@@ -275,26 +310,27 @@ chapters:
     pitch: 70
     bearing: 80
     alignment: left
-
-  # Historic map, 1552 (Wikimedia Commons; web copy in public/img/historic/).
-  - id: map-1552
-    title: "1552"
-    description: >-
-      <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1552.jpg" alt="Mapa de Santiago en 1552" loading="lazy">
-      <figcaption>Mapa de Santiago en 1552 · Wikimedia Commons, public domain
-      [TO FILL: source link]</figcaption></figure>
-      <p>[Write about Santiago a decade after its founding (1541): the grid of blocks laid out by Pedro de Valdivia between the Mapocho river and Santa Lucía hill.]</p>
-    center: [-70.648, -33.438]
-    zoom: 14.2
-    pitch: 35
-    bearing: 0
-    alignment: left
+    layers:
+      hide: [story-growth, story-growth-line, story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight]
 
   - id: period-1
     title: 1576–1751
     description: >-
       <p>[Write about the oldest period: 12 hexagons in the historic centre,
       in the comunas of Santiago and Providencia (outlined in white).]</p>
+      <p class="story-maps-head">Historic maps</p>
+      <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1552.jpg" alt="Mapa de Santiago en 1552" loading="lazy">
+      <figcaption>Mapa de Santiago en 1552 · Wikimedia Commons, public domain
+      [TO FILL: source link]</figcaption></figure>
+      <p>[Write about Santiago a decade after its founding (1541): the grid of blocks laid out by Pedro de Valdivia between the Mapocho river and Santa Lucía hill.]</p>
+      <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1600-1610.jpg" alt="Carte de 1600–1610" loading="lazy">
+      <figcaption>Carte de 1600–1610 · Wikimedia Commons, public domain
+      [TO FILL: source link]</figcaption></figure>
+      <p>[Write about the colonial town around 1600: what the map shows of the grid, the river and the surrounding fields.]</p>
+      <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1646.jpg" alt="Santiago de Chile, 1646" loading="lazy">
+      <figcaption>Santiago de Chile, 1646 · Wikimedia Commons, public domain
+      [TO FILL: source link]</figcaption></figure>
+      <p>[Write about Santiago in 1646.]</p>
     center: [-70.640, -33.440]
     zoom: 12.8
     pitch: 60
@@ -302,104 +338,38 @@ chapters:
     alignment: left
     layers:
       show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-highlight]
-
-  # Historic map, 1600–1610 (Wikimedia Commons; web copy in public/img/historic/).
-  - id: map-1600
-    title: 1600–1610
-    description: >-
-      <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1600-1610.jpg" alt="Carte de 1600–1610" loading="lazy">
-      <figcaption>Carte de 1600–1610 · Wikimedia Commons, public domain
-      [TO FILL: source link]</figcaption></figure>
-      <p>[Write about the colonial town around 1600: what the map shows of the grid, the river and the surrounding fields.]</p>
-    center: [-70.650, -33.440]
-    zoom: 13.8
-    pitch: 35
-    bearing: -10
-    alignment: right
-
-  # Historic map, 1646 (Wikimedia Commons; web copy in public/img/historic/).
-  - id: map-1646
-    title: "1646"
-    description: >-
-      <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1646.jpg" alt="Santiago de Chile, 1646" loading="lazy">
-      <figcaption>Santiago de Chile, 1646 · Wikimedia Commons, public domain
-      [TO FILL: source link]</figcaption></figure>
-      <p>[Write about Santiago in 1646.]</p>
-    center: [-70.652, -33.442]
-    zoom: 13.6
-    pitch: 35
-    bearing: 10
-    alignment: left
+      hide: [story-growth, story-growth-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line]
 
   - id: period-2
     title: 1752–1929
     description: >-
       <p>[Write about this period: 236 hexagons spreading around the
       centre.]</p>
-    center: [-70.653, -33.460]
-    zoom: 12
-    pitch: 60
-    bearing: -10
-    alignment: right
-    layers:
-      show: [story-1752-1929, story-1752-1929-glow, story-1752-1929-line]
-      hide: [story-highlight]
-
-  # Historic map, 1831 (Wikimedia Commons; web copy in public/img/historic/).
-  - id: map-1831
-    title: "1831"
-    description: >-
+      <p class="story-maps-head">Historic maps</p>
       <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1831.jpg" alt="Plano de Santiago (1831)" loading="lazy">
       <figcaption>Plano de Santiago (1831) · Wikimedia Commons, public domain
       [TO FILL: source link]</figcaption></figure>
       <p>[Write about the city after independence, around 1831.]</p>
-    center: [-70.655, -33.445]
-    zoom: 13.2
-    pitch: 35
-    bearing: -15
-    alignment: right
-
-  # Historic map, 1871 (Wikimedia Commons; web copy in public/img/historic/).
-  - id: map-1871
-    title: "1871"
-    description: >-
       <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1871.jpg" alt="Plano topográfico de Santiago, 1871" loading="lazy">
       <figcaption>Plano topográfico de Santiago, 1871 · Wikimedia Commons, public domain
       [TO FILL: source link]</figcaption></figure>
       <p>[Write about Santiago in 1871: the city of Vicuña Mackenna's transformation plan.]</p>
-    center: [-70.655, -33.448]
-    zoom: 12.9
-    pitch: 35
-    bearing: 5
-    alignment: left
-
-  # Historic map, 1895 (Wikimedia Commons; web copy in public/img/historic/).
-  - id: map-1895
-    title: "1895"
-    description: >-
       <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1895.jpg" alt="Plano de Santiago, por Nicolás Boloña, 1895" loading="lazy">
       <figcaption>Plano de Santiago, por Nicolás Boloña, 1895 · Wikimedia Commons, public domain
       [TO FILL: source link]</figcaption></figure>
       <p>[Write about Santiago in 1895.]</p>
-    center: [-70.656, -33.452]
-    zoom: 12.6
-    pitch: 35
-    bearing: -5
-    alignment: right
-
-  # Historic map, 1929 (Wikimedia Commons; web copy in public/img/historic/).
-  - id: map-1929
-    title: "1929"
-    description: >-
       <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1929.jpg" alt="Santiago, 1929" loading="lazy">
       <figcaption>Santiago, 1929 · Wikimedia Commons, public domain
       [TO FILL: source link]</figcaption></figure>
       <p>[Write about Santiago in 1929, on the eve of its fastest growth.]</p>
-    center: [-70.655, -33.455]
-    zoom: 12.3
-    pitch: 35
-    bearing: 10
+    center: [-70.653, -33.460]
+    zoom: 12
+    pitch: 60
+    bearing: -10
     alignment: left
+    layers:
+      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line]
+      hide: [story-growth, story-growth-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight]
 
   - id: period-3
     title: 1930–1964
@@ -412,25 +382,27 @@ chapters:
     bearing: 0
     alignment: left
     layers:
-      show: [story-1930-1964, story-1930-1964-glow, story-1930-1964-line]
+      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line]
+      hide: [story-growth, story-growth-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight]
 
   - id: period-4
     title: 1965–1991
     description: >-
-      <p>[Write about this period: 1,060 hexagons filling in the outer
+      <p>[Write about this period: 1,055 hexagons filling in the outer
       comunas.]</p>
     center: [-70.70, -33.47]
     zoom: 10.6
     pitch: 50
     bearing: 15
-    alignment: right
+    alignment: left
     layers:
-      show: [story-1965-1991, story-1965-1991-glow, story-1965-1991-line]
+      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line]
+      hide: [story-growth, story-growth-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight]
 
   - id: period-5
     title: 1992–2024
     description: >-
-      <p>[Write about the newest period: 6,366 hexagons, the most recent
+      <p>[Write about the newest period: 4,896 hexagons, the most recent
       additions.]</p>
     center: [-70.70, -33.47]
     zoom: 10.4
@@ -438,7 +410,8 @@ chapters:
     bearing: -15
     alignment: left
     layers:
-      show: [story-1992-2024, story-1992-2024-glow, story-1992-2024-line]
+      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line]
+      hide: [story-growth, story-growth-line, story-highlight]
 
   - id: outro
     title: Santiago today
@@ -450,6 +423,10 @@ chapters:
     pitch: 55
     rotateAnimation: true
     alignment: full
+    padding: 0   # full page: no camera offset for the card
+    layers:
+      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line]
+      hide: [story-growth, story-growth-line, story-highlight]
 
 footer: >-
   <p>Data: [your data source]. Comuna boundaries: caracena/chile-geojson.

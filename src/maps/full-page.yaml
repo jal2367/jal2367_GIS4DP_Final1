@@ -126,7 +126,7 @@ parameters:
 # removed (long strips under 120 m wide) and only the continuous city kept:
 # fabric at least 120 m wide less than 500 m apart is joined, and the main
 # urban mass of 2024 is kept (1,258 km2). A hexagon is kept only if at least
-# 10% of it is built (8,376 of 94,164; 9,628 touch built area at all). Per hexagon (year = crecimiento or layer year):
+# 30% of it is built (6,901 of 94,164; 9,628 touch built area at all). Per hexagon (year = crecimiento or layer year):
 #   Year_Min / Year_Max  earliest / latest year built inside it
 #   Year_Mean            year built averaged by built area (area-weighted)
 #   #Years               Year_Max - Year_Min
@@ -146,7 +146,7 @@ parameters:
 # comuna for its summary.
 #
 # hexa = full-size hexagons; hexa_sized = the same hexagons shrunk around
-# their centre by Urb_rate: 0 ha/yr = 20% of full width, 1.35 ha/yr or more
+# their centre by Urb_rate: 0 ha/yr = 20% of full width, 1.79 ha/yr or more
 # (the fastest 10%) = 100%, linear in between (Size_pct holds the percentage).
 #
 # All areas are measured from the geometry in UTM 19S (the source's stored

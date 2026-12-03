@@ -34,7 +34,7 @@ const boxes: Box[] = [
   [20, 308, 680, 56, "step", "2 · Remove roads · keep the continuous city", ["Long strips under 120 m wide removed; fabric ≥ 120 m wide less than 500 m apart joined; main mass kept (1,258 km²)"]],
   [20, 388, 680, 56, "step", "3 · Intersect", ["Expansion pieces clipped to each hexagon (area per year, UTM 19S); comuna by hexagon centre"]],
   [20, 468, 680, 56, "step", "4 · Summarize per hexagon", ["Earliest, latest and area-weighted mean year; built area (ha and % of hexagon)"]],
-  [20, 548, 680, 56, "step", "5 · Keep hexagons ≥ 10% built", ["8,376 hexagons"]],
+  [20, 548, 680, 56, "step", "5 · Keep hexagons ≥ 30% built", ["6,901 hexagons"]],
   [20, 628, 680, 56, "step", "6 · Urbanization rate", ["Built ha ÷ years it took to build (ha/yr)"]],
   [20, 708, 680, 56, "step", "7 · Classify & size", ["Colour: 5 natural breaks of the mean year · Size: urbanization rate"]],
   [20, 788, 680, 56, "output", "Urbanization layer · Explore", ["Reprojected to EPSG:4326 for the web map"]],
@@ -147,20 +147,20 @@ const H = 864;
         <li><b>First year built.</b> Each Built_Only layer is clipped by everything built before it (Historic Growth and every earlier year), so each piece of ground is counted once, in the first year it appears ("once built, stays built"). Historic Growth comes first, so its 2000 class takes precedence over Built_Only_2000.</li>
         <li><b>Area-weighted mean year.</b> Each hexagon's mean year weights every <code>crecimiento</code> year by the built area it covers inside the hexagon, not a simple average of the years present. A hexagon 90% built in 2010 and 10% in 1900 reads about 1999, not 1955, so small slivers of old fabric don't drag recent areas back in time.</li>
         <li><b>500 m hexagons.</b> Fine enough to follow the edge of the built area and its gaps (parks, rivers, industrial land) while keeping the web file light (about 4 MB).</li>
-        <li><b>At least 10% built.</b> Hexagons that only graze scattered built patches are left out, so the layer represents urban surface rather than every cell touched by a building.</li>
+        <li><b>At least 30% built.</b> A hexagon counts only if urban surface covers at least 30% of it. Hexagons that only graze scattered built patches are left out, so the layer represents consolidated urban surface rather than every cell touched by a building (6,901 of the 9,628 hexagons with any built area; they hold 1,185 of the 1,258 km²).</li>
         <li><b>Areas from geometry.</b> All areas are measured from the polygons in UTM zone 19S (true metres), not taken from the source's stored area fields.</li>
         <li><b>Urbanization rate.</b> Built hectares divided by the years it took to build, counted from the map date before the earliest year present (the source maps are dated 1541, 1600, 1900, 1920, 1940, 1952, 1960, 1970, 1982, 1996, 1998, 2000, 2005, 2010, 2015, 2020 and 2024) to the latest. A hexagon first built in 2010 counts as built over 2005–2010.</li>
         <li><b>Natural breaks (Jenks), 5 classes</b> of the area-weighted mean year for colour, so periods follow the data rather than fixed dates.</li>
-        <li><b>Size cap at the 90th percentile.</b> Hexagon width runs from 20% (0 ha/yr) to 100% at 1.35 ha/yr, so a few extreme values don't shrink everything else.</li>
+        <li><b>Size cap at the 90th percentile.</b> Hexagon width runs from 20% (0 ha/yr) to 100% at 1.79 ha/yr, so a few extreme values don't shrink everything else.</li>
         <li><b>Comuna assignment by centre.</b> Each hexagon belongs to the comuna that contains its centre. Comuna figures (built area 2000 and 2024, growth, rates) use all built area inside the comuna, before the 10% filter.</li>
       </ul>
 
       <h3>Key figures</h3>
       <ul class="m-figures">
         <li>Built area: <b>1,258 km²</b> of continuous city without roads (1,642.2 km² built in the region), 675 km² in the 32 comunas (2024).</li>
-        <li>Hexagons: <b>8,376</b> (at least 10% built).</li>
+        <li>Hexagons: <b>6,901</b> (at least 30% built).</li>
         <li>Periods (natural breaks of the area-weighted mean year): 1576–1751 · 1752–1929 · 1930–1964 · 1965–1991 · 1992–2024.</li>
-        <li>Urbanization rate per hexagon: median 0.54 ha/yr, up to 10.8; full size from 1.35 ha/yr (90th percentile).</li>
+        <li>Urbanization rate per hexagon: median 0.65 ha/yr, up to 10.8; full size from 1.79 ha/yr (90th percentile).</li>
         <li>Continuous city footprint: 35 km² (1900) · 104 (1940) · 314 (1970) · 951 (2000) · 1,017 (2005) · 1,088 (2010) · 1,156 (2015) · 1,230 (2020) · 1,258 (2024).</li>
       </ul>
 
