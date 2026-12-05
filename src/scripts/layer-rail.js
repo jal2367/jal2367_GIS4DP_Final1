@@ -9,7 +9,10 @@
 const BBOX = [-70.97, -33.645, -70.16, -33.08]; // west, south, east, north: the Province of Santiago (32 comunas)
 const BEARING = -20; // the maps' bearing, so the drawings face the same way
 const SQUASH = 0.42; // vertical squash of the tilted plane
-const CARD_H = 104; // CSS px per card
+const CARD_H = 104; // CSS px per card (drawn size; collapsed cards show the middle 74 px)
+// Every card draws the province at the same scale: the plane fits this height
+// (inside the 74 px a collapsed card shows), whatever the card's state.
+const PLANE_H = 60;
 
 // Period colours of the hexagons, as in src/maps/full-page.yaml.
 const PERIODS = [
@@ -123,9 +126,9 @@ function makeProjector(W, H) {
   };
   const corners = [[X0, Y0], [X1, Y0], [X1, Y1], [X0, Y1]].map(([a, b]) => flat(a, b));
   const xs = corners.map((c) => c[0]), ys = corners.map((c) => c[1]);
-  const scale = Math.min((W - 24) / (Math.max(...xs) - Math.min(...xs)), (H - 34) / (Math.max(...ys) - Math.min(...ys)));
+  const scale = Math.min((W - 24) / (Math.max(...xs) - Math.min(...xs)), PLANE_H / (Math.max(...ys) - Math.min(...ys)));
   const cx = W / 2 - ((Math.max(...xs) + Math.min(...xs)) / 2) * scale;
-  const cy = H / 2 + 8 - ((Math.max(...ys) + Math.min(...ys)) / 2) * scale;
+  const cy = H / 2 + 4 - ((Math.max(...ys) + Math.min(...ys)) / 2) * scale;
   const fromMerc = (mx, my, lift = 0) => {
     const [x, y] = flat(mx, my);
     return [cx + x * scale, cy + y * scale - lift];

@@ -2952,3 +2952,11 @@ body:has(ml-map.panels-ready)::after {
   opacity: 0;
   animation: none;
 }
+
+/* Rail previews: drawn at one size and scale (the Province of Santiago),
+   so a collapsed card crops the empty margin instead of squashing the
+   drawing; every preview shows the province at the same scale. */
+.rail-card .rail-card-main canvas {
+  object-fit: cover;
+  object-position: center;
+}
