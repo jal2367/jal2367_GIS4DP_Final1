@@ -4,7 +4,7 @@
 // ruler underneath in urbanization rate (built hectares per year).
 //
 // Sizes match public/data/Hexa_sized.geojson: 0 ha/yr = 20% of full width,
-// 1.79 ha/yr or more (the fastest 10%) = 100%, linear in between. A full
+// 1.80 ha/yr or more (the fastest 10%) = 100%, linear in between. A full
 // hexagon is 577.4 m wide (corner to corner) and 500 m tall (flat top to flat bottom).
 
 const HEX_W_M = 577.4;
@@ -13,8 +13,8 @@ const STEPS = [
   { size: 0.2, label: "0" },
   { size: 0.4, label: "0.45" },
   { size: 0.6, label: "0.90" },
-  { size: 0.8, label: "1.34" },
-  { size: 1.0, label: "1.79+" },
+  { size: 0.8, label: "1.35" },
+  { size: 1.0, label: "1.80+" },
 ];
 const MAX_PX = 180; // wider than this and the legend is shrunk (and says so); fits the side panel
 const PAD = 8;
