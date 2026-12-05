@@ -17,6 +17,10 @@ export default defineConfig({
   // maplibreYaml: `npm run dev` reloads the page when you save a map's YAML.
   integrations: [mdx(), sitemap(), maplibreYaml()],
 
+  // No Astro dev toolbar: it floats over the maps while previewing (it never
+  // appears on the published site).
+  devToolbar: { enabled: false },
+
   vite: {
     plugins: [tailwindcss()],
     // The map engine is one large file (~1.5 MB). It is loaded only by pages

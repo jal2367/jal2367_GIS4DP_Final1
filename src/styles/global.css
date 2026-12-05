@@ -2625,12 +2625,12 @@ ml-scrollytelling .scrolly-chapter.align-full .story-map img {
    right so the growing city shows, and at the bottom into the next chapter. */
 ml-scrollytelling .scrolly-chapter[data-chapter-id="intro"] .chapter-content {
   align-items: flex-start;
-  min-height: 210vh;
-  padding: 100vh 0 25vh 40px;
+  min-height: 215vh;
+  padding: 106vh 0 25vh 40px;
 }
 ml-scrollytelling .scrolly-chapter[data-chapter-id="intro"] .chapter-content::before {
-  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 32%, transparent 62%), linear-gradient(180deg, transparent 0, transparent 65vh, #000 95vh, #000 calc(100% - 25vh), transparent 100%);
-  mask-image: linear-gradient(90deg, #000 0%, #000 32%, transparent 62%), linear-gradient(180deg, transparent 0, transparent 65vh, #000 95vh, #000 calc(100% - 25vh), transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 32%, transparent 62%), linear-gradient(180deg, transparent 0, transparent 96vh, #000 118vh, #000 calc(100% - 25vh), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 32%, transparent 62%), linear-gradient(180deg, transparent 0, transparent 96vh, #000 118vh, #000 calc(100% - 25vh), transparent 100%);
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
@@ -2836,8 +2836,8 @@ ml-scrollytelling .scrolly-chapter:is(.align-left, .align-right) .story-map img 
     padding-left: 20px;
   }
   ml-scrollytelling .scrolly-chapter[data-chapter-id="intro"] .chapter-content::before {
-    -webkit-mask-image: linear-gradient(180deg, transparent 0, transparent 65vh, #000 95vh, #000 calc(100% - 25vh), transparent 100%);
-    mask-image: linear-gradient(180deg, transparent 0, transparent 65vh, #000 95vh, #000 calc(100% - 25vh), transparent 100%);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, transparent 96vh, #000 118vh, #000 calc(100% - 25vh), transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0, transparent 96vh, #000 118vh, #000 calc(100% - 25vh), transparent 100%);
   }
 }
 /* Phones: side panels fade only at the top and bottom (text spans the width). */
@@ -2879,4 +2879,76 @@ ml-scrollytelling .story-glass {
     -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 220px, #000 calc(100% - 220px), transparent 100%);
     mask-image: linear-gradient(180deg, transparent 0, #000 220px, #000 calc(100% - 220px), transparent 100%);
   }
+}
+
+/* Findings, smooth page load: no floating site header (the story panel has
+   the page links), no "Loading map…" pill, and the map hidden until the
+   opening camera move starts (src/scripts/story-growth.js adds .map-ready),
+   then faded in. If that script never runs, the map shows after 15 s anyway. */
+body.bleed:has(ml-scrollytelling) header {
+  display: none !important;
+}
+ml-scrollytelling .ml-map-loading {
+  display: none !important;
+}
+ml-scrollytelling > .scrolly-map-container {
+  opacity: 0;
+  transition: opacity 1.2s ease;
+  animation: story-map-fallback 0.6s ease 15s forwards;
+}
+ml-scrollytelling.map-ready > .scrolly-map-container {
+  opacity: 1;
+}
+@keyframes story-map-fallback {
+  to { opacity: 1; }
+}
+/* Elsewhere the loading pill matches the dark panels. */
+.ml-map-loading {
+  background: var(--map-glass) !important;
+  color: #d4d7db !important;
+  font-family: var(--font-sans) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* Explore, smooth page load: the map (with its rail and panels) is hidden
+   until src/scripts/map-panels.js has rebuilt the library's default panel
+   (.panels-ready), then fades in. Meanwhile a small loading label in the
+   site's style, not the library's pill. If the script never runs, the map
+   shows after 30 s anyway. */
+body:has(.accent-growth) ml-map {
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  animation: story-map-fallback 0.6s ease 30s forwards;
+}
+body:has(.accent-growth) ml-map.panels-ready {
+  opacity: 1;
+}
+body:has(.accent-growth) .ml-map-loading {
+  display: none !important;
+}
+body:has(.accent-growth)::after {
+  content: "Loading map…";
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 60;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--map-accent, #ff0080);
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+  animation: map-loader-pulse 1.6s ease-in-out infinite;
+}
+@keyframes map-loader-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+body:has(.accent-growth ml-map.panels-ready)::after,
+body:has(ml-map.panels-ready)::after {
+  opacity: 0;
+  animation: none;
 }

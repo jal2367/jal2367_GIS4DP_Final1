@@ -600,6 +600,8 @@ function apply(root) {
   inlineToggles(root);
   const left = leftColumn(root);
   if (left) orderLeft(left);
+  // Rail and side panel in place: the map can fade in.
+  if (root.querySelector(".layer-rail") && root.querySelector(".side-panel")) markReady(root);
 }
 
 // Changes inside these redraw constantly (as the map moves) and never need
@@ -624,8 +626,19 @@ function watch(root) {
     const ready = () => apply(root);
     if (map.isStyleLoaded && map.isStyleLoaded()) ready();
     map.once("load", ready);
-    map.once("idle", ready);
+    map.once("idle", () => { ready(); markReady(root); });
+    if (map.loaded && map.loaded()) markReady(root);
   }
+}
+
+// Smooth load: the map and its panels stay hidden (src/styles/global.css)
+// until the rail and side panels are built, so
+// the library's own default panel and controls never flash on screen. Two
+// frames' wait lets the new layout settle before the fade-in.
+function markReady(root) {
+  if (root.classList.contains("panels-ready")) return;
+  if (!root.querySelector(".layer-rail")) return; // apply() calls again once it is built
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add("panels-ready")));
 }
 
 document.addEventListener("ml-map:load", (event) => watch(event.target));

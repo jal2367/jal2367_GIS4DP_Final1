@@ -166,22 +166,38 @@ function build(story, map, data) {
   play.addEventListener("click", () => (playing ? stop() : start()));
   range.addEventListener("input", () => { stop(); pos = +range.value; request(); });
 
-  // The page opens on the map alone: the 2024 city, with the camera flying
-  // in from above. The growth replays from 1541 once the slider scrolls into
-  // view, and pauses when the reader moves on to the period chapters.
+  // The page opens on the map alone (see opening() below). The 2024 city
+  // fades in once its data is here; the growth replays from 1541 once the
+  // slider scrolls into view, and pauses when the reader moves on.
   pos = data.frames.length - 1;
-  draw();
+  fadeInGrowth(map, draw);
   const active = () => story.dataset.activeChapter === "intro" || !story.dataset.activeChapter;
   let played = false;
   new IntersectionObserver((entries) => {
     if (!played && entries.some((e) => e.isIntersecting) && active()) { played = true; start(); }
   }, { threshold: 0.6 }).observe(ui.querySelector(".gu-controls"));
   new MutationObserver(() => { if (!active()) stop(); }).observe(story, { attributes: true, attributeFilter: ["data-active-chapter"] });
-  flyIn(story, map);
 }
 
-// Opening camera move: from high above, straight down, to the intro view.
-function flyIn(story, map) {
+// The growth hexagons appear softly instead of popping in.
+function fadeInGrowth(map, draw) {
+  const set = (o, ms) => {
+    for (const [id, prop, full] of [["story-growth", "fill-opacity", 0.8], ["story-growth-line", "line-opacity", 0.9]]) {
+      if (!map.getLayer(id)) continue;
+      map.setPaintProperty(id, `${prop}-transition`, { duration: ms, delay: 0 });
+      map.setPaintProperty(id, prop, o * full);
+    }
+  };
+  set(0, 0);
+  draw();
+  requestAnimationFrame(() => set(1, 1400));
+}
+
+// Opening: the map stays hidden (CSS) until the story has placed the first
+// chapter's camera; then it fades in already high above the city and flies
+// down to the intro view, so the first thing seen is one smooth move (no
+// jump from a default view). A scroll cue sits on this map-only screen.
+function opening(story, map) {
   const content = story.querySelector('.scrolly-chapter[data-chapter-id="intro"] .chapter-content');
   if (content && !content.querySelector(".story-scroll-cue")) {
     const cue = document.createElement("div");
@@ -189,10 +205,45 @@ function flyIn(story, map) {
     cue.textContent = "Scroll ↓";
     content.appendChild(cue);
   }
-  if (window.scrollY > 40 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const cam = { center: map.getCenter(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() };
-  map.jumpTo({ center: cam.center, zoom: cam.zoom - 1.8, pitch: 0, bearing: 0 });
-  map.flyTo({ ...cam, duration: 5500, curve: 1.2, essential: true });
+  const reveal = () => story.classList.add("map-ready");
+  // The intro camera as written in the story (not whatever the map shows
+  // now: the story places it only once the map has loaded).
+  const intro = story._story?.chapters?.find((c) => c.id === "intro");
+  const cam = intro
+    ? { center: intro.center, zoom: intro.zoom, pitch: intro.pitch ?? 0, bearing: intro.bearing ?? 0, ...(intro.padding && typeof intro.padding === "object" ? { padding: { top: 0, right: 0, bottom: 0, left: 0, ...intro.padding } } : {}) }
+    : null;
+  let started = false;
+  const run = () => {
+    if (started) return;
+    started = true;
+    const atIntro = story.dataset.activeChapter === "intro" && window.scrollY < 40;
+    if (!cam || !atIntro || matchMedia("(prefers-reduced-motion: reduce)").matches) return reveal();
+    // After the story's own camera move for this chapter (same frame).
+    requestAnimationFrame(() => {
+      map.stop();
+      map.jumpTo({ ...cam, zoom: cam.zoom - 1.8, pitch: 0, bearing: 0 });
+      // Fade in once the high view has drawn (or after 2.5 s at most), then fly.
+      let done = false;
+      const go = () => {
+        if (done) return;
+        done = true;
+        reveal();
+        map.flyTo({ ...cam, duration: 5500, curve: 1.2, essential: true });
+      };
+      map.once("idle", go);
+      setTimeout(go, 2500);
+    });
+  };
+  // The story announces each chapter it applies; the first one with the map
+  // ready starts the opening (or, on any other chapter, just shows the map).
+  story.addEventListener("ml-scrollytelling:chapter", (e) => {
+    if (!e.detail?.map) return;
+    if (e.detail.chapterId === "intro") run();
+    else if (!started) { started = true; reveal(); }
+  });
+  // Already applied before this script was ready?
+  if (map.loaded() && cam && story.dataset.activeChapter === "intro" && Math.abs(map.getZoom() - cam.zoom) < 0.01) run();
+  else if (map.loaded() && story.dataset.activeChapter && story.dataset.activeChapter !== "intro") { started = true; reveal(); }
 }
 
 let dataPromise = null;
@@ -200,6 +251,7 @@ function wire(story) {
   const map = story.querySelector("ml-map")?.getMap?.();
   if (!map || story.dataset.growthWired) return;
   story.dataset.growthWired = "1";
+  opening(story, map);
   dataPromise ||= load();
   // The chapter cards may arrive after the map: wait for the intro card.
   const ready = () => story.querySelector('.scrolly-chapter[data-chapter-id="intro"] .chapter-description');
@@ -207,7 +259,7 @@ function wire(story) {
     if (ready()) return build(story, map, data);
     const obs = new MutationObserver(() => { if (ready()) { obs.disconnect(); build(story, map, data); } });
     obs.observe(story, { childList: true, subtree: true });
-  }).catch((e) => console.error("story-growth:", e));
+  }).catch((e) => { console.error("story-growth:", e); story.classList.add("map-ready"); });
   if (map.getSource("growth")) go(); else map.once("idle", go);
 }
 
