@@ -3402,3 +3402,58 @@ body.bleed .has-layer-rail .side-panel-tab {
 .has-layer-rail .side-panel-tab.is-collapsed::before {
   transform: scaleX(-1);
 }
+
+/* Findings scatter plot (mean year built vs risk per km²). */
+ml-scrollytelling .story-scatter {
+  margin: 22px 0 10px;
+}
+ml-scrollytelling .story-scatter svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+ml-scrollytelling .story-scatter text {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  fill: #9aa0a6;
+}
+ml-scrollytelling .story-scatter .sc-grid {
+  stroke: rgba(255, 255, 255, 0.07);
+}
+ml-scrollytelling .story-scatter .sc-axis {
+  stroke: rgba(255, 255, 255, 0.35);
+}
+ml-scrollytelling .story-scatter .sc-trend {
+  stroke: #e8e8e8;
+  stroke-width: 1.5;
+  stroke-dasharray: 6 5;
+  opacity: 0.8;
+}
+ml-scrollytelling .story-scatter .sc-dot {
+  stroke: #0a0a0a;
+  stroke-width: 1;
+  filter: drop-shadow(0 0 4px rgba(255, 0, 255, 0.35));
+}
+ml-scrollytelling .story-scatter .sc-label {
+  font-size: 11px;
+  fill: #d4d7db;
+}
+ml-scrollytelling .story-scatter .sc-title {
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  fill: var(--map-accent);
+}
+ml-scrollytelling .story-scatter figcaption {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #c4c8cc;
+}
+ml-scrollytelling .story-scatter .sc-stat {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--map-accent);
+}

@@ -250,21 +250,6 @@ function inGeom(x, y, g) {
   const polys = g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : [];
   return polys.some((p) => inRing(x, y, p[0]) && !p.slice(1).some((h) => inRing(x, y, h)));
 }
-// Area of a (multi)polygon in km² (spherical approximation, WGS84 degrees).
-function areaKm2(g) {
-  const polys = g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : [];
-  let sum = 0;
-  for (const p of polys) p.forEach((r, k) => {
-    let a = 0;
-    for (let i = 0; i < r.length - 1; i++) {
-      const [x1, y1] = r[i], [x2, y2] = r[i + 1];
-      a += ((x2 - x1) * Math.PI) / 180 * (2 + Math.sin((y1 * Math.PI) / 180) + Math.sin((y2 * Math.PI) / 180));
-    }
-    a = Math.abs((a * 6378.137 ** 2) / 2);
-    sum += k ? -a : a;
-  });
-  return sum;
-}
 
 // Visual pieces of the comuna panel. Colours: the puntos críticos levels as
 // on the map (pc-* layers in src/maps/full-page.yaml), the five periods as
@@ -437,7 +422,8 @@ function comunaPanel(root) {
     </section>`;
 
   // Every comuna's puntos críticos by level and risk-weighted points per km²
-  // of comuna (weights as the heatmap), worked out once on the first open.
+  // of built area (weights as the heatmap; all the comuna's points over its
+  // 2024 built area, Built_km2_2024), worked out once on the first open.
   let context = null;
   const getContext = async () => {
     if (context) return context;
@@ -454,7 +440,7 @@ function comunaPanel(root) {
           score += RISK_WEIGHT[pt.properties.nivel] || 0.5;
         }
       }
-      byName[c.properties.COMUNA] = { counts, density: score / (areaKm2(c.geometry) || 1), props: c.properties };
+      byName[c.properties.COMUNA] = { counts, density: score / (c.properties.Built_km2_2024 || 1), props: c.properties };
     }
     return (context = pts.length && comunas.length ? byName : null);
   };
@@ -473,7 +459,7 @@ function comunaPanel(root) {
       ${/* Same order as the layer rail: purple group, Urbanization, Hydrography. */ ""}
       ${me ? group("hash", "Puntos críticos (invierno 2026)",
         pcVisual(p.COMUNA, me.counts, allTotal) +
-        rank("Risk-weighted points per km²", (c) => c.density, "/km²", 2, "#ff00ff")) : ""}
+        rank("Risk-weighted points per km² built", (c) => c.density, "/km²", 2, "#ff00ff")) : ""}
       ${group("growth", "Urbanization", timeline(p) +
         rank("Mean year built", (c) => c.props.Mean_year, "", 0, periodColor(p.Mean_year), ["newest", "oldest"]))}
       ${p.Built_km2_2024 != null ? group("growth", "Urbanization rate", growthChart(p, fmt) +

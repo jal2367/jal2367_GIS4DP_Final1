@@ -50,6 +50,18 @@ sources:
   puntos_criticos:
     type: geojson
     url: "/data/puntos_criticos_invierno.geojson"
+  # Natural hydrography (rivers, esteros, quebradas), as on the Explore map.
+  hidrografia:
+    type: geojson
+    url: "/data/hidrografia.geojson"
+  # Storm collector network (Sistema Colector, Dirección de Obras
+  # Hidráulicas) and its density per comuna, as on the Explore map.
+  colector:
+    type: geojson
+    url: "/data/sistema_colector.geojson"
+  colector_density:
+    type: geojson
+    url: "/data/colector_density.geojson"
 
 layers:
   # Growth slider (first chapter): full-size hexagons scaled to their built
@@ -239,6 +251,118 @@ layers:
       line-width: ["interpolate", ["linear"], ["zoom"], 10, 0.6, 14, 1.6]
       line-opacity: 0.95
 
+  # Natural hydrography ("basin" chapter): rivers (Mapocho, Maipo) with a
+  # glow, esteros (streams) and quebradas (ravines, dashed), in the
+  # aquamarines of the Explore map, over the hexagons dimmed to a trace
+  # (src/scripts/story-shift.js).
+  - id: story-hydro-ravines
+    type: line
+    source: hidrografia
+    filter: ["==", ["get", "TIPO"], "Ravines"]
+    layout:
+      visibility: none
+    paint:
+      line-color: "#c9fff0"
+      line-width: ["interpolate", ["linear"], ["zoom"], 9, 0.3, 14, 1]
+      line-opacity: 0.4
+      line-dasharray: [3, 2]
+
+  - id: story-hydro-streams-glow
+    type: line
+    source: hidrografia
+    filter: ["==", ["get", "TIPO"], "Streams"]
+    layout:
+      visibility: none
+    paint:
+      line-color: "#7fffd4"
+      line-width: ["interpolate", ["linear"], ["zoom"], 9, 3, 14, 9]
+      line-opacity: 0.3
+      line-blur: ["interpolate", ["linear"], ["zoom"], 9, 2.4, 14, 7.2]
+
+  - id: story-hydro-streams
+    type: line
+    source: hidrografia
+    filter: ["==", ["get", "TIPO"], "Streams"]
+    layout:
+      visibility: none
+    paint:
+      line-color: "#7fffd4"
+      line-width: ["interpolate", ["linear"], ["zoom"], 9, 0.9, 14, 2.8]
+      line-opacity: 0.9
+
+  - id: story-hydro-rivers-glow
+    type: line
+    source: hidrografia
+    filter: ["==", ["get", "TIPO"], "Rivers"]
+    layout:
+      visibility: none
+    paint:
+      line-color: "#00d6a8"
+      line-width: ["interpolate", ["linear"], ["zoom"], 9, 8, 14, 24]
+      line-opacity: 0.55
+      line-blur: ["interpolate", ["linear"], ["zoom"], 9, 6.4, 14, 19.2]
+
+  - id: story-hydro-rivers
+    type: line
+    source: hidrografia
+    filter: ["==", ["get", "TIPO"], "Rivers"]
+    layout:
+      visibility: none
+    paint:
+      line-color: "#00d6a8"
+      line-width: ["interpolate", ["linear"], ["zoom"], 9, 2.4, 14, 8]
+      line-opacity: 1
+
+  # Collector network ("collector" chapter), in the collector's violet with a
+  # glow, as on the Explore map; scrolling through the chapter it fades into
+  # the collector density per comuna (src/scripts/story-shift.js): km of
+  # collector inside the comuna per km² built in 2024, one feathered circle
+  # per comuna, its area proportional to the density.
+  - id: story-colector-glow
+    type: line
+    source: colector
+    layout:
+      visibility: none
+    paint:
+      line-color: "#b44dff"
+      line-width: ["interpolate", ["linear"], ["zoom"], 10, 6, 14, 12]
+      line-blur: ["interpolate", ["linear"], ["zoom"], 10, 4.8, 14, 9.6]
+      line-opacity: 0.45
+
+  - id: story-colector
+    type: line
+    source: colector
+    layout:
+      visibility: none
+    paint:
+      line-color: "#c77dff"
+      line-width: ["interpolate", ["linear"], ["zoom"], 10, 1.6, 14, 4]
+      line-opacity: 0.95
+
+  - id: story-colector-density-glow
+    type: circle
+    source: colector_density
+    layout:
+      visibility: none
+    paint:
+      circle-color: "#9400d3"
+      circle-radius: ["interpolate", ["linear"], ["zoom"], 10, ["*", 32, ["sqrt", ["get", "Density_km_per_km2"]]], 13, ["*", 86, ["sqrt", ["get", "Density_km_per_km2"]]]]
+      circle-blur: 1
+      circle-opacity: 0
+      circle-pitch-alignment: map
+
+  - id: story-colector-density
+    type: circle
+    source: colector_density
+    layout:
+      visibility: none
+    paint:
+      circle-color: "#b44dff"
+      circle-radius: ["interpolate", ["linear"], ["zoom"], 10, ["*", 17, ["sqrt", ["get", "Density_km_per_km2"]]], 13, ["*", 46, ["sqrt", ["get", "Density_km_per_km2"]]]]
+      circle-blur: 0.55
+      circle-opacity: 0
+      circle-pitch-alignment: map
+
   # Risk-weighted kernel density of the puntos críticos, as on the Explore
   # map (src/maps/full-page.yaml, pc-density): each point weighted by its
   # risk level (Bajo 0.5, Medio 1, Alto 3, Muy Alto 8). Its opacity, and the
@@ -297,59 +421,6 @@ layers:
       line-color: "#ffffff"
       line-width: 3.5
 
-  # The four comunas with the latest mean year built (comunas.geojson
-  # Mean_year, from the hexagons; all four in the 1992–2024 period): yellow,
-  # the newest period's colour.
-  - id: story-new-comunas
-    type: fill
-    source:
-      type: geojson
-      url: "/data/comunas.geojson"
-    filter: ["in", ["get", "COMUNA"], ["literal", ["Quilicura","Lo Barnechea","Pudahuel","Huechuraba"]]]
-    layout:
-      visibility: none
-    paint:
-      fill-color: "#ffff00"
-      fill-opacity: 0.14
-
-  - id: story-new-comunas-line
-    type: line
-    source:
-      type: geojson
-      url: "/data/comunas.geojson"
-    filter: ["in", ["get", "COMUNA"], ["literal", ["Quilicura","Lo Barnechea","Pudahuel","Huechuraba"]]]
-    layout:
-      visibility: none
-    paint:
-      line-color: "#ffff00"
-      line-width: 3.5
-
-  # The four comunas with the most risk-weighted puntos críticos per km²
-  # (density and severity together; weights as the heatmap): aquamarine.
-  - id: story-risk-comunas
-    type: fill
-    source:
-      type: geojson
-      url: "/data/comunas.geojson"
-    filter: ["in", ["get", "COMUNA"], ["literal", ["La Cisterna","Recoleta","Lo Prado","San Joaquín"]]]
-    layout:
-      visibility: none
-    paint:
-      fill-color: "#00e5c0"
-      fill-opacity: 0.14
-
-  - id: story-risk-comunas-line
-    type: line
-    source:
-      type: geojson
-      url: "/data/comunas.geojson"
-    filter: ["in", ["get", "COMUNA"], ["literal", ["La Cisterna","Recoleta","Lo Prado","San Joaquín"]]]
-    layout:
-      visibility: none
-    paint:
-      line-color: "#00e5c0"
-      line-width: 3.5
-
 chapters:
   # Full page: the growth slider (added by
   # src/scripts/story-growth.js under this text), on a panel that fades out
@@ -369,7 +440,7 @@ chapters:
     padding: { left: 640, top: 40, right: 20, bottom: 0 }
     layers:
       show: [story-growth, story-growth-line]
-      hide: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-new-comunas, story-new-comunas-line, story-risk-comunas, story-risk-comunas-line]
+      hide: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers]
 
   # Full page of text introducing the project, right after the timeline.
   - id: about
@@ -420,8 +491,8 @@ chapters:
       causes among the puntos críticos de invierno (winter flood points) mapped
       here.</p>
       <p>The story follows the city period by period, with its historic maps, then
-      lays the puntos críticos over today's city and compares the newest comunas
-      with those where the risk is densest.</p>
+      looks at the storm collector network and how it kept pace with growth, then
+      lays the puntos críticos over today's city.</p>
     center: [-70.66, -33.47]
     zoom: 10.1
     pitch: 55
@@ -430,7 +501,35 @@ chapters:
     padding: 0   # full page: no camera offset for the card
     layers:
       show: [story-growth, story-growth-line]
-      hide: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-new-comunas, story-new-comunas-line, story-risk-comunas, story-risk-comunas-line]
+      hide: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers]
+
+  # The setting: the natural hydrography of the Maipo basin over today's city,
+  # its hexagons dimmed to a trace (src/scripts/story-shift.js).
+  - id: basin
+    title: The Maipo basin
+    description: >-
+      <p>Santiago sits in the Maipo basin, between the Andes to the east and the
+      coastal range to the west. Two rivers cross it: the Mapocho, through the
+      historic centre, and the Maipo, along the south. Fresh water, a temperate
+      climate and a geography that protected it from invaders made the basin the
+      ideal place to settle (Ramón 2018).</p>
+      <p>The rivers are fed by winter rain and by snowmelt from the Andes, and
+      reach the valley through esteros (streams) and quebradas (ravines, dashed)
+      that come down the piedmont. Today's city, faint underneath, has grown over
+      much of this network.</p>
+      <p>[Describe the basin's water: where it floods, how the rivers were
+      channelled, and which parts of the city sit on the floodplain or below the
+      quebradas. Source of the hydrography layer: TO FILL.]</p>
+    center: [-70.62, -33.50]
+    zoom: 9.3
+    pitch: 55
+    bearing: -10
+    alignment: left
+    # Camera centred in the clear part right of the text panel.
+    padding: { left: 700, top: 40, right: 40, bottom: 40 }
+    layers:
+      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers]
+      hide: [story-pc-density, story-growth, story-growth-line, story-highlight, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density]
 
   - id: period-1
     title: 1576–1751
@@ -462,7 +561,7 @@ chapters:
     alignment: left
     layers:
       show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-highlight]
-      hide: [story-growth, story-growth-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-pc-density, story-new-comunas, story-new-comunas-line, story-risk-comunas, story-risk-comunas-line]
+      hide: [story-growth, story-growth-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers]
 
   - id: period-2
     title: 1752–1929
@@ -493,7 +592,7 @@ chapters:
     alignment: left
     layers:
       show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line]
-      hide: [story-growth, story-growth-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-new-comunas, story-new-comunas-line, story-risk-comunas, story-risk-comunas-line]
+      hide: [story-growth, story-growth-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers]
 
   - id: period-3
     title: 1930–1964
@@ -510,7 +609,7 @@ chapters:
     alignment: left
     layers:
       show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line]
-      hide: [story-growth, story-growth-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-new-comunas, story-new-comunas-line, story-risk-comunas, story-risk-comunas-line]
+      hide: [story-growth, story-growth-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers]
 
   - id: period-4
     title: 1965–1991
@@ -524,7 +623,7 @@ chapters:
     alignment: left
     layers:
       show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line]
-      hide: [story-growth, story-growth-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-new-comunas, story-new-comunas-line, story-risk-comunas, story-risk-comunas-line]
+      hide: [story-growth, story-growth-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers]
 
   - id: period-5
     title: 1992–2024
@@ -542,7 +641,70 @@ chapters:
     alignment: left
     layers:
       show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line]
-      hide: [story-growth, story-growth-line, story-highlight, story-pc-density, story-new-comunas, story-new-comunas-line, story-risk-comunas, story-risk-comunas-line]
+      hide: [story-growth, story-growth-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers]
+
+  # The storm collector network over today's city; scrolling through the
+  # chapter it fades into the collector density per comuna
+  # (src/scripts/story-shift.js), while the hexagons dim so the lines read.
+  - id: collector
+    title: The storm collector network
+    description: >-
+      <p>Santiago drains its rainwater through a network of storm collectors:
+      1,609 km mapped by the Dirección de Obras Hidráulicas (updated 2016–2018),
+      1,303 km of them in these 32 comunas, about 1.9 km for every km² built.</p>
+      <p>Keep scrolling: the network fades into its density, the km of collector
+      in each comuna per km² of its built area in 2024 (larger circle, denser
+      network).</p>
+      <p>The densest networks are in the oldest comunas: Santiago (3.9 km per km²
+      built), San Miguel (3.6), Lo Prado, Pedro Aguirre Cerda and Conchalí (3.5).
+      The sparsest are on the edge of the city: Lo Barnechea (0.3), Pudahuel
+      (0.7) and La Pintana (1.0).</p>
+      <p>[Describe the network: how it was built, and what it means for a comuna
+      to have little of it.]</p>
+    center: [-70.66, -33.47]
+    zoom: 10.3
+    pitch: 35
+    bearing: 0
+    alignment: left
+    # Camera centred in the clear part right of the text panel.
+    padding: { left: 700, top: 40, right: 40, bottom: 40 }
+    layers:
+      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density]
+      hide: [story-growth, story-growth-line, story-highlight, story-pc-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers]
+
+  # Full page: every comuna by the mean urbanization rate of its hexagons and
+  # its km of storm collector per km² built, with Pearson r and a
+  # least-squares line. The SVG is generated from the data (a script in the
+  # project's scratch work: Hexa_wgs84 Urb_rate by COMUNA, comunas.geojson
+  # Collector_density).
+  - id: scatter
+    title: Fast growth, thin drainage
+    description: >-
+      <p>Each dot is one of the 32 comunas: how fast its land was urbanized (the
+      mean urbanization rate of its hexagons, the built hectares in each hexagon
+      divided by the years it took to build them) against how much storm collector
+      it has (km per km² of its built area in 2024).</p>
+      <figure class="story-scatter"><svg viewBox="0 0 720 440" role="img" aria-label="Scatter plot of the 32 comunas: mean urbanization rate of their hexagons against km of storm collector per km² built. Pearson r = -0.56."><line x1="58" x2="702" y1="394.0" y2="394.0" class="sc-grid"/><text x="50" y="398.0" text-anchor="end">0</text><line x1="58" x2="702" y1="310.4" y2="310.4" class="sc-grid"/><text x="50" y="314.4" text-anchor="end">1</text><line x1="58" x2="702" y1="226.9" y2="226.9" class="sc-grid"/><text x="50" y="230.9" text-anchor="end">2</text><line x1="58" x2="702" y1="143.3" y2="143.3" class="sc-grid"/><text x="50" y="147.3" text-anchor="end">3</text><line x1="58" x2="702" y1="59.8" y2="59.8" class="sc-grid"/><text x="50" y="63.8" text-anchor="end">4</text><line x1="58.0" x2="58.0" y1="18" y2="394" class="sc-grid"/><text x="58.0" y="412" text-anchor="middle">0</text><line x1="150.0" x2="150.0" y1="18" y2="394" class="sc-grid"/><text x="150.0" y="412" text-anchor="middle">0.5</text><line x1="242.0" x2="242.0" y1="18" y2="394" class="sc-grid"/><text x="242.0" y="412" text-anchor="middle">1</text><line x1="334.0" x2="334.0" y1="18" y2="394" class="sc-grid"/><text x="334.0" y="412" text-anchor="middle">1.5</text><line x1="426.0" x2="426.0" y1="18" y2="394" class="sc-grid"/><text x="426.0" y="412" text-anchor="middle">2</text><line x1="518.0" x2="518.0" y1="18" y2="394" class="sc-grid"/><text x="518.0" y="412" text-anchor="middle">2.5</text><line x1="610.0" x2="610.0" y1="18" y2="394" class="sc-grid"/><text x="610.0" y="412" text-anchor="middle">3</text><line x1="702.0" x2="702.0" y1="18" y2="394" class="sc-grid"/><text x="702.0" y="412" text-anchor="middle">3.5</text><line x1="58" x2="702" y1="394" y2="394" class="sc-axis"/><line x1="58" x2="58" y1="18" y2="394" class="sc-axis"/><line x1="84.9" y1="139.3" x2="660.3" y2="353.8" class="sc-trend"/><circle cx="237.9" cy="125.6" r="5.5" fill="#ff4d94" class="sc-dot"><title>San Joaquín: 0.98 ha/yr, 3.21 km of collector per km² built (mean year built 1957)</title></circle><circle cx="178.2" cy="97.3" r="5.5" fill="#ff4d94" class="sc-dot"><title>San Miguel: 0.65 ha/yr, 3.55 km of collector per km² built (mean year built 1940)</title></circle><circle cx="273.7" cy="182.4" r="5.5" fill="#ffa31a" class="sc-dot"><title>San Ramón: 1.17 ha/yr, 2.53 km of collector per km² built (mean year built 1966)</title></circle><circle cx="117.7" cy="129.5" r="5.5" fill="#ff00ff" class="sc-dot"><title>Independencia: 0.32 ha/yr, 3.17 km of collector per km² built (mean year built 1926)</title></circle><circle cx="202.2" cy="219.8" r="5.5" fill="#ff4d94" class="sc-dot"><title>La Cisterna: 0.78 ha/yr, 2.08 km of collector per km² built (mean year built 1949)</title></circle><circle cx="206.4" cy="232.3" r="5.5" fill="#ffa31a" class="sc-dot"><title>Peñalolén: 0.81 ha/yr, 1.94 km of collector per km² built (mean year built 1990)</title></circle><circle cx="189.3" cy="222.1" r="5.5" fill="#ff4d94" class="sc-dot"><title>Providencia: 0.71 ha/yr, 2.06 km of collector per km² built (mean year built 1930)</title></circle><circle cx="261.9" cy="247.7" r="5.5" fill="#ffa31a" class="sc-dot"><title>La Reina: 1.11 ha/yr, 1.75 km of collector per km² built (mean year built 1967)</title></circle><circle cx="84.9" cy="68.1" r="5.5" fill="#ff00ff" class="sc-dot"><title>Santiago: 0.15 ha/yr, 3.90 km of collector per km² built (mean year built 1873)</title></circle><circle cx="270.1" cy="246.2" r="5.5" fill="#ffff00" class="sc-dot"><title>Huechuraba: 1.15 ha/yr, 1.77 km of collector per km² built (mean year built 1996)</title></circle><circle cx="280.7" cy="274.2" r="5.5" fill="#ffa31a" class="sc-dot"><title>Cerrillos: 1.21 ha/yr, 1.43 km of collector per km² built (mean year built 1974)</title></circle><circle cx="240.9" cy="145.8" r="5.5" fill="#ffa31a" class="sc-dot"><title>Cerro Navia: 0.99 ha/yr, 2.97 km of collector per km² built (mean year built 1974)</title></circle><circle cx="209.9" cy="218.7" r="5.5" fill="#ffa31a" class="sc-dot"><title>Vitacura: 0.83 ha/yr, 2.10 km of collector per km² built (mean year built 1982)</title></circle><circle cx="236.4" cy="99.8" r="5.5" fill="#ffa31a" class="sc-dot"><title>Conchalí: 0.97 ha/yr, 3.52 km of collector per km² built (mean year built 1968)</title></circle><circle cx="220.8" cy="283.5" r="5.5" fill="#ffa31a" class="sc-dot"><title>El Bosque: 0.88 ha/yr, 1.32 km of collector per km² built (mean year built 1969)</title></circle><circle cx="164.4" cy="177.2" r="5.5" fill="#ff4d94" class="sc-dot"><title>Estación Central: 0.58 ha/yr, 2.60 km of collector per km² built (mean year built 1948)</title></circle><circle cx="291.0" cy="190.1" r="5.5" fill="#ffa31a" class="sc-dot"><title>La Florida: 1.27 ha/yr, 2.44 km of collector per km² built (mean year built 1984)</title></circle><circle cx="293.3" cy="210.6" r="5.5" fill="#ffa31a" class="sc-dot"><title>La Granja: 1.28 ha/yr, 2.19 km of collector per km² built (mean year built 1970)</title></circle><circle cx="660.3" cy="310.8" r="5.5" fill="#ffa31a" class="sc-dot"><title>La Pintana: 3.27 ha/yr, 1.00 km of collector per km² built (mean year built 1990)</title></circle><circle cx="258.5" cy="238.4" r="5.5" fill="#ffa31a" class="sc-dot"><title>Las Condes: 1.09 ha/yr, 1.86 km of collector per km² built (mean year built 1973)</title></circle><circle cx="483.0" cy="370.0" r="5.5" fill="#ffff00" class="sc-dot"><title>Lo Barnechea: 2.31 ha/yr, 0.29 km of collector per km² built (mean year built 2000)</title></circle><circle cx="244.6" cy="125.4" r="5.5" fill="#ff4d94" class="sc-dot"><title>Lo Espejo: 1.01 ha/yr, 3.21 km of collector per km² built (mean year built 1963)</title></circle><circle cx="227.1" cy="99.3" r="5.5" fill="#ffa31a" class="sc-dot"><title>Lo Prado: 0.92 ha/yr, 3.53 km of collector per km² built (mean year built 1969)</title></circle><circle cx="231.3" cy="150.8" r="5.5" fill="#ffa31a" class="sc-dot"><title>Macul: 0.94 ha/yr, 2.91 km of collector per km² built (mean year built 1967)</title></circle><circle cx="254.5" cy="255.9" r="5.5" fill="#ffa31a" class="sc-dot"><title>Maipú: 1.07 ha/yr, 1.65 km of collector per km² built (mean year built 1991)</title></circle><circle cx="191.2" cy="185.1" r="5.5" fill="#ff4d94" class="sc-dot"><title>Ñuñoa: 0.72 ha/yr, 2.50 km of collector per km² built (mean year built 1944)</title></circle><circle cx="242.3" cy="99.1" r="5.5" fill="#ff4d94" class="sc-dot"><title>Pedro Aguirre Cerda: 1.00 ha/yr, 3.53 km of collector per km² built (mean year built 1958)</title></circle><circle cx="212.8" cy="335.5" r="5.5" fill="#ffff00" class="sc-dot"><title>Pudahuel: 0.84 ha/yr, 0.70 km of collector per km² built (mean year built 1998)</title></circle><circle cx="463.6" cy="257.4" r="5.5" fill="#ffff00" class="sc-dot"><title>Quilicura: 2.20 ha/yr, 1.64 km of collector per km² built (mean year built 2001)</title></circle><circle cx="120.4" cy="157.1" r="5.5" fill="#ff00ff" class="sc-dot"><title>Quinta Normal: 0.34 ha/yr, 2.83 km of collector per km² built (mean year built 1929)</title></circle><circle cx="156.6" cy="214.8" r="5.5" fill="#ff4d94" class="sc-dot"><title>Recoleta: 0.54 ha/yr, 2.15 km of collector per km² built (mean year built 1944)</title></circle><circle cx="173.5" cy="210.6" r="5.5" fill="#ffa31a" class="sc-dot"><title>Renca: 0.63 ha/yr, 2.19 km of collector per km² built (mean year built 1980)</title></circle><text x="170.2" y="91.3" text-anchor="end" class="sc-label">San Miguel</text><text x="210.2" y="231.8" text-anchor="start" class="sc-label">La Cisterna</text><text x="189.3" y="240.1" text-anchor="middle" class="sc-label">Providencia</text><text x="92.9" y="62.1" text-anchor="start" class="sc-label">Santiago</text><text x="660.3" y="298.8" text-anchor="middle" class="sc-label">La Pintana</text><text x="483.0" y="358.0" text-anchor="middle" class="sc-label">Lo Barnechea</text><text x="223.1" y="87.3" text-anchor="middle" class="sc-label">Lo Prado</text><text x="252.3" y="103.1" text-anchor="start" class="sc-label">Pedro Aguirre Cerda</text><text x="220.8" y="339.5" text-anchor="start" class="sc-label">Pudahuel</text><text x="463.6" y="245.4" text-anchor="middle" class="sc-label">Quilicura</text><text x="148.6" y="208.8" text-anchor="end" class="sc-label">Recoleta</text><text x="380" y="434" text-anchor="middle" class="sc-title">Urbanization rate (ha/yr, mean of its hexagons)</text><text transform="translate(14 206) rotate(-90)" text-anchor="middle" class="sc-title">Collector km per km² built</text></svg><figcaption><span class="sc-stat">Pearson r = −0.56</span> · r² = 0.31 · n = 32 comunas · p < 0.001. Line: least squares. Dot colour: period of the comuna's mean year built.</figcaption></figure>
+      <p>The faster a comuna's land was built up, the less storm collector it has:
+      <b>r = −0.56</b> (r² = 0.31, p < 0.001), a moderate negative
+      relationship. Without the three fastest (La Pintana, Lo Barnechea,
+      Quilicura) it is r = −0.33. By mean year built it is stronger still
+      (r = −0.64): the older the comuna, the denser its network.</p>
+      <p>The comunas built slowly, over a long time (Santiago, San Miguel), have
+      the densest networks; those built fast at the edge of the city (Lo
+      Barnechea, La Pintana, Quilicura, Pudahuel) the sparsest. Drainage did not
+      keep pace with growth.</p>
+      <p>[Interpret the plot: why the network lags in the fast-built comunas
+      (planning, who built them and for whom).]</p>
+    center: [-70.66, -33.47]
+    zoom: 10.3
+    pitch: 35
+    bearing: 0
+    alignment: full
+    padding: 0   # full page: no camera offset for the card
+    layers:
+      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-colector-density-glow, story-colector-density]
+      hide: [story-growth, story-growth-line, story-highlight, story-colector-glow, story-colector, story-pc-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers]
 
   # Full extent: the puntos críticos density comes up over the hexagons. As
   # the reader scrolls through this chapter the hexagons fade back and the
@@ -570,88 +732,36 @@ chapters:
     padding: { left: 700, top: 40, right: 40, bottom: 40 }
     layers:
       show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-pc-density]
-      hide: [story-growth, story-growth-line, story-highlight, story-new-comunas, story-new-comunas-line, story-risk-comunas, story-risk-comunas-line]
-
-  - id: newest-comunas
-    title: The newest city
-    description: >-
-      <p>The four comunas with the latest mean year built (outlined in yellow), all
-      from the newest period, 1992–2024:</p>
-      <ul>
-      <li><b>Quilicura</b>: 2001 (46 puntos críticos, 16 Alto or Muy Alto)</li>
-      <li><b>Lo Barnechea</b>: 2000 (87, 59 Alto or Muy Alto)</li>
-      <li><b>Pudahuel</b>: 1998 (63, 41 Alto or Muy Alto)</li>
-      <li><b>Huechuraba</b>: 1996 (16, none Alto or Muy Alto)</li>
-      </ul>
-      <p>Together they hold 212 puntos críticos, 116 of them Alto or Muy Alto, but
-      spread over large comunas: 0.53 risk-weighted points per km², the lowest of
-      the comunas of any period. Lo Barnechea alone has 87, on the northeastern Andean piedmont where the
-      October 2026 storm sent debris flows over roads and homes [TO FILL:
-      source].</p>
-      <p>[Write about these comunas: how and for whom they were built, and what
-      the puntos críticos are there (causes, types).]</p>
-    center: [-70.66, -33.40]
-    zoom: 10.1
-    pitch: 40
-    bearing: -10
-    alignment: left
-    # Camera centred in the clear part right of the text panel.
-    padding: { left: 700, top: 40, right: 40, bottom: 40 }
-    layers:
-      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-pc-density, story-new-comunas, story-new-comunas-line]
-      hide: [story-growth, story-growth-line, story-highlight, story-risk-comunas, story-risk-comunas-line]
-
-  - id: risk-comunas
-    title: Where the risk is densest
-    description: >-
-      <p>The four comunas with the most puntos críticos per km², each weighted by
-      its risk level (density and severity together; outlined in aquamarine), with
-      their mean year built:</p>
-      <ul>
-      <li><b>La Cisterna</b>: 26.0 per km², built 1949 (80 points, 67 Alto or Muy Alto)</li>
-      <li><b>Recoleta</b>: 24.7 per km², built 1944 (129 points, 89 Alto or Muy Alto)</li>
-      <li><b>Lo Prado</b>: 13.4 per km², built 1969 (28 points, 13 Alto or Muy Alto)</li>
-      <li><b>San Joaquín</b>: 10.7 per km², built 1957 (29 points, 24 Alto or Muy Alto)</li>
-      </ul>
-      <p>Three of the four belong to the 1930–1964 ring around the centre. Its nine
-      comunas average 9.0 risk-weighted points per km², against 2.5 for the three
-      oldest comunas and 0.5 for the newest. The comuna of Santiago itself (mean
-      year 1873) has 14 points, 0.5 per km²: comparatively unharmed, as in 2026.
-      The newest comunas stay outlined in yellow.</p>
-      <p>[Write about these comunas: when and how they were built, their drainage
-      and collector network, and why the risk may concentrate there.]</p>
-    center: [-70.675, -33.465]
-    zoom: 10.8
-    pitch: 40
-    bearing: 0
-    alignment: left
-    # Camera centred in the clear part right of the text panel.
-    padding: { left: 700, top: 40, right: 40, bottom: 40 }
-    layers:
-      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-pc-density, story-new-comunas, story-new-comunas-line, story-risk-comunas, story-risk-comunas-line]
-      hide: [story-growth, story-growth-line, story-highlight]
+      hide: [story-growth, story-growth-line, story-highlight, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers]
 
   # Full page of text: what links growth and risk.
   - id: correlation
     title: The age of the city and its risk
     description: >-
-      <p>Ranking the 32 comunas by mean year built and by risk-weighted puntos
-      críticos per km² gives a Spearman correlation of −0.41: the newer a comuna,
-      the less dense its risk. Ranked by their number of puntos críticos instead,
-      the correlation is +0.47 (+0.39 for the risk-weighted total): the newest
-      comunas hold many points, spread over large areas.</p>
+      <p>The pace of urbanization left its mark on drainage: the faster a comuna's
+      land was built up, the less storm collector it has per km² built
+      (r = −0.56; by mean year built, r = −0.64). The puntos críticos do
+      not follow the same line: across the 32 comunas, risk density hardly
+      correlates with the pace of urbanization (r = −0.10), the mean
+      year built (r = −0.06) or the collector density itself
+      (r = 0.02). Grouped by period, the nine comunas built mostly between
+      1930 and 1964 average 9.3 risk-weighted points per km² of built area,
+      against 2.4 for the three oldest, 4.1 for those of 1965–1991 and 4.1 for the
+      four newest.</p>
       <p>The pattern is not a simple line from old to new. The historic centre,
       built over centuries in negotiation with the Mapocho (Ramón 2018; Sánchez
       2009), has little risk. It is densest in the ring built from 1930 to 1964,
-      and the newest periphery has the most points but spread thin. Risk follows
+      and mixed in the newest periphery, high on the Andean piedmont (Lo
+      Barnechea) and low on the northern plains (Quilicura, Huechuraba). Risk follows
       how and when each part of the city was built (Lefebvre 1991; Wisner et al.
       2004).</p>
       <p>[Interpret this: what in the 1930–1964 comunas (infrastructure, collector
       network, socio-economic conditions) concentrates the risk, and how residents
       experienced the storms of 2026.]</p>
       <h3>Limits</h3>
-      <p>32 comunas is a small sample; densities are per km² of the whole comuna,
-      so large comunas reaching into the mountains (Lo Barnechea) look diluted;
+      <p>32 comunas is a small sample; densities count all of a comuna's puntos
+      críticos, including those outside its built area (in ravines, on the
+      piedmont), against its built area only;
       the puntos críticos are a list of reported points, not measured flooding; and
       correlation is not cause. [Add others.]</p>
       <p>Open the Explore map to look at each hexagon, comuna and punto crítico
@@ -676,8 +786,8 @@ chapters:
     alignment: full
     padding: 0   # full page: no camera offset for the card
     layers:
-      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-pc-density, story-new-comunas, story-new-comunas-line, story-risk-comunas, story-risk-comunas-line]
-      hide: [story-growth, story-growth-line, story-highlight]
+      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-pc-density]
+      hide: [story-growth, story-growth-line, story-highlight, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers]
 footer: >-
   <p>Data: built area [TO FILL: source]; puntos críticos de invierno [TO FILL: source]. Comuna boundaries: caracena/chile-geojson.
   Basemap and terrain: © MapTiler,
