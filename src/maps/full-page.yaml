@@ -132,13 +132,13 @@ parameters:
 # (Urban_Expansion_1541_2024: Historic Growth classes 1541-2000 by
 # crecimiento, then each Built_Only 2000/2005/2010/2015/2020/2024 layer
 # minus everything built before it, by year; 1,642 km2 in all), with roads
-# removed (long strips under 120 m wide) and only the continuous city kept:
-# fabric at least 120 m wide less than 500 m apart is joined, and the main
-# urban mass of 2024 is kept, with all built area within 500 m of it,
-# measured on the built-area polygons, not on hexagons (1,272.7 km2). A hexagon
-# is kept only if at least 30% of it is built and it is connected edge to
-# edge to the main body of hexagons (6,473 of 94,164; 9,961 touch built area
-# at all). Built km2 (comunas, totals) come from the polygons, not hexagons. Per hexagon (year = crecimiento or layer year):
+# removed (every strip under 150 m wide more than 50 m from the wide urban
+# fabric) and only the continuous city kept: fabric at least 150 m wide less
+# than 500 m apart is joined, and the main urban mass of 2024 is kept, with
+# all built area within 500 m of it, measured on the built-area polygons, not
+# on hexagons (1,110.4 km2). A hexagon is kept only if at least 30% of it is
+# built and it is connected edge to edge to the main body of hexagons (5,159
+# of 94,164; 7,932 touch built area at all). Built km2 (comunas, totals) come from the polygons, not hexagons. Per hexagon (year = crecimiento or layer year):
 #   Year_Min / Year_Max  earliest / latest year built inside it
 #   Year_Mean            year built averaged by built area (area-weighted)
 #   #Years               Year_Max - Year_Min
@@ -163,7 +163,7 @@ parameters:
 #
 # hexa_clip = the full-size hexagons clipped by the built-area polygons
 # (the same continuous city with roads removed, in UTM 19S, lightened to
-# within 2 m): 1,135.2 km2, exactly the built area the hexagons hold. Each
+# within 2 m): 966.7 km2, exactly the built area the hexagons hold. Each
 # piece keeps its hexagon's Year_Mean, so it takes the period colour.
 #
 # All areas are measured from the geometry in UTM 19S (the source's stored

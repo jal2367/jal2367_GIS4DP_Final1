@@ -54,6 +54,28 @@ sources:
   hidrografia:
     type: geojson
     url: "/data/hidrografia.geojson"
+  # The extreme events of 2026 ("elnino" chapter), at approximate locations,
+  # in date order; "side" is where the label goes.
+  events_2026:
+    type: geojson
+    data:
+      type: FeatureCollection
+      features:
+        - type: Feature
+          properties: { name: "Talagante", date: "17–18 Jul 2026", what: "Mapocho overflows", side: "right" }
+          geometry: { type: Point, coordinates: [-70.93, -33.663] }
+        - type: Feature
+          properties: { name: "Maipú", date: "18 Jul 2026", what: "Streets and homes flooded", side: "left" }
+          geometry: { type: Point, coordinates: [-70.77, -33.505] }
+        - type: Feature
+          properties: { name: "Las Condes", date: "8 Oct 2026", what: "Andean piedmont: debris flow", side: "left" }
+          geometry: { type: Point, coordinates: [-70.497, -33.404] }
+        - type: Feature
+          properties: { name: "Ñuñoa", date: "13 Oct 2026", what: "Buildings and underpass flooded", side: "right" }
+          geometry: { type: Point, coordinates: [-70.6225, -33.457] }
+        - type: Feature
+          properties: { name: "Puente Alto", date: "20 Oct 2026", what: "Hailstorm, road damage", side: "right" }
+          geometry: { type: Point, coordinates: [-70.575, -33.615] }
   # Storm collector network (Sistema Colector, Dirección de Obras
   # Hidráulicas) and its density per comuna, as on the Explore map.
   colector:
@@ -135,7 +157,8 @@ layers:
       fill-pattern: grid-5   # #ffff00 grid
       fill-opacity: 0.75
 
-  # Comuna boundaries and names, on for the whole story.
+  # Comuna boundaries and names, on for the whole story (names hidden on the
+  # El Niño stop, so the event labels read).
   - id: story-1576-1751-glow
     type: line
     source: hexa_sized
@@ -407,6 +430,70 @@ layers:
       text-halo-color: "#0a0a0a"  # onyx outline, as on Explore
       text-halo-width: 1.5
 
+  # Event markers ("elnino" chapter): a glowing alert-red ring with the place,
+  # date and event beside it.
+  - id: story-events-glow
+    type: circle
+    source: events_2026
+    layout:
+      visibility: none
+    paint:
+      circle-color: "#ff4a3d"
+      circle-radius: 22
+      circle-blur: 1
+      circle-opacity: 0.55
+
+  - id: story-events
+    type: circle
+    source: events_2026
+    layout:
+      visibility: none
+    paint:
+      circle-color: "#0a0a0a"
+      circle-radius: 7
+      circle-stroke-color: "#ff4a3d"
+      circle-stroke-width: 3
+
+  # One label layer per side (the story schema takes no expressions for
+  # label placement): Talagante on the right, Las Condes on the left.
+  - id: story-events-label
+    type: symbol
+    source: events_2026
+    filter: ["==", ["get", "side"], "right"]
+    layout:
+      visibility: none
+      text-field: ["format", ["get", "name"], { "font-scale": 1.05 }, "\n", {}, ["get", "date"], { "text-color": "#ff4a3d" }, "\n", {}, ["get", "what"], { "font-scale": 0.9 }]
+      text-font: ["JetBrains Mono", "Noto Sans Regular"]
+      text-size: 14
+      text-anchor: left
+      text-offset: [1.4, 0]
+      text-justify: left
+      text-max-width: 20
+      text-allow-overlap: true
+    paint:
+      text-color: "#e8e8e8"
+      text-halo-color: "#0a0a0a"
+      text-halo-width: 2
+
+  - id: story-events-label-left
+    type: symbol
+    source: events_2026
+    filter: ["==", ["get", "side"], "left"]
+    layout:
+      visibility: none
+      text-field: ["format", ["get", "name"], { "font-scale": 1.05 }, "\n", {}, ["get", "date"], { "text-color": "#ff4a3d" }, "\n", {}, ["get", "what"], { "font-scale": 0.9 }]
+      text-font: ["JetBrains Mono", "Noto Sans Regular"]
+      text-size: 14
+      text-anchor: right
+      text-offset: [-1.4, 0]
+      text-justify: right
+      text-max-width: 20
+      text-allow-overlap: true
+    paint:
+      text-color: "#e8e8e8"
+      text-halo-color: "#0a0a0a"
+      text-halo-width: 2
+
   # Santiago and Providencia, where the oldest hexagons are: a thick white
   # outline shown only in the 1576–1751 chapter.
   - id: story-highlight
@@ -439,8 +526,8 @@ chapters:
     # Camera centred in the clear part right of the text column.
     padding: { left: 640, top: 40, right: 20, bottom: 0 }
     layers:
-      show: [story-growth, story-growth-line]
-      hide: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers]
+      show: [story-growth, story-growth-line, story-comuna-names]
+      hide: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
 
   # Full page of text introducing the project, right after the timeline.
   - id: about
@@ -448,9 +535,9 @@ chapters:
     description: >-
       <p>In 2026, Santiago was hit by rain again and again. In July, one of the
       most severe storms in decades flooded roads and homes across the urban
-      periphery [TO FILL: source]; in October, over 144 mm fell on the Andean
+      periphery (BioBioChile 2026a); in October, over 144 mm fell on the Andean
       piedmont in the northeast, saturating the ground and sending debris flows
-      over roads and homes [TO FILL: source]. Yet the historic centre, a city that
+      over roads and homes (ABC Color 2026; The Clinic 2026). Yet the historic centre, a city that
       has battled the overflowing Mapocho since its founding in 1541, came through
       comparatively unharmed (Ramón 2018; Munizaga 1980).</p>
       <p>Why does the same rain fall so differently on the same city? This project
@@ -470,8 +557,8 @@ chapters:
       <p>The historic centre had centuries to learn from its floods: residents
       built walls and channels to live alongside the Mapocho, and each flood left
       lessons slowly written into the form of the city (Ramón 2018; Sánchez 2009).
-      Most of today's city had decades. Of the 6,473 hexagons in the timeline you
-      just watched, 4,468 (seven in ten) were mostly built after 1991.</p>
+      Most of today's city had decades. Of the 5,159 hexagons in the timeline you
+      just watched, 3,151 (six in ten) were mostly built after 1991.</p>
       <h3>Why now</h3>
       <p>As temperatures climb, extreme El Niño events are projected to become more
       frequent (Cai et al. 2021), making rainfall in the central valley
@@ -500,8 +587,8 @@ chapters:
     alignment: full
     padding: 0   # full page: no camera offset for the card
     layers:
-      show: [story-growth, story-growth-line]
-      hide: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers]
+      show: [story-growth, story-growth-line, story-comuna-names]
+      hide: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
 
   # The setting: the natural hydrography of the Maipo basin over today's city,
   # its hexagons dimmed to a trace (src/scripts/story-shift.js).
@@ -528,8 +615,61 @@ chapters:
     # Camera centred in the clear part right of the text panel.
     padding: { left: 700, top: 40, right: 40, bottom: 40 }
     layers:
-      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers]
-      hide: [story-pc-density, story-growth, story-growth-line, story-highlight, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density]
+      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-comuna-names]
+      hide: [story-pc-density, story-growth, story-growth-line, story-highlight, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-events-glow, story-events, story-events-label, story-events-label-left]
+
+  # El Niño 2026: the two extreme events of the year, marked on the basin's
+  # rivers over the dimmed city (src/scripts/story-shift.js).
+  - id: elnino
+    title: El Niño 2026
+    description: >-
+      <p>2026 is an El Niño year. The World Meteorological Organization warned
+      it could be one of the most intense since 1950 (WMO 2026), and as the
+      atmosphere warms, extreme El Niño events are projected to become more
+      frequent, bringing increasingly variable rainfall (Cai et al. 2021). In
+      central Chile, El Niño years tend to bring more winter rain.</p>
+      <p>The July storms, reported as intensified by El Niño, left 101.5 mm in 48
+      hours on Santiago (16–17 July), the second-highest July total in over 110
+      years (Wikipedia 2026). October was the wettest in Santiago since records
+      began in 1914 (BioBioChile 2026b), with 148 mm at Quinta Normal
+      (Meteored 2026).</p>
+      <p>The storms of the El Niño year, marked on the map:</p>
+      <ul>
+      <li><b>Talagante, 17–18 July.</b> The Mapocho overflowed. About 1,500 people
+      were evacuated from a campamento in the riverbed, and Villa Los Presidentes,
+      a housing estate delivered less than a year before, flooded (BioBioChile
+      2026a; Puranoticia 2026).</li>
+      <li><b>Maipú, 18 July.</b> Streets flooded knee-deep around Libertador de
+      Chile con Galaxia, with over a metre of water inside some homes; the mayor
+      blamed the lack of storm collectors in some neighbourhoods (24horas
+      2026).</li>
+      <li><b>Las Condes, 8 October.</b> After rain since 6 October (144 mm in Las
+      Condes), a quebrada of the Andean piedmont at San Carlos de Apoquindo turned
+      into a debris flow; more than 2,000 homes were affected (ABC Color 2026; The
+      Clinic 2026).</li>
+      <li><b>Ñuñoa, 13 October.</b> A storm with hail flooded the underground floors
+      of buildings on San Eugenio, José Domingo Cañas and Suecia and closed the
+      Carlos Dittborn underpass; the comuna declared an emergency, blaming
+      collapsed storm collectors (Meganoticias 2026).</li>
+      <li><b>Puente Alto, 20 October.</b> Another storm with hail put the comuna on
+      red alert and slid the asphalt of Avenida Concha y Toro (Emol 2026).</li>
+      </ul>
+      <p>Most were at the edges of the city, on the river's floodplain and the
+      piedmont slopes; the Ñuñoa flooding was in the consolidated city, where the
+      storm collectors failed.</p>
+      <p>[Write about the 2026 events: who lives in these places, and what the
+      storms revealed about how they were built.]</p>
+    center: [-70.71, -33.53]
+    zoom: 9.7
+    pitch: 45
+    bearing: 0
+    alignment: left
+    # Camera centred in the clear part right of the text panel, wide enough
+    # for both markers.
+    padding: { left: 700, top: 40, right: 60, bottom: 40 }
+    layers:
+      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
+      hide: [story-pc-density, story-growth, story-growth-line, story-highlight, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-comuna-names]
 
   - id: period-1
     title: 1576–1751
@@ -560,8 +700,8 @@ chapters:
     bearing: -20
     alignment: left
     layers:
-      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-highlight]
-      hide: [story-growth, story-growth-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers]
+      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-highlight, story-comuna-names]
+      hide: [story-growth, story-growth-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
 
   - id: period-2
     title: 1752–1929
@@ -591,13 +731,13 @@ chapters:
     bearing: -10
     alignment: left
     layers:
-      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line]
-      hide: [story-growth, story-growth-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers]
+      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-comuna-names]
+      hide: [story-growth, story-growth-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
 
   - id: period-3
     title: 1930–1964
     description: >-
-      <p>702 hexagons: the city growing outward in every direction. Throughout the
+      <p>705 hexagons: the city growing outward in every direction. Throughout the
       twentieth century Santiago grew at an unprecedented pace, and each period of
       its growth followed a different logic, shaped by the political and
       institutional realities of its time (Ramón 2018; Munizaga 1980).</p>
@@ -608,8 +748,8 @@ chapters:
     bearing: 0
     alignment: left
     layers:
-      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line]
-      hide: [story-growth, story-growth-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers]
+      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-comuna-names]
+      hide: [story-growth, story-growth-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
 
   - id: period-4
     title: 1965–1991
@@ -622,13 +762,13 @@ chapters:
     bearing: 15
     alignment: left
     layers:
-      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line]
-      hide: [story-growth, story-growth-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers]
+      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-comuna-names]
+      hide: [story-growth, story-growth-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
 
   - id: period-5
     title: 1992–2024
     description: >-
-      <p>The newest city: 4,468 hexagons, the most of any period. On the slopes of
+      <p>The newest city: 3,151 hexagons, the most of any period. On the slopes of
       the Andean piedmont and the flat plains of the periphery, neighbourhoods
       emerged in a matter of decades, without the centuries the historic centre had
       to learn to live with water.</p>
@@ -640,8 +780,8 @@ chapters:
     bearing: -15
     alignment: left
     layers:
-      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line]
-      hide: [story-growth, story-growth-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers]
+      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-comuna-names]
+      hide: [story-growth, story-growth-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
 
   # The storm collector network over today's city; scrolling through the
   # chapter it fades into the collector density per comuna
@@ -651,14 +791,14 @@ chapters:
     description: >-
       <p>Santiago drains its rainwater through a network of storm collectors:
       1,609 km mapped by the Dirección de Obras Hidráulicas (updated 2016–2018),
-      1,303 km of them in these 32 comunas, about 1.9 km for every km² built.</p>
+      1,303 km of them in these 32 comunas, about 2.0 km for every km² built.</p>
       <p>Keep scrolling: the network fades into its density, the km of collector
       in each comuna per km² of its built area in 2024 (larger circle, denser
       network).</p>
       <p>The densest networks are in the oldest comunas: Santiago (3.9 km per km²
       built), San Miguel (3.6), Lo Prado, Pedro Aguirre Cerda and Conchalí (3.5).
       The sparsest are on the edge of the city: Lo Barnechea (0.3), Pudahuel
-      (0.7) and La Pintana (1.0).</p>
+      (0.8) and La Pintana (1.0).</p>
       <p>[Describe the network: how it was built, and what it means for a comuna
       to have little of it.]</p>
     center: [-70.66, -33.47]
@@ -669,8 +809,8 @@ chapters:
     # Camera centred in the clear part right of the text panel.
     padding: { left: 700, top: 40, right: 40, bottom: 40 }
     layers:
-      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density]
-      hide: [story-growth, story-growth-line, story-highlight, story-pc-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers]
+      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-comuna-names]
+      hide: [story-growth, story-growth-line, story-highlight, story-pc-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
 
   # Full page: every comuna by the mean urbanization rate of its hexagons and
   # its km of storm collector per km² built, with Pearson r and a
@@ -684,12 +824,12 @@ chapters:
       mean urbanization rate of its hexagons, the built hectares in each hexagon
       divided by the years it took to build them) against how much storm collector
       it has (km per km² of its built area in 2024).</p>
-      <figure class="story-scatter"><svg viewBox="0 0 720 440" role="img" aria-label="Scatter plot of the 32 comunas: mean urbanization rate of their hexagons against km of storm collector per km² built. Pearson r = -0.56."><line x1="58" x2="702" y1="394.0" y2="394.0" class="sc-grid"/><text x="50" y="398.0" text-anchor="end">0</text><line x1="58" x2="702" y1="310.4" y2="310.4" class="sc-grid"/><text x="50" y="314.4" text-anchor="end">1</text><line x1="58" x2="702" y1="226.9" y2="226.9" class="sc-grid"/><text x="50" y="230.9" text-anchor="end">2</text><line x1="58" x2="702" y1="143.3" y2="143.3" class="sc-grid"/><text x="50" y="147.3" text-anchor="end">3</text><line x1="58" x2="702" y1="59.8" y2="59.8" class="sc-grid"/><text x="50" y="63.8" text-anchor="end">4</text><line x1="58.0" x2="58.0" y1="18" y2="394" class="sc-grid"/><text x="58.0" y="412" text-anchor="middle">0</text><line x1="150.0" x2="150.0" y1="18" y2="394" class="sc-grid"/><text x="150.0" y="412" text-anchor="middle">0.5</text><line x1="242.0" x2="242.0" y1="18" y2="394" class="sc-grid"/><text x="242.0" y="412" text-anchor="middle">1</text><line x1="334.0" x2="334.0" y1="18" y2="394" class="sc-grid"/><text x="334.0" y="412" text-anchor="middle">1.5</text><line x1="426.0" x2="426.0" y1="18" y2="394" class="sc-grid"/><text x="426.0" y="412" text-anchor="middle">2</text><line x1="518.0" x2="518.0" y1="18" y2="394" class="sc-grid"/><text x="518.0" y="412" text-anchor="middle">2.5</text><line x1="610.0" x2="610.0" y1="18" y2="394" class="sc-grid"/><text x="610.0" y="412" text-anchor="middle">3</text><line x1="702.0" x2="702.0" y1="18" y2="394" class="sc-grid"/><text x="702.0" y="412" text-anchor="middle">3.5</text><line x1="58" x2="702" y1="394" y2="394" class="sc-axis"/><line x1="58" x2="58" y1="18" y2="394" class="sc-axis"/><line x1="84.9" y1="139.3" x2="660.3" y2="353.8" class="sc-trend"/><circle cx="237.9" cy="125.6" r="5.5" fill="#ff4d94" class="sc-dot"><title>San Joaquín: 0.98 ha/yr, 3.21 km of collector per km² built (mean year built 1957)</title></circle><circle cx="178.2" cy="97.3" r="5.5" fill="#ff4d94" class="sc-dot"><title>San Miguel: 0.65 ha/yr, 3.55 km of collector per km² built (mean year built 1940)</title></circle><circle cx="273.7" cy="182.4" r="5.5" fill="#ffa31a" class="sc-dot"><title>San Ramón: 1.17 ha/yr, 2.53 km of collector per km² built (mean year built 1966)</title></circle><circle cx="117.7" cy="129.5" r="5.5" fill="#ff00ff" class="sc-dot"><title>Independencia: 0.32 ha/yr, 3.17 km of collector per km² built (mean year built 1926)</title></circle><circle cx="202.2" cy="219.8" r="5.5" fill="#ff4d94" class="sc-dot"><title>La Cisterna: 0.78 ha/yr, 2.08 km of collector per km² built (mean year built 1949)</title></circle><circle cx="206.4" cy="232.3" r="5.5" fill="#ffa31a" class="sc-dot"><title>Peñalolén: 0.81 ha/yr, 1.94 km of collector per km² built (mean year built 1990)</title></circle><circle cx="189.3" cy="222.1" r="5.5" fill="#ff4d94" class="sc-dot"><title>Providencia: 0.71 ha/yr, 2.06 km of collector per km² built (mean year built 1930)</title></circle><circle cx="261.9" cy="247.7" r="5.5" fill="#ffa31a" class="sc-dot"><title>La Reina: 1.11 ha/yr, 1.75 km of collector per km² built (mean year built 1967)</title></circle><circle cx="84.9" cy="68.1" r="5.5" fill="#ff00ff" class="sc-dot"><title>Santiago: 0.15 ha/yr, 3.90 km of collector per km² built (mean year built 1873)</title></circle><circle cx="270.1" cy="246.2" r="5.5" fill="#ffff00" class="sc-dot"><title>Huechuraba: 1.15 ha/yr, 1.77 km of collector per km² built (mean year built 1996)</title></circle><circle cx="280.7" cy="274.2" r="5.5" fill="#ffa31a" class="sc-dot"><title>Cerrillos: 1.21 ha/yr, 1.43 km of collector per km² built (mean year built 1974)</title></circle><circle cx="240.9" cy="145.8" r="5.5" fill="#ffa31a" class="sc-dot"><title>Cerro Navia: 0.99 ha/yr, 2.97 km of collector per km² built (mean year built 1974)</title></circle><circle cx="209.9" cy="218.7" r="5.5" fill="#ffa31a" class="sc-dot"><title>Vitacura: 0.83 ha/yr, 2.10 km of collector per km² built (mean year built 1982)</title></circle><circle cx="236.4" cy="99.8" r="5.5" fill="#ffa31a" class="sc-dot"><title>Conchalí: 0.97 ha/yr, 3.52 km of collector per km² built (mean year built 1968)</title></circle><circle cx="220.8" cy="283.5" r="5.5" fill="#ffa31a" class="sc-dot"><title>El Bosque: 0.88 ha/yr, 1.32 km of collector per km² built (mean year built 1969)</title></circle><circle cx="164.4" cy="177.2" r="5.5" fill="#ff4d94" class="sc-dot"><title>Estación Central: 0.58 ha/yr, 2.60 km of collector per km² built (mean year built 1948)</title></circle><circle cx="291.0" cy="190.1" r="5.5" fill="#ffa31a" class="sc-dot"><title>La Florida: 1.27 ha/yr, 2.44 km of collector per km² built (mean year built 1984)</title></circle><circle cx="293.3" cy="210.6" r="5.5" fill="#ffa31a" class="sc-dot"><title>La Granja: 1.28 ha/yr, 2.19 km of collector per km² built (mean year built 1970)</title></circle><circle cx="660.3" cy="310.8" r="5.5" fill="#ffa31a" class="sc-dot"><title>La Pintana: 3.27 ha/yr, 1.00 km of collector per km² built (mean year built 1990)</title></circle><circle cx="258.5" cy="238.4" r="5.5" fill="#ffa31a" class="sc-dot"><title>Las Condes: 1.09 ha/yr, 1.86 km of collector per km² built (mean year built 1973)</title></circle><circle cx="483.0" cy="370.0" r="5.5" fill="#ffff00" class="sc-dot"><title>Lo Barnechea: 2.31 ha/yr, 0.29 km of collector per km² built (mean year built 2000)</title></circle><circle cx="244.6" cy="125.4" r="5.5" fill="#ff4d94" class="sc-dot"><title>Lo Espejo: 1.01 ha/yr, 3.21 km of collector per km² built (mean year built 1963)</title></circle><circle cx="227.1" cy="99.3" r="5.5" fill="#ffa31a" class="sc-dot"><title>Lo Prado: 0.92 ha/yr, 3.53 km of collector per km² built (mean year built 1969)</title></circle><circle cx="231.3" cy="150.8" r="5.5" fill="#ffa31a" class="sc-dot"><title>Macul: 0.94 ha/yr, 2.91 km of collector per km² built (mean year built 1967)</title></circle><circle cx="254.5" cy="255.9" r="5.5" fill="#ffa31a" class="sc-dot"><title>Maipú: 1.07 ha/yr, 1.65 km of collector per km² built (mean year built 1991)</title></circle><circle cx="191.2" cy="185.1" r="5.5" fill="#ff4d94" class="sc-dot"><title>Ñuñoa: 0.72 ha/yr, 2.50 km of collector per km² built (mean year built 1944)</title></circle><circle cx="242.3" cy="99.1" r="5.5" fill="#ff4d94" class="sc-dot"><title>Pedro Aguirre Cerda: 1.00 ha/yr, 3.53 km of collector per km² built (mean year built 1958)</title></circle><circle cx="212.8" cy="335.5" r="5.5" fill="#ffff00" class="sc-dot"><title>Pudahuel: 0.84 ha/yr, 0.70 km of collector per km² built (mean year built 1998)</title></circle><circle cx="463.6" cy="257.4" r="5.5" fill="#ffff00" class="sc-dot"><title>Quilicura: 2.20 ha/yr, 1.64 km of collector per km² built (mean year built 2001)</title></circle><circle cx="120.4" cy="157.1" r="5.5" fill="#ff00ff" class="sc-dot"><title>Quinta Normal: 0.34 ha/yr, 2.83 km of collector per km² built (mean year built 1929)</title></circle><circle cx="156.6" cy="214.8" r="5.5" fill="#ff4d94" class="sc-dot"><title>Recoleta: 0.54 ha/yr, 2.15 km of collector per km² built (mean year built 1944)</title></circle><circle cx="173.5" cy="210.6" r="5.5" fill="#ffa31a" class="sc-dot"><title>Renca: 0.63 ha/yr, 2.19 km of collector per km² built (mean year built 1980)</title></circle><text x="170.2" y="91.3" text-anchor="end" class="sc-label">San Miguel</text><text x="210.2" y="231.8" text-anchor="start" class="sc-label">La Cisterna</text><text x="189.3" y="240.1" text-anchor="middle" class="sc-label">Providencia</text><text x="92.9" y="62.1" text-anchor="start" class="sc-label">Santiago</text><text x="660.3" y="298.8" text-anchor="middle" class="sc-label">La Pintana</text><text x="483.0" y="358.0" text-anchor="middle" class="sc-label">Lo Barnechea</text><text x="223.1" y="87.3" text-anchor="middle" class="sc-label">Lo Prado</text><text x="252.3" y="103.1" text-anchor="start" class="sc-label">Pedro Aguirre Cerda</text><text x="220.8" y="339.5" text-anchor="start" class="sc-label">Pudahuel</text><text x="463.6" y="245.4" text-anchor="middle" class="sc-label">Quilicura</text><text x="148.6" y="208.8" text-anchor="end" class="sc-label">Recoleta</text><text x="380" y="434" text-anchor="middle" class="sc-title">Urbanization rate (ha/yr, mean of its hexagons)</text><text transform="translate(14 206) rotate(-90)" text-anchor="middle" class="sc-title">Collector km per km² built</text></svg><figcaption><span class="sc-stat">Pearson r = −0.56</span> · r² = 0.31 · n = 32 comunas · p < 0.001. Line: least squares. Dot colour: period of the comuna's mean year built.</figcaption></figure>
+      <figure class="story-scatter"><svg viewBox="0 0 720 440" role="img" aria-label="Scatter plot of the 32 comunas: mean urbanization rate of their hexagons against km of storm collector per km² built. Pearson r = -0.57."><line x1="58" x2="702" y1="394.0" y2="394.0" class="sc-grid"/><text x="50" y="398.0" text-anchor="end">0</text><line x1="58" x2="702" y1="310.4" y2="310.4" class="sc-grid"/><text x="50" y="314.4" text-anchor="end">1</text><line x1="58" x2="702" y1="226.9" y2="226.9" class="sc-grid"/><text x="50" y="230.9" text-anchor="end">2</text><line x1="58" x2="702" y1="143.3" y2="143.3" class="sc-grid"/><text x="50" y="147.3" text-anchor="end">3</text><line x1="58" x2="702" y1="59.8" y2="59.8" class="sc-grid"/><text x="50" y="63.8" text-anchor="end">4</text><line x1="58.0" x2="58.0" y1="18" y2="394" class="sc-grid"/><text x="58.0" y="412" text-anchor="middle">0</text><line x1="150.0" x2="150.0" y1="18" y2="394" class="sc-grid"/><text x="150.0" y="412" text-anchor="middle">0.5</text><line x1="242.0" x2="242.0" y1="18" y2="394" class="sc-grid"/><text x="242.0" y="412" text-anchor="middle">1</text><line x1="334.0" x2="334.0" y1="18" y2="394" class="sc-grid"/><text x="334.0" y="412" text-anchor="middle">1.5</text><line x1="426.0" x2="426.0" y1="18" y2="394" class="sc-grid"/><text x="426.0" y="412" text-anchor="middle">2</text><line x1="518.0" x2="518.0" y1="18" y2="394" class="sc-grid"/><text x="518.0" y="412" text-anchor="middle">2.5</text><line x1="610.0" x2="610.0" y1="18" y2="394" class="sc-grid"/><text x="610.0" y="412" text-anchor="middle">3</text><line x1="702.0" x2="702.0" y1="18" y2="394" class="sc-grid"/><text x="702.0" y="412" text-anchor="middle">3.5</text><line x1="58" x2="702" y1="394" y2="394" class="sc-axis"/><line x1="58" x2="58" y1="18" y2="394" class="sc-axis"/><line x1="84.9" y1="138.9" x2="680.4" y2="354.5" class="sc-trend"/><circle cx="237.9" cy="125.5" r="5.5" fill="#ff4d94" class="sc-dot"><title>San Joaquín: 0.98 ha/yr, 3.21 km of collector per km² built (mean year built 1957)</title></circle><circle cx="178.2" cy="97.4" r="5.5" fill="#ff4d94" class="sc-dot"><title>San Miguel: 0.65 ha/yr, 3.55 km of collector per km² built (mean year built 1940)</title></circle><circle cx="273.7" cy="182.4" r="5.5" fill="#ffa31a" class="sc-dot"><title>San Ramón: 1.17 ha/yr, 2.53 km of collector per km² built (mean year built 1966)</title></circle><circle cx="117.7" cy="129.5" r="5.5" fill="#ff00ff" class="sc-dot"><title>Independencia: 0.32 ha/yr, 3.17 km of collector per km² built (mean year built 1926)</title></circle><circle cx="202.2" cy="219.8" r="5.5" fill="#ff4d94" class="sc-dot"><title>La Cisterna: 0.78 ha/yr, 2.08 km of collector per km² built (mean year built 1949)</title></circle><circle cx="205.0" cy="229.2" r="5.5" fill="#ffa31a" class="sc-dot"><title>Peñalolén: 0.80 ha/yr, 1.97 km of collector per km² built (mean year built 1990)</title></circle><circle cx="189.3" cy="221.0" r="5.5" fill="#ff4d94" class="sc-dot"><title>Providencia: 0.71 ha/yr, 2.07 km of collector per km² built (mean year built 1930)</title></circle><circle cx="263.8" cy="246.6" r="5.5" fill="#ffa31a" class="sc-dot"><title>La Reina: 1.12 ha/yr, 1.76 km of collector per km² built (mean year built 1967)</title></circle><circle cx="84.9" cy="68.1" r="5.5" fill="#ff00ff" class="sc-dot"><title>Santiago: 0.15 ha/yr, 3.90 km of collector per km² built (mean year built 1873)</title></circle><circle cx="281.0" cy="239.7" r="5.5" fill="#ffff00" class="sc-dot"><title>Huechuraba: 1.21 ha/yr, 1.85 km of collector per km² built (mean year built 1995)</title></circle><circle cx="280.7" cy="274.3" r="5.5" fill="#ffa31a" class="sc-dot"><title>Cerrillos: 1.21 ha/yr, 1.43 km of collector per km² built (mean year built 1974)</title></circle><circle cx="243.1" cy="143.1" r="5.5" fill="#ffa31a" class="sc-dot"><title>Cerro Navia: 1.01 ha/yr, 3.00 km of collector per km² built (mean year built 1973)</title></circle><circle cx="210.6" cy="217.8" r="5.5" fill="#ffa31a" class="sc-dot"><title>Vitacura: 0.83 ha/yr, 2.11 km of collector per km² built (mean year built 1982)</title></circle><circle cx="236.4" cy="99.9" r="5.5" fill="#ffa31a" class="sc-dot"><title>Conchalí: 0.97 ha/yr, 3.52 km of collector per km² built (mean year built 1968)</title></circle><circle cx="220.8" cy="283.5" r="5.5" fill="#ffa31a" class="sc-dot"><title>El Bosque: 0.88 ha/yr, 1.32 km of collector per km² built (mean year built 1969)</title></circle><circle cx="164.4" cy="177.2" r="5.5" fill="#ff4d94" class="sc-dot"><title>Estación Central: 0.58 ha/yr, 2.60 km of collector per km² built (mean year built 1948)</title></circle><circle cx="291.2" cy="189.4" r="5.5" fill="#ffa31a" class="sc-dot"><title>La Florida: 1.27 ha/yr, 2.45 km of collector per km² built (mean year built 1984)</title></circle><circle cx="293.3" cy="210.6" r="5.5" fill="#ffa31a" class="sc-dot"><title>La Granja: 1.28 ha/yr, 2.19 km of collector per km² built (mean year built 1970)</title></circle><circle cx="680.4" cy="309.6" r="5.5" fill="#ffa31a" class="sc-dot"><title>La Pintana: 3.38 ha/yr, 1.01 km of collector per km² built (mean year built 1989)</title></circle><circle cx="258.4" cy="237.7" r="5.5" fill="#ffa31a" class="sc-dot"><title>Las Condes: 1.09 ha/yr, 1.87 km of collector per km² built (mean year built 1973)</title></circle><circle cx="484.8" cy="369.4" r="5.5" fill="#ffff00" class="sc-dot"><title>Lo Barnechea: 2.32 ha/yr, 0.29 km of collector per km² built (mean year built 2000)</title></circle><circle cx="244.6" cy="125.4" r="5.5" fill="#ff4d94" class="sc-dot"><title>Lo Espejo: 1.01 ha/yr, 3.21 km of collector per km² built (mean year built 1963)</title></circle><circle cx="227.1" cy="99.3" r="5.5" fill="#ffa31a" class="sc-dot"><title>Lo Prado: 0.92 ha/yr, 3.53 km of collector per km² built (mean year built 1969)</title></circle><circle cx="231.3" cy="150.7" r="5.5" fill="#ffa31a" class="sc-dot"><title>Macul: 0.94 ha/yr, 2.91 km of collector per km² built (mean year built 1967)</title></circle><circle cx="258.7" cy="247.7" r="5.5" fill="#ffa31a" class="sc-dot"><title>Maipú: 1.09 ha/yr, 1.75 km of collector per km² built (mean year built 1990)</title></circle><circle cx="191.2" cy="185.1" r="5.5" fill="#ff4d94" class="sc-dot"><title>Ñuñoa: 0.72 ha/yr, 2.50 km of collector per km² built (mean year built 1944)</title></circle><circle cx="242.3" cy="99.0" r="5.5" fill="#ff4d94" class="sc-dot"><title>Pedro Aguirre Cerda: 1.00 ha/yr, 3.53 km of collector per km² built (mean year built 1958)</title></circle><circle cx="221.7" cy="324.2" r="5.5" fill="#ffff00" class="sc-dot"><title>Pudahuel: 0.89 ha/yr, 0.83 km of collector per km² built (mean year built 1996)</title></circle><circle cx="472.3" cy="253.1" r="5.5" fill="#ffff00" class="sc-dot"><title>Quilicura: 2.25 ha/yr, 1.69 km of collector per km² built (mean year built 2001)</title></circle><circle cx="120.4" cy="157.1" r="5.5" fill="#ff00ff" class="sc-dot"><title>Quinta Normal: 0.34 ha/yr, 2.83 km of collector per km² built (mean year built 1929)</title></circle><circle cx="157.6" cy="213.4" r="5.5" fill="#ff4d94" class="sc-dot"><title>Recoleta: 0.54 ha/yr, 2.16 km of collector per km² built (mean year built 1943)</title></circle><circle cx="173.4" cy="208.8" r="5.5" fill="#ffa31a" class="sc-dot"><title>Renca: 0.63 ha/yr, 2.22 km of collector per km² built (mean year built 1980)</title></circle><text x="170.2" y="91.4" text-anchor="end" class="sc-label">San Miguel</text><text x="210.2" y="231.8" text-anchor="start" class="sc-label">La Cisterna</text><text x="189.3" y="239.0" text-anchor="middle" class="sc-label">Providencia</text><text x="92.9" y="62.1" text-anchor="start" class="sc-label">Santiago</text><text x="680.4" y="297.6" text-anchor="middle" class="sc-label">La Pintana</text><text x="484.8" y="357.4" text-anchor="middle" class="sc-label">Lo Barnechea</text><text x="223.1" y="87.3" text-anchor="middle" class="sc-label">Lo Prado</text><text x="252.3" y="103.0" text-anchor="start" class="sc-label">Pedro Aguirre Cerda</text><text x="229.7" y="328.2" text-anchor="start" class="sc-label">Pudahuel</text><text x="472.3" y="241.1" text-anchor="middle" class="sc-label">Quilicura</text><text x="149.6" y="207.4" text-anchor="end" class="sc-label">Recoleta</text><text x="380" y="434" text-anchor="middle" class="sc-title">Urbanization rate (ha/yr, mean of its hexagons)</text><text transform="translate(14 206) rotate(-90)" text-anchor="middle" class="sc-title">Collector km per km² built</text></svg><figcaption><span class="sc-stat">Pearson r = −0.57</span> · r² = 0.32 · n = 32 comunas · p < 0.001. Line: least squares. Dot colour: period of the comuna's mean year built.</figcaption></figure>
       <p>The faster a comuna's land was built up, the less storm collector it has:
-      <b>r = −0.56</b> (r² = 0.31, p < 0.001), a moderate negative
+      <b>r = −0.57</b> (r² = 0.32, p < 0.001), a moderate negative
       relationship. Without the three fastest (La Pintana, Lo Barnechea,
-      Quilicura) it is r = −0.33. By mean year built it is stronger still
-      (r = −0.64): the older the comuna, the denser its network.</p>
+      Quilicura) it is r = −0.35. By mean year built it is stronger still
+      (r = −0.62): the older the comuna, the denser its network.</p>
       <p>The comunas built slowly, over a long time (Santiago, San Miguel), have
       the densest networks; those built fast at the edge of the city (Lo
       Barnechea, La Pintana, Quilicura, Pudahuel) the sparsest. Drainage did not
@@ -703,8 +843,8 @@ chapters:
     alignment: full
     padding: 0   # full page: no camera offset for the card
     layers:
-      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-colector-density-glow, story-colector-density]
-      hide: [story-growth, story-growth-line, story-highlight, story-colector-glow, story-colector, story-pc-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers]
+      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-colector-density-glow, story-colector-density, story-comuna-names]
+      hide: [story-growth, story-growth-line, story-highlight, story-colector-glow, story-colector, story-pc-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
 
   # Full extent: the puntos críticos density comes up over the hexagons. As
   # the reader scrolls through this chapter the hexagons fade back and the
@@ -720,7 +860,7 @@ chapters:
       Alto 3, Muy Alto 8), so the brightest areas have the most serious risk, not
       just the most points.</p>
       <p>The 2026 storms hit the urban periphery and the Andean piedmont hardest
-      [TO FILL: source], while the historic centre remained comparatively
+      (BioBioChile 2026a; The Clinic 2026), while the historic centre remained comparatively
       unharmed. [Describe where the density concentrates and how it sits against
       the age of the city underneath.]</p>
     center: [-70.66, -33.47]
@@ -731,8 +871,8 @@ chapters:
     # Camera centred in the clear part right of the text panel.
     padding: { left: 700, top: 40, right: 40, bottom: 40 }
     layers:
-      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-pc-density]
-      hide: [story-growth, story-growth-line, story-highlight, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers]
+      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-pc-density, story-comuna-names]
+      hide: [story-growth, story-growth-line, story-highlight, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
 
   # Full page of text: what links growth and risk.
   - id: correlation
@@ -740,14 +880,14 @@ chapters:
     description: >-
       <p>The pace of urbanization left its mark on drainage: the faster a comuna's
       land was built up, the less storm collector it has per km² built
-      (r = −0.56; by mean year built, r = −0.64). The puntos críticos do
+      (r = −0.57; by mean year built, r = −0.62). The puntos críticos do
       not follow the same line: across the 32 comunas, risk density hardly
       correlates with the pace of urbanization (r = −0.10), the mean
-      year built (r = −0.06) or the collector density itself
-      (r = 0.02). Grouped by period, the nine comunas built mostly between
-      1930 and 1964 average 9.3 risk-weighted points per km² of built area,
-      against 2.4 for the three oldest, 4.1 for those of 1965–1991 and 4.1 for the
-      four newest.</p>
+      year built (r = −0.05) or the collector density itself
+      (r = 0.00). Grouped by period, the comunas built mostly between
+      1930 and 1964 average 9.3 risk-weighted points per km² of built
+      area, against 2.5 for the three oldest, 4.1 for those of
+      1965–1991 and 4.5 for the newest.</p>
       <p>The pattern is not a simple line from old to new. The historic centre,
       built over centuries in negotiation with the Mapocho (Ramón 2018; Sánchez
       2009), has little risk. It is densest in the ring built from 1930 to 1964,
@@ -768,14 +908,24 @@ chapters:
       yourself.</p>
       <h3>References</h3>
       <ul class="story-refs">
+      <li>24horas. 2026. "\"Requiere una solución definitiva\": Vodanovic apunta a falta de colectores de aguas lluvias tras inundaciones en Maipú." 18 July. <a href="https://www.24horas.cl/actualidad/nacional/requiere-una-solucion-definitiva-vodanovic-apunta-a-falta-de-colectores-inudnaciones-maipu">24horas.cl</a></li>
+      <li>ABC Color. 2026. "Vídeo: un violento aluvión deja daños y anega zonas urbanas tras intensas lluvias en Chile." 9 October. <a href="https://www.abc.com.py/internacionales/2026/10/09/tragedia-en-santiago-un-violento-aluvion-deja-danos-y-anega-zonas-urbanas-tras-intensas-lluvias/">abc.com.py</a></li>
+      <li>BioBioChile. 2026a. "Orrego llama a evacuar sectores de Talagante por crecida del río Mapocho: villa se inundó por completo." 17 July. <a href="https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2026/07/17/orrego-llama-a-evacuar-sectores-de-talagante-por-crecida-del-rio-mapocho-villa-se-inundo-por-completo.shtml">biobiochile.cl</a></li>
+      <li>BioBioChile. 2026b. "Santiago vive el octubre más lluvioso de su historia y anuncian más precipitaciones sobre lo normal." 15 October. <a href="https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2026/10/15/santiago-vive-el-octubre-mas-lluvioso-de-su-historia-y-anuncian-mas-precipitaciones-sobre-lo-normal.shtml">biobiochile.cl</a></li>
       <li>Biskupovic 2019. [TO FILL: full reference]</li>
       <li>Cai, W., et al. 2021. Changing El Niño–Southern Oscillation in a warming climate. <i>Nature Reviews Earth &amp; Environment</i> 2: 628–644.</li>
       <li>Ebert et al. 2009. [TO FILL: full reference]</li>
+      <li>Emol. 2026. "Efectos del sistema frontal: 152 familias evacuadas en Arauco, socavones y daños en vías." 21 October. <a href="https://www.emol.com/noticias/Nacional/2026/10/21/1214735/lluvias-emergencia-socavon-inundaciones.html">emol.com</a></li>
       <li>Lefebvre, H. 1991. <i>The Production of Space</i>. Trans. D. Nicholson-Smith. Oxford: Blackwell.</li>
       <li>McPhee et al. 2014. [TO FILL: full reference]</li>
+      <li>Meganoticias. 2026. "Sichel decreta emergencia comunal en Ñuñoa y anuncia acciones contra inmobiliarias por inundaciones." 14 October. <a href="https://www.meganoticias.cl/nacional/533920-sichel-emergencia-comunal-nunoa-inundaciones-inmobiliarias-14-10-2026.html">meganoticias.cl</a></li>
+      <li>Meteored. 2026. "El Niño rompe récords en 2026, pero Santiago tiene la mitad de lluvia que en 1997: el CR2 explica por qué." <a href="https://www.meteored.cl/noticias/actualidad/el-nino-rompe-records-en-2026-pero-santiago-tiene-la-mitad-de-lluvia-que-en-1997-el-cr2-explica-por-que.html">meteored.cl</a></li>
       <li>Munizaga 1980. [TO FILL: full reference]</li>
+      <li>Puranoticia. 2026. "Riesgo de inundación obliga a evacuar a 1.500 personas desde campamento instalado en el lecho del río Mapocho en Talagante." July. <a href="https://puranoticia.pnt.cl/nacional/riesgo-de-inundacion-obliga-a-evacuar-a-1-500-personas-desde-campamento">puranoticia.pnt.cl</a></li>
       <li>Ramón 2018. [TO FILL: full reference]</li>
       <li>Sánchez 2009. [TO FILL: full reference]</li>
+      <li>The Clinic. 2026. "Aluvión afecta a Las Condes en medio de intenso sistema frontal." 8 October. <a href="https://www.theclinic.cl/2026/10/08/aluvion-afecta-a-las-condes-en-medio-de-intenso-sistema-frontal/">theclinic.cl</a></li>
+      <li>Wikipedia. 2026. "Temporal de Chile de 2026." Accessed December 2026. <a href="https://es.wikipedia.org/wiki/Temporal_de_Chile_de_2026">es.wikipedia.org</a></li>
       <li>Wisner, B., Blaikie, P., Cannon, T., and Davis, I. 2004. <i>At Risk: Natural Hazards, People's Vulnerability and Disasters</i>. 2nd ed. London: Routledge.</li>
       <li>WMO (World Meteorological Organization) 2026. [TO FILL: full reference]</li>
       </ul>
@@ -786,8 +936,8 @@ chapters:
     alignment: full
     padding: 0   # full page: no camera offset for the card
     layers:
-      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-pc-density]
-      hide: [story-growth, story-growth-line, story-highlight, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers]
+      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-pc-density, story-comuna-names]
+      hide: [story-growth, story-growth-line, story-highlight, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
 footer: >-
   <p>Data: built area [TO FILL: source]; puntos críticos de invierno [TO FILL: source]. Comuna boundaries: caracena/chile-geojson.
   Basemap and terrain: © MapTiler,

@@ -4,7 +4,8 @@
 //     density per comuna, while the hexagons dim so the lines read.
 //   "flood": the hexagons fade back to a faint trace while the puntos
 //     críticos density (story-pc-density) comes up.
-//   "basin": no shift, but the hexagons dim to a trace under the rivers.
+//   "basin", "elnino": no shift, but the hexagons dim to a trace under the
+//     rivers (and the 2026 event markers).
 // Before a chapter its shift is at the start, after it at the end. Layers in
 // src/stories/santiago.yaml.
 
@@ -19,7 +20,7 @@ const DENSITY = [["story-colector-density-glow", "circle-opacity", 0.55], ["stor
 const HEAT = ["story-pc-density", "heatmap-opacity", 0.85];
 // How much of the hexagons shows while a chapter is on screen (eased in as
 // it arrives and out as it leaves).
-const DIM = { basin: 0.3, collector: 0.65 };
+const DIM = { basin: 0.3, elnino: 0.3, collector: 0.65 };
 const HEX_LEFT = 0.22; // hexagons once the puntos críticos density leads
 
 const smooth = (x) => x * x * (3 - 2 * x);
