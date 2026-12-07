@@ -229,6 +229,139 @@ function inGeom(x, y, g) {
   const polys = g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : [];
   return polys.some((p) => inRing(x, y, p[0]) && !p.slice(1).some((h) => inRing(x, y, h)));
 }
+// Area of a (multi)polygon in km² (spherical approximation, WGS84 degrees).
+function areaKm2(g) {
+  const polys = g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : [];
+  let sum = 0;
+  for (const p of polys) p.forEach((r, k) => {
+    let a = 0;
+    for (let i = 0; i < r.length - 1; i++) {
+      const [x1, y1] = r[i], [x2, y2] = r[i + 1];
+      a += ((x2 - x1) * Math.PI) / 180 * (2 + Math.sin((y1 * Math.PI) / 180) + Math.sin((y2 * Math.PI) / 180));
+    }
+    a = Math.abs((a * 6378.137 ** 2) / 2);
+    sum += k ? -a : a;
+  });
+  return sum;
+}
+
+// Visual pieces of the comuna panel. Colours: the puntos críticos levels as
+// on the map (pc-* layers in src/maps/full-page.yaml), the five periods as
+// the hexagons.
+const RISK_COLOR = { "Muy Alto": "#ff7aff", Alto: "#ff00ff", Medio: "#b000b3", Bajo: "#6e0073" };
+const RISK_WEIGHT = { "Muy Alto": 8, Alto: 3, Medio: 1, Bajo: 0.5 };
+const PERIODS = [
+  [1541, 1751.45, "#9b00e8"], [1751.45, 1929.15, "#ff00ff"], [1929.15, 1964.15, "#ff4d94"],
+  [1964.15, 1991.15, "#ffa31a"], [1991.15, 2024, "#ffff00"],
+];
+const periodColor = (y) => (PERIODS.find(([a, b]) => y < b) || PERIODS[PERIODS.length - 1])[2];
+const T0 = 1541, T1 = 2024;
+const atYear = (y) => `${(100 * (Math.min(T1, Math.max(T0, y)) - T0)) / (T1 - T0)}%`;
+
+// Puntos críticos as a share of all of them: one dot per PC_PER_DOT puntos
+// críticos in the 32 comunas; this comuna's share lights up (most serious
+// first, coloured by risk level, split by largest remainder) and the rest
+// stay dim. A comuna with any puntos críticos lights at least one dot.
+const PC_PER_DOT = 10;
+function pcVisual(name, counts, allTotal) {
+  const total = RISK.reduce((a, r) => a + counts[r], 0);
+  const dotsAll = Math.round(allTotal / PC_PER_DOT);
+  const litN = total ? Math.max(1, Math.round(total / PC_PER_DOT)) : 0;
+  const exact = RISK.map((r) => (total ? (counts[r] * litN) / total : 0));
+  const n = exact.map(Math.floor);
+  RISK.map((_, i) => i).sort((a, b) => (exact[b] - n[b]) - (exact[a] - n[a]))
+    .slice(0, litN - n.reduce((a, b) => a + b, 0)).forEach((i) => n[i]++);
+  const lit = RISK.flatMap((r, i) => Array.from({ length: n[i] }, () =>
+    `<i class="cp-dot${r === "Muy Alto" ? " is-top" : ""}" style="--c:${RISK_COLOR[r]}"></i>`)).join("");
+  const dim = '<i class="cp-dot is-off"></i>'.repeat(Math.max(0, dotsAll - litN));
+  const share = allTotal ? (100 * total) / allTotal : 0;
+  return `
+    <div class="cp-pc">
+      <div class="cp-pc-lead">
+        <div class="cp-big" style="color:${RISK_COLOR.Alto}">${share >= 10 || share === 0 ? Math.round(share) : share.toFixed(1)}%</div>
+        <p>of the ${allTotal.toLocaleString("en-US")} puntos críticos in the 32 comunas are in <b>${name}</b> (${total})</p>
+      </div>
+      <div class="cp-dots" role="img" aria-label="${total} of ${allTotal} puntos críticos: ${RISK.map((r) => `${counts[r]} ${r}`).join(", ")}">${lit}${dim}</div>
+    </div>
+    <div class="cp-legend">${RISK.map((r) => `<span><i style="--c:${RISK_COLOR[r]}"></i>${r} <b>${counts[r]}</b></span>`).join("")}<span><i class="is-off"></i>Other comunas</span></div>
+    <p class="cp-note">1 square ≈ ${PC_PER_DOT} puntos críticos.</p>`;
+}
+
+// The 32 comunas ranked: one dot each, lowest (or oldest, slowest,
+// sparsest) on the left, this one lit. The rank counts from the highest.
+function ranking(label, entries, mine, unit, digits, color, ends = ["highest", "lowest"]) {
+  const list = entries.filter((e) => e.value != null && !Number.isNaN(e.value)).sort((a, b) => a.value - b.value);
+  // Years (no unit) without a thousands separator.
+  const num = (v) => Number(v).toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: unit !== "" });
+  const me = list.find((e) => e.name === mine);
+  const rank = me ? 1 + list.filter((e) => e.value > me.value).length : null;
+  // Each dot is a button: clicking another comuna opens that comuna.
+  const dots = list.map((e) => `<button type="button" class="${e.name === mine ? "is-me" : ""}" data-comuna="${e.name}" title="${e.name}: ${num(e.value)}${unit ? " " + unit : ""}" aria-label="${e.name}"${e.name === mine ? " aria-current=\"true\"" : ""}></button>`).join("");
+  return `
+    <div class="cp-rank" style="--c:${color}">
+      <div class="cp-rank-head"><span>${label}</span><b>${me ? `${num(me.value)}${unit ? " " + unit : ""} · #${rank} of ${list.length}` : "—"}</b></div>
+      <div class="cp-rank-dots">${dots}</div>
+      <div class="cp-rank-foot"><span>${ends[1]}</span><span>${ends[0]}</span></div>
+    </div>`;
+}
+
+// 1541–2024 with the period colours, the years built (first to last) as a
+// bar and the mean year as a marker.
+function timeline(p) {
+  const bands = PERIODS.map(([a, b, c]) => `<i style="left:${atYear(a)};width:calc(${atYear(b)} - ${atYear(a)});--c:${c}"></i>`).join("");
+  return `
+    <div class="cp-time">
+      <div class="cp-time-lead"><div class="cp-big" style="color:${periodColor(p.Mean_year)}">${p.Mean_year}</div>
+        <p>mean year built · <b>${p.Period}</b><br>${Number(p.Hexagons).toLocaleString("en-US")} hexagons</p></div>
+      <div class="cp-time-track">${bands}
+        <span class="cp-time-range" style="left:${atYear(p.First_year)};width:calc(${atYear(p.Last_year)} - ${atYear(p.First_year)})"></span>
+        <span class="cp-time-mean" style="left:${atYear(p.Mean_year)};--c:${periodColor(p.Mean_year)}"></span></div>
+      <div class="cp-time-axis"><span>1541</span><span style="left:${atYear(1700)}">1700</span><span style="left:${atYear(1800)}">1800</span><span style="left:${atYear(1900)}">1900</span><span>2024</span></div>
+      <p class="cp-note">Built from ${p.First_year} to ${p.Last_year} (bar); mean year (marker).</p>
+    </div>`;
+}
+
+// Urbanization over the whole time span: the comuna's built area at every
+// mapped date (Built_series in comunas.geojson, cumulative km² from the
+// built-area polygons, "year:km2;..."), drawn 1541–2024 and filled with the
+// period colours; the headline is the average rate since the first year
+// built, with the fastest interval between two mapped dates.
+function parseSeries(str) {
+  return String(str || "").split(";").map((t) => t.split(":").map(Number)).filter(([y, v]) => y && !Number.isNaN(v));
+}
+function growthChart(p, fmt) {
+  const pts = parseSeries(p.Built_series);
+  let fast = null;
+  for (let i = 1; i < pts.length; i++) {
+    const rate = ((pts[i][1] - pts[i - 1][1]) * 100) / (pts[i][0] - pts[i - 1][0]);
+    if (!fast || rate > fast.rate) fast = { a: pts[i - 1][0], b: pts[i][0], rate };
+  }
+  const W = 480, H = 110, L = 4, R = 4, T = 8, B = 4;
+  const max = Math.max(...pts.map((d) => d[1]), 0.01);
+  const x = (y) => L + ((Math.min(T1, Math.max(T0, y)) - T0) / (T1 - T0)) * (W - L - R);
+  const y = (v) => H - B - (v / max) * (H - T - B);
+  // A vertical rise at the first date: nothing mapped before it.
+  const line = pts.length ? [[pts[0][0], 0], ...pts, [T1, pts[pts.length - 1][1]]] : [];
+  const d = line.map(([yr, v], i) => `${i ? "L" : "M"}${x(yr).toFixed(1)},${y(v).toFixed(1)}`).join("");
+  const stops = PERIODS.flatMap(([a, b, c]) => [
+    `<stop offset="${((a - T0) / (T1 - T0)).toFixed(3)}" stop-color="${c}"/>`,
+    `<stop offset="${((b - T0) / (T1 - T0)).toFixed(3)}" stop-color="${c}"/>`]).join("");
+  const id = `cpg-${String(p.COMUNA).replace(/[^a-z]/gi, "")}`;
+  const ticks = [1700, 1800, 1900].map((t) => `<line x1="${x(t)}" x2="${x(t)}" y1="${T}" y2="${H - B}" class="cp-chart-grid"/>`).join("");
+  return `
+    <div class="cp-growth-lead"><div class="cp-big" style="color:#ffff00">${fmt(p.Rate_ha_yr_total)}</div>
+      <p><b>ha/yr</b> on average since ${p.First_year} · ${fmt(p.Built_km2_2024)} km² built by 2024${fast ? `<br>fastest: ${fast.a}–${fast.b}, <b>${fmt(fast.rate)} ha/yr</b>` : ""}</p></div>
+    ${pts.length ? `<svg class="cp-chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Built area of ${p.COMUNA} from ${pts[0][0]} to 2024">
+      <defs><linearGradient id="${id}" x1="${x(T0)}" x2="${x(T1)}" gradientUnits="userSpaceOnUse">${stops}</linearGradient></defs>
+      ${ticks}
+      <path d="${d}L${x(T1)},${y(0)}L${x(pts[0][0])},${y(0)}Z" fill="url(#${id})" opacity="0.35"/>
+      <path d="${d}" fill="none" stroke="url(#${id})" stroke-width="2" vector-effect="non-scaling-stroke"/>
+      ${fast ? `<rect x="${x(fast.a)}" width="${Math.max(2, x(fast.b) - x(fast.a))}" y="${T}" height="${H - T - B}" class="cp-chart-fast"/>` : ""}
+    </svg>
+    <div class="cp-time-axis"><span>1541</span><span style="left:${atYear(1700)}">1700</span><span style="left:${atYear(1800)}">1800</span><span style="left:${atYear(1900)}">1900</span><span>2024</span></div>
+    <p class="cp-note">Built area at each mapped date (0 to ${fmt(max)} km²); the band marks the fastest interval.</p>` : ""}`;
+}
+
 function comunaPanel(root) {
   const map = root.getMap ? root.getMap() : null;
   const left = leftColumn(root);
@@ -267,40 +400,63 @@ function comunaPanel(root) {
       <div class="cp-group-body">${body}</div>
     </section>`;
 
-  const open = async (p) => {
-    // Critical points inside this comuna, by risk level.
-    let counts = null;
-    const src = map.getSource("puntos_criticos");
-    if (src && src.getData) {
-      const data = await src.getData();
-      const geom = (await map.getSource("comunas_lines")?.getData?.())?.features?.find((c) => c.properties.COMUNA === p.COMUNA)?.geometry;
-      if (data && geom) {
-        counts = Object.fromEntries(RISK.map((r) => [r, 0]));
-        for (const pt of data.features) {
-          const [x, y] = pt.geometry.coordinates;
-          if (inGeom(x, y, geom)) counts[pt.properties.nivel] = (counts[pt.properties.nivel] || 0) + 1;
+  // Every comuna's puntos críticos by level and risk-weighted points per km²
+  // of comuna (weights as the heatmap), worked out once on the first open.
+  let context = null;
+  const getContext = async () => {
+    if (context) return context;
+    const comunas = (await map.getSource("comunas_lines")?.getData?.())?.features || [];
+    const pts = (await map.getSource("puntos_criticos")?.getData?.())?.features || [];
+    const byName = {};
+    for (const c of comunas) {
+      const counts = Object.fromEntries(RISK.map((r) => [r, 0]));
+      let score = 0;
+      for (const pt of pts) {
+        const [x, y] = pt.geometry.coordinates;
+        if (inGeom(x, y, c.geometry)) {
+          counts[pt.properties.nivel] = (counts[pt.properties.nivel] || 0) + 1;
+          score += RISK_WEIGHT[pt.properties.nivel] || 0.5;
         }
       }
+      byName[c.properties.COMUNA] = { counts, density: score / (areaKm2(c.geometry) || 1), props: c.properties };
     }
-    const total = counts ? RISK.reduce((a, r) => a + counts[r], 0) : null;
+    return (context = pts.length && comunas.length ? byName : null);
+  };
+
+  const open = async (p) => {
+    const ctx = await getContext();
+    const me = ctx && ctx[p.COMUNA];
+    const all = ctx ? Object.values(ctx) : [];
+    const allTotal = all.reduce((t, c) => t + RISK.reduce((a, r) => a + c.counts[r], 0), 0);
+    const rank = (label, get, unit, digits, color, ends) => (all.length ? ranking(label, all.map((c) => ({ name: c.props.COMUNA, value: get(c) })), p.COMUNA, unit, digits, color, ends) : "");
     panel.innerHTML = `
       <div class="cp-head"><h2>${p.COMUNA}</h2>
         <button type="button" class="cp-close" aria-label="Close comuna info" title="Close">×</button></div>
       ${/* Same order as the layer rail: purple group, Urbanization, Hydrography. */ ""}
-      ${counts ? group("hash", "Puntos críticos (invierno 2026)",
-        row("Total", total) + RISK.map((r) => row(r, counts[r])).join("")) : ""}
-      ${group("growth", "Urbanization",
-        row("Mean year", p.Mean_year) + row("Period", p.Period) +
-        row("Years covered", `${p.First_year}–${p.Last_year}`) + row("Hexagons", p.Hexagons))}
-      ${p.Built_km2_2024 != null ? group("growth", "Urbanization rate",
-        row("Built area 2000", `${fmt(p.Built_km2_2000)} km²`) + row("Built area 2024", `${fmt(p.Built_km2_2024)} km²`) +
-        row("Growth 2000–2024", p.Growth_pct_2000_2024 == null ? "—" : `+${fmt(p.Growth_pct_2000_2024, 0)}%`) +
-        row("Rate 2000–2024", `${fmt(p.Rate_ha_yr_2000_2024)} ha/yr`) +
-        row(`Rate since ${p.First_year}`, `${fmt(p.Rate_ha_yr_total)} ha/yr`)) : ""}
+      ${me ? group("hash", "Puntos críticos (invierno 2026)",
+        pcVisual(p.COMUNA, me.counts, allTotal) +
+        rank("Risk-weighted points per km²", (c) => c.density, "/km²", 2, "#ff00ff")) : ""}
+      ${group("growth", "Urbanization", timeline(p) +
+        rank("Mean year built", (c) => c.props.Mean_year, "", 0, periodColor(p.Mean_year), ["newest", "oldest"]))}
+      ${p.Built_km2_2024 != null ? group("growth", "Urbanization rate", growthChart(p, fmt) +
+        rank("Average rate since first year built", (c) => c.props.Rate_ha_yr_total, "ha/yr", 1, "#ffff00", ["fastest", "slowest"])) : ""}
       ${p.Collector_density != null ? group("hydro", "Collector network",
-        row("Collector length", `${fmt(p.Collector_km)} km`) +
-        row("Density", `${fmt(p.Collector_density, 2)} km per km² built`)) : ""}`;
+        rank("Collector km per km² built", (c) => c.props.Collector_density, "km/km²", 2, "#00ffff", ["densest", "sparsest"]) +
+        row("Collector length", `${fmt(p.Collector_km)} km`)) : ""}`;
     panel.querySelector(".cp-close").addEventListener("click", () => { close(); clearSelection(); });
+    // A dot in any ranking opens that comuna, through the comuna dropdown so
+    // the map highlights it and flies there as when it is picked there.
+    panel.querySelectorAll(".cp-rank-dots button:not(.is-me)").forEach((b) => b.addEventListener("click", () => {
+      const select = root.querySelector(".rail-comuna select");
+      const i = select ? [...select.options].findIndex((o) => o.textContent.trim() === b.dataset.comuna) : -1;
+      if (i > 0) {
+        select.selectedIndex = i;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      } else {
+        const c = context && context[b.dataset.comuna];
+        if (c) open(c.props);
+      }
+    }));
     // Each info group folds from its header. When the panel opens, only the
     // groups whose layers are switched on in the map start expanded.
     const visible = (id) => map.getLayer(id) && map.getLayoutProperty(id, "visibility") !== "none";

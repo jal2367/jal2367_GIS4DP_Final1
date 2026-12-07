@@ -46,6 +46,10 @@ sources:
   growth:
     type: geojson
     data: { type: FeatureCollection, features: [] }
+  # Puntos críticos de invierno (the same file as the Explore map).
+  puntos_criticos:
+    type: geojson
+    url: "/data/puntos_criticos_invierno.geojson"
 
 layers:
   # Growth slider (first chapter): full-size hexagons scaled to their built
@@ -235,6 +239,23 @@ layers:
       line-width: ["interpolate", ["linear"], ["zoom"], 10, 0.6, 14, 1.6]
       line-opacity: 0.95
 
+  # Risk-weighted kernel density of the puntos críticos, as on the Explore
+  # map (src/maps/full-page.yaml, pc-density): each point weighted by its
+  # risk level (Bajo 0.5, Medio 1, Alto 3, Muy Alto 8). Its opacity, and the
+  # hexagons', follow the scroll through the "flood" chapter
+  # (src/scripts/story-shift.js): the hexagons fade back as it comes up.
+  - id: story-pc-density
+    type: heatmap
+    source: puntos_criticos
+    layout:
+      visibility: none
+    paint:
+      heatmap-weight: ["match", ["get", "nivel"], "Muy Alto", 8, "Alto", 3, "Medio", 1, 0.5]
+      heatmap-intensity: ["interpolate", ["linear"], ["zoom"], 9, 0.09, 13, 0.25, 15, 0.45]
+      heatmap-radius: ["interpolate", ["linear"], ["zoom"], 9, 22, 12, 50, 15, 90]
+      heatmap-color: ["interpolate", ["linear"], ["heatmap-density"], 0, "rgba(110, 0, 115, 0)", 0.15, "rgba(110, 0, 115, 0.45)", 0.4, "#b000b3", 0.7, "#ff00ff", 1, "#ff7aff"]
+      heatmap-opacity: 0.01   # set by src/scripts/story-shift.js (never 0)
+
   - id: story-comunas
     type: line
     source:
@@ -276,18 +297,69 @@ layers:
       line-color: "#ffffff"
       line-width: 3.5
 
+  # The four comunas with the latest mean year built (comunas.geojson
+  # Mean_year, from the hexagons; all four in the 1992–2024 period): yellow,
+  # the newest period's colour.
+  - id: story-new-comunas
+    type: fill
+    source:
+      type: geojson
+      url: "/data/comunas.geojson"
+    filter: ["in", ["get", "COMUNA"], ["literal", ["Quilicura","Lo Barnechea","Pudahuel","Huechuraba"]]]
+    layout:
+      visibility: none
+    paint:
+      fill-color: "#ffff00"
+      fill-opacity: 0.14
+
+  - id: story-new-comunas-line
+    type: line
+    source:
+      type: geojson
+      url: "/data/comunas.geojson"
+    filter: ["in", ["get", "COMUNA"], ["literal", ["Quilicura","Lo Barnechea","Pudahuel","Huechuraba"]]]
+    layout:
+      visibility: none
+    paint:
+      line-color: "#ffff00"
+      line-width: 3.5
+
+  # The four comunas with the most risk-weighted puntos críticos per km²
+  # (density and severity together; weights as the heatmap): aquamarine.
+  - id: story-risk-comunas
+    type: fill
+    source:
+      type: geojson
+      url: "/data/comunas.geojson"
+    filter: ["in", ["get", "COMUNA"], ["literal", ["La Cisterna","Recoleta","Lo Prado","San Joaquín"]]]
+    layout:
+      visibility: none
+    paint:
+      fill-color: "#00e5c0"
+      fill-opacity: 0.14
+
+  - id: story-risk-comunas-line
+    type: line
+    source:
+      type: geojson
+      url: "/data/comunas.geojson"
+    filter: ["in", ["get", "COMUNA"], ["literal", ["La Cisterna","Recoleta","Lo Prado","San Joaquín"]]]
+    layout:
+      visibility: none
+    paint:
+      line-color: "#00e5c0"
+      line-width: 3.5
+
 chapters:
-  # Full page: the growth slider and population chart (added by
+  # Full page: the growth slider (added by
   # src/scripts/story-growth.js under this text), on a panel that fades out
   # to the right so the growing city shows.
   - id: intro
     title: Santiago, 1541–2024
     description: >-
-      <p>[Introduce your project: what the hexagons measure, where the data
-      comes from, and the question you are asking about Santiago.]</p>
-      <p>Drag the slider or press play: each hexagon grows with the built
-      area inside it, coloured by its mean year built. Then scroll to go
-      through the city period by period.</p>
+      <p>Five centuries of Santiago in a few seconds. Drag the slider or
+      press play: each hexagon grows with the built area inside it, coloured
+      by its mean year built. Then scroll on for the project.</p>
     center: [-70.66, -33.47]
     zoom: 9.9
     pitch: 45
@@ -297,27 +369,79 @@ chapters:
     padding: { left: 640, top: 40, right: 20, bottom: 0 }
     layers:
       show: [story-growth, story-growth-line]
-      hide: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight]
+      hide: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-new-comunas, story-new-comunas-line, story-risk-comunas, story-risk-comunas-line]
 
-  - id: valley
-    title: A city between mountains
+  # Full page of text introducing the project, right after the timeline.
+  - id: about
+    title: Living with water
     description: >-
-      <p>[Describe the setting: the Santiago basin, the Andes to the east and
-      the coastal range to the west, and how the terrain shapes where the city
-      can grow.]</p>
-    center: [-70.55, -33.45]
-    zoom: 9.6
-    pitch: 70
-    bearing: 80
-    alignment: left
+      <p>In 2026, Santiago was hit by rain again and again. In July, one of the
+      most severe storms in decades flooded roads and homes across the urban
+      periphery [TO FILL: source]; in October, over 144 mm fell on the Andean
+      piedmont in the northeast, saturating the ground and sending debris flows
+      over roads and homes [TO FILL: source]. Yet the historic centre, a city that
+      has battled the overflowing Mapocho since its founding in 1541, came through
+      comparatively unharmed (Ramón 2018; Munizaga 1980).</p>
+      <p>Why does the same rain fall so differently on the same city? This project
+      argues that the answer lies in how, when, and for whom each part of Santiago
+      was built.</p>
+      <h3>Risk is built</h3>
+      <p>A storm is a natural hazard; a disaster is made by where people live and
+      the conditions they live in (Wisner et al. 2004; Lefebvre 1991). As Santiago
+      grew, it shaped its exposure to rain in three ways: <b>where</b> it built (on
+      the river's floodplain, the slopes of the Andean piedmont, the flat plains of
+      the periphery), <b>how</b> it built (paved ground, drainage, the storm
+      collector network), and <b>for whom</b> (who builds, who lives there, and
+      what they can do when the water comes). Each period of growth answered these
+      questions differently, shaped by the political and institutional realities
+      of its time (Ramón 2018; Munizaga 1980).</p>
+      <h3>Centuries and decades</h3>
+      <p>The historic centre had centuries to learn from its floods: residents
+      built walls and channels to live alongside the Mapocho, and each flood left
+      lessons slowly written into the form of the city (Ramón 2018; Sánchez 2009).
+      Most of today's city had decades. Of the 6,473 hexagons in the timeline you
+      just watched, 4,468 (seven in ten) were mostly built after 1991.</p>
+      <h3>Why now</h3>
+      <p>As temperatures climb, extreme El Niño events are projected to become more
+      frequent (Cai et al. 2021), making rainfall in the central valley
+      increasingly irregular (McPhee et al. 2014). With the World Meteorological
+      Organization warning that the 2026 El Niño could be one of the most intense
+      since 1950 (WMO 2026), this year's storms may be a preview rather than an
+      exception.</p>
+      <h3>This project</h3>
+      <p>Santiago's growth and its relationship with the Mapocho are well
+      documented (Sánchez 2009; Biskupovic 2019), as are hydrological risk and
+      social vulnerability in the urban periphery (Ebert et al. 2009). What is
+      missing is a comparison between the historic comunas of the centre and the
+      fragility of the periphery. This project identifies Santiago's distinct
+      historical growth patterns and asks what kinds of risk each one produced in
+      rainstorms: flooded streets and underpasses, collapsed storm drains, rivers
+      overflowing their banks, and debris flows on the piedmont, the most common
+      causes among the puntos críticos de invierno (winter flood points) mapped
+      here.</p>
+      <p>The story follows the city period by period, with its historic maps, then
+      lays the puntos críticos over today's city and compares the newest comunas
+      with those where the risk is densest.</p>
+    center: [-70.66, -33.47]
+    zoom: 10.1
+    pitch: 55
+    bearing: 10
+    alignment: full
+    padding: 0   # full page: no camera offset for the card
     layers:
-      hide: [story-growth, story-growth-line, story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight]
+      show: [story-growth, story-growth-line]
+      hide: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-new-comunas, story-new-comunas-line, story-risk-comunas, story-risk-comunas-line]
 
   - id: period-1
     title: 1576–1751
     description: >-
-      <p>[Write about the oldest period: 12 hexagons in the historic centre,
-      in the comunas of Santiago and Providencia (outlined in white).]</p>
+      <p>The oldest city: 12 hexagons in the historic centre, in the comunas of
+      Santiago and Providencia (outlined in white). Since the city's founding in
+      1541 the Mapocho has repeatedly overflowed its banks; for centuries residents
+      built walls and channels to live alongside it, and each flood left lessons
+      slowly written into the form of the city (Ramón 2018; Sánchez 2009).</p>
+      <p>[Write about this period: what the colonial town looked like and how
+      it handled the river.]</p>
       <p class="story-maps-head">Historic maps</p>
       <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1552.jpg" alt="Mapa de Santiago en 1552" loading="lazy">
       <figcaption>Mapa de Santiago en 1552 · Wikimedia Commons, public domain
@@ -338,7 +462,7 @@ chapters:
     alignment: left
     layers:
       show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-highlight]
-      hide: [story-growth, story-growth-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line]
+      hide: [story-growth, story-growth-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-pc-density, story-new-comunas, story-new-comunas-line, story-risk-comunas, story-risk-comunas-line]
 
   - id: period-2
     title: 1752–1929
@@ -369,13 +493,16 @@ chapters:
     alignment: left
     layers:
       show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line]
-      hide: [story-growth, story-growth-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight]
+      hide: [story-growth, story-growth-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-new-comunas, story-new-comunas-line, story-risk-comunas, story-risk-comunas-line]
 
   - id: period-3
     title: 1930–1964
     description: >-
-      <p>[Write about this period: 702 hexagons, the city growing outward in
-      every direction.]</p>
+      <p>702 hexagons: the city growing outward in every direction. Throughout the
+      twentieth century Santiago grew at an unprecedented pace, and each period of
+      its growth followed a different logic, shaped by the political and
+      institutional realities of its time (Ramón 2018; Munizaga 1980).</p>
+      <p>[Write about this period: who built here, how, and for whom.]</p>
     center: [-70.643, -33.481]
     zoom: 11
     pitch: 55
@@ -383,7 +510,7 @@ chapters:
     alignment: left
     layers:
       show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line]
-      hide: [story-growth, story-growth-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight]
+      hide: [story-growth, story-growth-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-new-comunas, story-new-comunas-line, story-risk-comunas, story-risk-comunas-line]
 
   - id: period-4
     title: 1965–1991
@@ -397,13 +524,17 @@ chapters:
     alignment: left
     layers:
       show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line]
-      hide: [story-growth, story-growth-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight]
+      hide: [story-growth, story-growth-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-new-comunas, story-new-comunas-line, story-risk-comunas, story-risk-comunas-line]
 
   - id: period-5
     title: 1992–2024
     description: >-
-      <p>[Write about the newest period: 4,468 hexagons, the most recent
-      additions.]</p>
+      <p>The newest city: 4,468 hexagons, the most of any period. On the slopes of
+      the Andean piedmont and the flat plains of the periphery, neighbourhoods
+      emerged in a matter of decades, without the centuries the historic centre had
+      to learn to live with water.</p>
+      <p>[Write about this period: how the periphery was built (housing policy,
+      private development) and where.]</p>
     center: [-70.70, -33.47]
     zoom: 10.4
     pitch: 50
@@ -411,13 +542,133 @@ chapters:
     alignment: left
     layers:
       show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line]
+      hide: [story-growth, story-growth-line, story-highlight, story-pc-density, story-new-comunas, story-new-comunas-line, story-risk-comunas, story-risk-comunas-line]
+
+  # Full extent: the puntos críticos density comes up over the hexagons. As
+  # the reader scrolls through this chapter the hexagons fade back and the
+  # density takes over (src/scripts/story-shift.js).
+  - id: flood
+    title: Puntos críticos de invierno
+    description: >-
+      <p>The puntos críticos de invierno are places that flood or waterlog in
+      winter storms: 2,320 in the region, 1,179 of them in these 32 comunas
+      [TO FILL: source and year of the puntos críticos].</p>
+      <p>Keep scrolling: the hexagons fade back and the density of puntos críticos
+      takes over. Each point is weighted by its risk level (Bajo 0.5, Medio 1,
+      Alto 3, Muy Alto 8), so the brightest areas have the most serious risk, not
+      just the most points.</p>
+      <p>The 2026 storms hit the urban periphery and the Andean piedmont hardest
+      [TO FILL: source], while the historic centre remained comparatively
+      unharmed. [Describe where the density concentrates and how it sits against
+      the age of the city underneath.]</p>
+    center: [-70.66, -33.47]
+    zoom: 10.3
+    pitch: 35
+    bearing: 0
+    alignment: left
+    # Camera centred in the clear part right of the text panel.
+    padding: { left: 700, top: 40, right: 40, bottom: 40 }
+    layers:
+      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-pc-density]
+      hide: [story-growth, story-growth-line, story-highlight, story-new-comunas, story-new-comunas-line, story-risk-comunas, story-risk-comunas-line]
+
+  - id: newest-comunas
+    title: The newest city
+    description: >-
+      <p>The four comunas with the latest mean year built (outlined in yellow), all
+      from the newest period, 1992–2024:</p>
+      <ul>
+      <li><b>Quilicura</b>: 2001 (46 puntos críticos, 16 Alto or Muy Alto)</li>
+      <li><b>Lo Barnechea</b>: 2000 (87, 59 Alto or Muy Alto)</li>
+      <li><b>Pudahuel</b>: 1998 (63, 41 Alto or Muy Alto)</li>
+      <li><b>Huechuraba</b>: 1996 (16, none Alto or Muy Alto)</li>
+      </ul>
+      <p>Together they hold 212 puntos críticos, 116 of them Alto or Muy Alto, but
+      spread over large comunas: 0.53 risk-weighted points per km², the lowest of
+      the comunas of any period. Lo Barnechea alone has 87, on the northeastern Andean piedmont where the
+      October 2026 storm sent debris flows over roads and homes [TO FILL:
+      source].</p>
+      <p>[Write about these comunas: how and for whom they were built, and what
+      the puntos críticos are there (causes, types).]</p>
+    center: [-70.66, -33.40]
+    zoom: 10.1
+    pitch: 40
+    bearing: -10
+    alignment: left
+    # Camera centred in the clear part right of the text panel.
+    padding: { left: 700, top: 40, right: 40, bottom: 40 }
+    layers:
+      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-pc-density, story-new-comunas, story-new-comunas-line]
+      hide: [story-growth, story-growth-line, story-highlight, story-risk-comunas, story-risk-comunas-line]
+
+  - id: risk-comunas
+    title: Where the risk is densest
+    description: >-
+      <p>The four comunas with the most puntos críticos per km², each weighted by
+      its risk level (density and severity together; outlined in aquamarine), with
+      their mean year built:</p>
+      <ul>
+      <li><b>La Cisterna</b>: 26.0 per km², built 1949 (80 points, 67 Alto or Muy Alto)</li>
+      <li><b>Recoleta</b>: 24.7 per km², built 1944 (129 points, 89 Alto or Muy Alto)</li>
+      <li><b>Lo Prado</b>: 13.4 per km², built 1969 (28 points, 13 Alto or Muy Alto)</li>
+      <li><b>San Joaquín</b>: 10.7 per km², built 1957 (29 points, 24 Alto or Muy Alto)</li>
+      </ul>
+      <p>Three of the four belong to the 1930–1964 ring around the centre. Its nine
+      comunas average 9.0 risk-weighted points per km², against 2.5 for the three
+      oldest comunas and 0.5 for the newest. The comuna of Santiago itself (mean
+      year 1873) has 14 points, 0.5 per km²: comparatively unharmed, as in 2026.
+      The newest comunas stay outlined in yellow.</p>
+      <p>[Write about these comunas: when and how they were built, their drainage
+      and collector network, and why the risk may concentrate there.]</p>
+    center: [-70.675, -33.465]
+    zoom: 10.8
+    pitch: 40
+    bearing: 0
+    alignment: left
+    # Camera centred in the clear part right of the text panel.
+    padding: { left: 700, top: 40, right: 40, bottom: 40 }
+    layers:
+      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-pc-density, story-new-comunas, story-new-comunas-line, story-risk-comunas, story-risk-comunas-line]
       hide: [story-growth, story-growth-line, story-highlight]
 
-  - id: outro
-    title: Santiago today
+  # Full page of text: what links growth and risk.
+  - id: correlation
+    title: The age of the city and its risk
     description: >-
-      <p>[Sum up what the map shows and what you learned.] Open the full page
-      map to explore each hexagon and switch periods on and off.</p>
+      <p>Ranking the 32 comunas by mean year built and by risk-weighted puntos
+      críticos per km² gives a Spearman correlation of −0.41: the newer a comuna,
+      the less dense its risk. Ranked by their number of puntos críticos instead,
+      the correlation is +0.47 (+0.39 for the risk-weighted total): the newest
+      comunas hold many points, spread over large areas.</p>
+      <p>The pattern is not a simple line from old to new. The historic centre,
+      built over centuries in negotiation with the Mapocho (Ramón 2018; Sánchez
+      2009), has little risk. It is densest in the ring built from 1930 to 1964,
+      and the newest periphery has the most points but spread thin. Risk follows
+      how and when each part of the city was built (Lefebvre 1991; Wisner et al.
+      2004).</p>
+      <p>[Interpret this: what in the 1930–1964 comunas (infrastructure, collector
+      network, socio-economic conditions) concentrates the risk, and how residents
+      experienced the storms of 2026.]</p>
+      <h3>Limits</h3>
+      <p>32 comunas is a small sample; densities are per km² of the whole comuna,
+      so large comunas reaching into the mountains (Lo Barnechea) look diluted;
+      the puntos críticos are a list of reported points, not measured flooding; and
+      correlation is not cause. [Add others.]</p>
+      <p>Open the Explore map to look at each hexagon, comuna and punto crítico
+      yourself.</p>
+      <h3>References</h3>
+      <ul class="story-refs">
+      <li>Biskupovic 2019. [TO FILL: full reference]</li>
+      <li>Cai, W., et al. 2021. Changing El Niño–Southern Oscillation in a warming climate. <i>Nature Reviews Earth &amp; Environment</i> 2: 628–644.</li>
+      <li>Ebert et al. 2009. [TO FILL: full reference]</li>
+      <li>Lefebvre, H. 1991. <i>The Production of Space</i>. Trans. D. Nicholson-Smith. Oxford: Blackwell.</li>
+      <li>McPhee et al. 2014. [TO FILL: full reference]</li>
+      <li>Munizaga 1980. [TO FILL: full reference]</li>
+      <li>Ramón 2018. [TO FILL: full reference]</li>
+      <li>Sánchez 2009. [TO FILL: full reference]</li>
+      <li>Wisner, B., Blaikie, P., Cannon, T., and Davis, I. 2004. <i>At Risk: Natural Hazards, People's Vulnerability and Disasters</i>. 2nd ed. London: Routledge.</li>
+      <li>WMO (World Meteorological Organization) 2026. [TO FILL: full reference]</li>
+      </ul>
     center: [-70.70, -33.47]
     zoom: 10.3
     pitch: 55
@@ -425,10 +676,9 @@ chapters:
     alignment: full
     padding: 0   # full page: no camera offset for the card
     layers:
-      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line]
+      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-pc-density, story-new-comunas, story-new-comunas-line, story-risk-comunas, story-risk-comunas-line]
       hide: [story-growth, story-growth-line, story-highlight]
-
 footer: >-
-  <p>Data: [your data source]. Comuna boundaries: caracena/chile-geojson.
+  <p>Data: built area [TO FILL: source]; puntos críticos de invierno [TO FILL: source]. Comuna boundaries: caracena/chile-geojson.
   Basemap and terrain: © MapTiler,
   © OpenStreetMap contributors.</p>
