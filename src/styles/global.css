@@ -3349,3 +3349,56 @@ body:has(ml-map.panels-ready)::after {
 .comuna-panel .cp-grid .cp-group-head > span {
   padding-right: 30px;
 }
+
+/* The comuna panel's close button: the same × as the sections' (22 px box,
+   16 px x 2 px strokes, glow), in the panel's accent. */
+.comuna-panel .cp-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font-size: 0;
+  line-height: 0;
+}
+.comuna-panel .cp-close .cp-sign::before {
+  transform: rotate(45deg);
+}
+.comuna-panel .cp-close .cp-sign::after {
+  transform: rotate(-45deg);
+}
+.comuna-panel .cp-close:hover {
+  text-shadow: none;
+}
+.comuna-panel .cp-close:hover .cp-sign {
+  background: color-mix(in srgb, var(--cp) 12%, transparent);
+}
+
+/* Side panel tab: about a fifth of the way down the side panel (--tab-top, set
+   by src/scripts/map-panels.js), with a rounded arrow in the section colour:
+   pointing in (‹) while the panel is open, out (›) when hidden. */
+.has-layer-rail .side-panel-tab,
+body.bleed .has-layer-rail .side-panel-tab {
+  top: var(--tab-top, 21%);
+  transform: none;
+  /* A box in proportion to the arrow (10 x 16): about twice its size. */
+  width: 22px;
+  height: 32px;
+  border-radius: 0 6px 6px 0;
+}
+.has-layer-rail .side-panel-tab::before {
+  width: 10px;
+  height: 16px;
+  border: 0;
+  border-radius: 0;
+  background: var(--tab, var(--map-accent));
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 10 16%27%3E%3Cpolyline points=%278,2 2,8 8,14%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272.4%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 10 16%27%3E%3Cpolyline points=%278,2 2,8 8,14%27 fill=%27none%27 stroke=%27black%27 stroke-width=%272.4%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E") center / contain no-repeat;
+  box-shadow: none;
+  filter: drop-shadow(0 0 4px var(--tab, var(--map-accent)));
+  opacity: 0.95;
+  transform: none;
+  transition: transform 0.25s ease, background-color 0.25s ease;
+}
+.has-layer-rail .side-panel-tab.is-collapsed::before {
+  transform: scaleX(-1);
+}

@@ -467,7 +467,7 @@ function comunaPanel(root) {
     const rank = (label, get, unit, digits, color, ends) => (all.length ? ranking(label, all.map((c) => ({ name: c.props.COMUNA, value: get(c) })), p.COMUNA, unit, digits, color, ends) : "");
     panel.innerHTML = `
       <div class="cp-head"><h2>${p.COMUNA}</h2>
-        <button type="button" class="cp-close" aria-label="Close comuna info" title="Close">×</button></div>
+        <button type="button" class="cp-close" aria-label="Close comuna info" title="Close"><i class="cp-sign" aria-hidden="true"></i></button></div>
       <div class="cp-closed" aria-label="Closed sections"></div>
       <div class="cp-grid">
       ${/* Same order as the layer rail: purple group, Urbanization, Hydrography. */ ""}
@@ -774,7 +774,8 @@ function sidePanel(root) {
     tab.setAttribute("aria-expanded", String(!collapsed));
     tab.setAttribute("aria-label", collapsed ? "Show panel" : "Hide panel");
     tab.title = collapsed ? "Show panel" : "Hide panel";
-    // The tab shows a short line (global.css), no arrow.
+    // The tab shows an arrow (global.css): pointing in when the panel is
+    // open, out when it is hidden.
     left.inert = collapsed; // hidden panel is skipped by keyboard and screen readers
   };
   set(readCollapsed(), false);
@@ -802,6 +803,14 @@ function sidePanel(root) {
 // the map they leave uncovered (and below the see-through site header), so
 // the city stays in the middle of what you can see. MapLibre keeps this
 // padding for later zooms and fly-tos too.
+// The side panel tab sits about a fifth of the way down the side panel.
+function placeTab(root) {
+  const left = leftColumn(root);
+  const tab = root.querySelector(".side-panel-tab");
+  if (!left || !tab) return;
+  const r = left.getBoundingClientRect();
+  root.style.setProperty("--tab-top", `${Math.round(r.top - root.getBoundingClientRect().top + r.height * 0.21 - tab.offsetHeight / 2)}px`);
+}
 function updateLayout(root, animate = true) {
   const map = root.getMap ? root.getMap() : null;
   const left = leftColumn(root);
@@ -809,6 +818,7 @@ function updateLayout(root, animate = true) {
   const railX = root.querySelector(".layer-rail") ? railWidth(root)
     : parseFloat(getComputedStyle(root).getPropertyValue("--rail-x")) || 0;
   root.style.setProperty("--rail-x", `${railX}px`);
+  placeTab(root);
   if (!map || !left) return;
   const panelOpen = !left.classList.contains("is-collapsed");
   const headerH = left.offsetTop || 0; // the panel starts below the header
@@ -842,6 +852,7 @@ function apply(root) {
   fillSections(root);
   showActiveSection(root);
   methodButton(root);
+  placeTab(root);
   restoreView(root);
   comunaPanel(root);
   exclusiveViews(root);
