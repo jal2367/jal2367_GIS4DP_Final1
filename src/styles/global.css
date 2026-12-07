@@ -3319,19 +3319,19 @@ body:has(ml-map.panels-ready)::after {
   transform: translate(-50%, -50%);
   transition: width 0.2s ease, height 0.2s ease, border-radius 0.2s ease;
 }
-/* Same strokes as the × and +: 16 px across, 2 px thick, same glow.
-   On: a ring. */
+/* A little smaller than the × and +, with the same glow.
+   On: a ring (slightly thicker stroke). */
 .comuna-panel .cp-layer[aria-pressed="true"]::before {
-  width: 16px;
-  height: 16px;
-  border: 2px solid var(--gc);
+  width: 13px;
+  height: 13px;
+  border: 2.5px solid var(--gc);
   border-radius: 50%;
   box-shadow: 0 0 6px color-mix(in srgb, var(--gc) 60%, transparent), inset 0 0 6px color-mix(in srgb, var(--gc) 60%, transparent);
 }
-/* Off: a vertical line. */
+/* Off: a horizontal line. */
 .comuna-panel .cp-layer[aria-pressed="false"]::before {
-  width: 2px;
-  height: 16px;
+  width: 13px;
+  height: 2px;
   border: 0;
   border-radius: 0;
   background: var(--gc);
