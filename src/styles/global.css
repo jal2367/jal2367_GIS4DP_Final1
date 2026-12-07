@@ -3291,7 +3291,7 @@ body:has(ml-map.panels-ready)::after {
 }
 .comuna-panel .cp-layer {
   position: absolute;
-  top: 10px;
+  top: 12px; /* level with the × (tile padding 10 + header padding 2) */
   right: 40px;
   width: 22px;
   height: 22px;
@@ -3319,22 +3319,31 @@ body:has(ml-map.panels-ready)::after {
   transform: translate(-50%, -50%);
   transition: width 0.2s ease, height 0.2s ease, border-radius 0.2s ease;
 }
-/* On: a ring. */
+/* Same strokes as the × and +: 16 px across, 2 px thick, same glow.
+   On: a ring. */
 .comuna-panel .cp-layer[aria-pressed="true"]::before {
-  width: 13px;
-  height: 13px;
+  width: 16px;
+  height: 16px;
   border: 2px solid var(--gc);
   border-radius: 50%;
-  box-shadow: 0 0 6px color-mix(in srgb, var(--gc) 60%, transparent);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--gc) 60%, transparent), inset 0 0 6px color-mix(in srgb, var(--gc) 60%, transparent);
 }
 /* Off: a vertical line. */
 .comuna-panel .cp-layer[aria-pressed="false"]::before {
   width: 2px;
-  height: 14px;
+  height: 16px;
   border: 0;
-  border-radius: 1px;
+  border-radius: 0;
   background: var(--gc);
-  opacity: 0.7;
+  box-shadow: 0 0 6px color-mix(in srgb, var(--gc) 60%, transparent);
+}
+/* Header: the × at the top (not centred on a two-line title), so the
+   switch and the × always sit on one line. */
+.comuna-panel .cp-grid .cp-group-head {
+  align-items: flex-start;
+}
+.comuna-panel .cp-grid .cp-group-head > span {
+  padding-top: 3px;
 }
 /* Room for the switch so the title never runs under it. */
 .comuna-panel .cp-grid .cp-group-head > span {
