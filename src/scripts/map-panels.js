@@ -159,7 +159,7 @@ function buildSections(root) {
   }
 }
 // Growth Periods controls back to their defaults: all comunas, every period
-// on, sizes on. Done through the panel's own inputs so the map and the
+// on, sizes on, built surface off. Done through the panel's own inputs so the map and the
 // buttons stay in step.
 function resetGrowthControls(root) {
   const panel = root.querySelector(".ml-map-params");
@@ -172,8 +172,29 @@ function resetGrowthControls(root) {
   }
   for (const box of panel.querySelectorAll('input[type="checkbox"]')) {
     if (box.closest(".ml-map-params-layer")) continue; // layer switches (hidden)
-    if (!box.checked) box.click();
+    const off = paramLabel(box) === "Built surface";
+    if (box.checked === off) box.click();
   }
+}
+
+// The caption of a parameter checkbox in the library's panel.
+function paramLabel(box) {
+  return box.closest("label")?.querySelector(".ml-map-params-label")?.textContent.trim() || "";
+}
+
+// "Urbanization rate" (sized hexagons) and "Built surface" (hexagons clipped
+// to the built polygons) are two views of the same hexagons: switching one on
+// switches the other off.
+function exclusiveViews(root) {
+  if (root.dataset.viewsWired) return;
+  root.dataset.viewsWired = "1";
+  const PAIR = { sizes: "Built surface", clip: "Urbanization rate" };
+  root.addEventListener("ml-map:parameter-change", (event) => {
+    const { key, value } = event.detail || {};
+    if (!(key in PAIR) || !value) return;
+    const other = [...root.querySelectorAll('.ml-map-params input[type="checkbox"]')].find((b) => paramLabel(b) === PAIR[key]);
+    if (other && other.checked) other.click();
+  });
 }
 
 // The comuna dropdown goes to the layer rail, right above the layer cards.
@@ -362,7 +383,15 @@ function growthChart(p, fmt) {
     <p class="cp-note">Built area at each mapped date (0 to ${fmt(max)} km²); the band marks the fastest interval.</p>` : ""}`;
 }
 
+// The layer rail card each comuna-panel section switches.
+const RAIL_CARD = {
+  "Puntos críticos (invierno 2026)": "Puntos críticos",
+  "Urbanization": "Urbanization",
+  "Urbanization rate": "Urbanization",
+  "Collector network": "Collector density",
+};
 function comunaPanel(root) {
+  const railGroup = (key) => railGroups(root).find((g) => g.label === RAIL_CARD[key]);
   const map = root.getMap ? root.getMap() : null;
   const left = leftColumn(root);
   if (!map || !left || root.querySelector(".comuna-panel") || !map.getLayer("comunas-fill")) return;
@@ -372,7 +401,13 @@ function comunaPanel(root) {
   panel.hidden = true;
   root.appendChild(panel);
 
+  // Which sections are open, kept while the panel stays open, so going from
+  // comuna to comuna (map, dropdown or a ranking dot) keeps the same ones
+  // open. Closing the panel forgets it: the next comuna opens the sections
+  // whose layers are on.
+  let remembered = null;
   const close = () => {
+    remembered = null;
     if (!panel.hidden) requestAnimationFrame(() => updateLayout(root)); // back to the side panel's area
     panel.hidden = true;
     left.classList.remove("is-covered");
@@ -395,8 +430,9 @@ function comunaPanel(root) {
   // (data-section matches the rail's section colours).
   const group = (section, title, body) => `
     <section class="cp-group" data-section="${section}" data-key="${title}">
-      <button type="button" class="cp-group-head" aria-expanded="true">
+      <button type="button" class="cp-group-head" aria-expanded="true" title="${title}" aria-label="${title}">
         <span>${title}</span><i class="cp-sign" aria-hidden="true"></i></button>
+      <button type="button" class="cp-layer" aria-pressed="false" title="Show or hide the ${title} layer on the map" aria-label="${title} layer on the map"></button>
       <div class="cp-group-body">${body}</div>
     </section>`;
 
@@ -432,6 +468,8 @@ function comunaPanel(root) {
     panel.innerHTML = `
       <div class="cp-head"><h2>${p.COMUNA}</h2>
         <button type="button" class="cp-close" aria-label="Close comuna info" title="Close">×</button></div>
+      <div class="cp-closed" aria-label="Closed sections"></div>
+      <div class="cp-grid">
       ${/* Same order as the layer rail: purple group, Urbanization, Hydrography. */ ""}
       ${me ? group("hash", "Puntos críticos (invierno 2026)",
         pcVisual(p.COMUNA, me.counts, allTotal) +
@@ -441,8 +479,10 @@ function comunaPanel(root) {
       ${p.Built_km2_2024 != null ? group("growth", "Urbanization rate", growthChart(p, fmt) +
         rank("Average rate since first year built", (c) => c.props.Rate_ha_yr_total, "ha/yr", 1, "#ffff00", ["fastest", "slowest"])) : ""}
       ${p.Collector_density != null ? group("hydro", "Collector network",
+        `<div class="cp-growth-lead"><div class="cp-big" style="color:#00ffff">${fmt(p.Collector_density, 2)}</div><p><b>km</b> of storm collector<br>per km² built</p></div>` +
         rank("Collector km per km² built", (c) => c.props.Collector_density, "km/km²", 2, "#00ffff", ["densest", "sparsest"]) +
-        row("Collector length", `${fmt(p.Collector_km)} km`)) : ""}`;
+        row("Collector length", `${fmt(p.Collector_km)} km`)) : ""}
+      </div>`;
     panel.querySelector(".cp-close").addEventListener("click", () => { close(); clearSelection(); });
     // A dot in any ranking opens that comuna, through the comuna dropdown so
     // the map highlights it and flies there as when it is picked there.
@@ -467,15 +507,63 @@ function comunaPanel(root) {
       "Urbanization rate": () => anyOn((id) => id.startsWith("hexa-")),
       "Collector network": () => visible("colector-density") || visible("sistema-colector"),
     };
-    for (const sec of panel.querySelectorAll(".cp-group")) {
+    // A closed section shrinks to a small box with a "+" in the strip under
+    // the comuna name; open ones are the tiles below. Both keep the layer
+    // rail's order (the order the groups are written in above).
+    const grid = panel.querySelector(".cp-grid"), strip = panel.querySelector(".cp-closed");
+    const groups = [...panel.querySelectorAll(".cp-group")];
+    groups.forEach((g, i) => (g.dataset.order = i));
+    // Open tiles go into two columns, alternating left and right in layer
+    // order; each column stacks its tiles with the same gap, and every tile
+    // is as tall as its content.
+    const cols = [document.createElement("div"), document.createElement("div")];
+    cols.forEach((c) => { c.className = "cp-col"; grid.appendChild(c); });
+    const relayout = () => {
+      const open = groups.filter((g) => !g.classList.contains("is-closed"));
+      open.forEach((g, i) => cols[i % 2].appendChild(g));
+      grid.classList.toggle("is-single", open.length < 2);
+      grid.hidden = !open.length;
+    };
+    const place = (sec, box) => {
+      if (box === strip) {
+        const next = [...strip.children].find((c) => +c.dataset.order > +sec.dataset.order);
+        strip.insertBefore(sec, next || null);
+      }
+      relayout();
+      strip.hidden = !strip.children.length;
+    };
+    // Each tile's layer switch (left of its ×): a circle when its map layer
+    // is on, a vertical line when off. It switches the layer rail's card, so
+    // the rail, the side panel and the map stay in step.
+    const syncLayers = () => {
+      for (const b of panel.querySelectorAll(".cp-layer")) {
+        const g = railGroup(b.closest(".cp-group").dataset.key);
+        b.hidden = !g;
+        if (g) b.setAttribute("aria-pressed", String(!!g.isOn()));
+      }
+    };
+    for (const b of panel.querySelectorAll(".cp-layer")) b.addEventListener("click", () => {
+      const g = railGroup(b.closest(".cp-group").dataset.key);
+      if (g) { g.setOn(!g.isOn()); syncLayers(); }
+    });
+    syncLayers();
+    for (const sec of groups) {
       const btn = sec.querySelector(".cp-group-head");
       const set = (open) => {
         sec.classList.toggle("is-closed", !open);
         btn.setAttribute("aria-expanded", String(open));
+        place(sec, open ? grid : strip);
       };
-      const isActive = ACTIVE[sec.dataset.key];
-      set(isActive ? !!isActive() : true);
-      btn.addEventListener("click", () => set(sec.classList.contains("is-closed")));
+      const key = sec.dataset.key;
+      const isActive = ACTIVE[key];
+      const start = remembered && key in remembered ? remembered[key] : isActive ? !!isActive() : true;
+      set(start);
+      (remembered ||= {})[key] = start;
+      btn.addEventListener("click", () => {
+        const open = sec.classList.contains("is-closed");
+        set(open);
+        remembered[key] = open;
+      });
     }
     panel.hidden = false;
     left.classList.add("is-covered");
@@ -494,6 +582,13 @@ function comunaPanel(root) {
     const data = await map.getSource("comunas_lines")?.getData?.();
     const c = data && data.features.find((x) => x.properties.COMUNA === value);
     if (c) open(c.properties);
+  });
+  // Layer switches follow the rail (cards or pills switched elsewhere).
+  root.addEventListener("rail-change", () => {
+    for (const b of panel.querySelectorAll(".cp-layer")) {
+      const g = railGroup(b.closest(".cp-group")?.dataset.key);
+      if (g) b.setAttribute("aria-pressed", String(!!g.isOn()));
+    }
   });
   // Picking a layer in the rail brings the side panel back.
   root.addEventListener("rail-select", close);
@@ -749,6 +844,7 @@ function apply(root) {
   methodButton(root);
   restoreView(root);
   comunaPanel(root);
+  exclusiveViews(root);
   mapFooter(root);
   moveParamsLeft(root);
   comunaToRail(root);

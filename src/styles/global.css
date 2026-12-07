@@ -3124,3 +3124,219 @@ body:has(ml-map.panels-ready)::after {
 @media (max-width: 520px) {
   .comuna-panel .cp-pc { grid-template-columns: 1fr; }
 }
+
+/* Comuna panel: the info groups as square tiles in two columns. Each keeps
+   its on/off sign in the header; a closed tile folds to its header. A tile
+   grows taller than square only if its content needs it. */
+.comuna-panel {
+  width: min(640px, 92vw);
+}
+.comuna-panel .cp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: start;
+  padding-top: 12px;
+}
+.comuna-panel .cp-grid[hidden] {
+  display: none;
+}
+.comuna-panel .cp-grid.is-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+.comuna-panel .cp-grid.is-single .cp-col:empty {
+  display: none;
+}
+/* Each column: tiles stacked with the same 10 px gap as between columns. */
+.comuna-panel .cp-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.comuna-panel .cp-grid .cp-group {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 10px 12px 12px;
+  border: 1px solid color-mix(in srgb, var(--gc) 30%, transparent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--gc) 4%, rgba(0, 0, 0, 0.25));
+}
+.comuna-panel .cp-grid .cp-group-body {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+}
+.comuna-panel .cp-grid .cp-group.is-closed .cp-group-body {
+  display: none;
+}
+/* Compact contents for the tiles. */
+.comuna-panel .cp-grid .cp-big {
+  font-size: 34px;
+}
+.comuna-panel .cp-grid .cp-pc {
+  grid-template-columns: 1fr;
+  gap: 8px;
+  padding: 0;
+}
+.comuna-panel .cp-grid .cp-pc-lead {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+.comuna-panel .cp-grid .cp-pc-lead p {
+  margin: 0 0 2px;
+  font-size: 11px;
+  line-height: 1.35;
+}
+.comuna-panel .cp-grid .cp-dots {
+  grid-template-columns: repeat(20, 1fr);
+  gap: 2px;
+}
+.comuna-panel .cp-grid .cp-dot {
+  border-radius: 1.5px;
+}
+.comuna-panel .cp-grid .cp-legend {
+  gap: 2px 10px;
+  margin-top: 8px;
+  font-size: 10px;
+}
+.comuna-panel .cp-grid .cp-time-lead,
+.comuna-panel .cp-grid .cp-growth-lead {
+  gap: 10px;
+}
+.comuna-panel .cp-grid .cp-time-lead p,
+.comuna-panel .cp-grid .cp-growth-lead p {
+  font-size: 11px;
+  line-height: 1.35;
+}
+.comuna-panel .cp-grid .cp-chart {
+  height: 78px;
+  margin-top: 10px;
+}
+.comuna-panel .cp-grid .cp-note {
+  font-size: 9.5px;
+}
+/* The ranking sits at the bottom of each tile. */
+.comuna-panel .cp-grid .cp-rank {
+  margin-top: 12px;
+  padding-top: 0;
+  font-size: 11px;
+}
+.comuna-panel .cp-grid .cp-rank-head {
+  flex-wrap: wrap;
+}
+.comuna-panel .cp-grid .cp-rank-dots {
+  gap: 2px;
+}
+.comuna-panel .cp-grid .cp-rank-dots button {
+  border-radius: 1.5px;
+}
+.comuna-panel .cp-grid .cp-row {
+  margin-top: 6px;
+}
+@media (max-width: 640px) {
+  .comuna-panel .cp-grid { grid-template-columns: 1fr; }
+}
+
+/* Closed sections: small boxes with a "+" in a strip right under the comuna
+   name (src/scripts/map-panels.js moves them there), in the layer order. */
+.comuna-panel .cp-closed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 12px;
+}
+.comuna-panel .cp-closed[hidden] {
+  display: none;
+}
+.comuna-panel .cp-closed > .cp-group {
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--gc) 45%, transparent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--gc) 6%, rgba(0, 0, 0, 0.25));
+}
+.comuna-panel .cp-closed > .cp-group .cp-group-body {
+  display: none;
+}
+/* Just the "+" (the name shows on hover). */
+.comuna-panel .cp-closed .cp-group-head {
+  gap: 0;
+  width: auto;
+  padding: 4px;
+  font-size: 0.72rem;
+}
+.comuna-panel .cp-closed .cp-group-head > span {
+  display: none;
+}
+.comuna-panel .cp-closed .cp-group-head:hover {
+  background: color-mix(in srgb, var(--gc) 14%, transparent);
+}
+/* Closed boxes show a "+" (the × strokes turn to 0° and 90°). */
+.comuna-panel .cp-closed .cp-group.is-closed .cp-sign::before {
+  transform: rotate(0deg);
+  opacity: 1;
+}
+.comuna-panel .cp-closed .cp-group.is-closed .cp-sign::after {
+  transform: rotate(90deg);
+  opacity: 1;
+}
+
+/* Comuna panel: each tile's layer switch, left of its ×. On = a circle,
+   off = a vertical line (like I/O). Sits over the header row. */
+.comuna-panel .cp-group {
+  position: relative;
+}
+.comuna-panel .cp-layer {
+  position: absolute;
+  top: 10px;
+  right: 40px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+}
+.comuna-panel .cp-layer[hidden],
+.comuna-panel .cp-closed .cp-layer {
+  display: none;
+}
+.comuna-panel .cp-layer:hover,
+.comuna-panel .cp-layer:focus-visible {
+  background: color-mix(in srgb, var(--gc) 12%, transparent);
+  outline: none;
+}
+.comuna-panel .cp-layer::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  box-sizing: border-box;
+  transform: translate(-50%, -50%);
+  transition: width 0.2s ease, height 0.2s ease, border-radius 0.2s ease;
+}
+/* On: a ring. */
+.comuna-panel .cp-layer[aria-pressed="true"]::before {
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--gc);
+  border-radius: 50%;
+  box-shadow: 0 0 6px color-mix(in srgb, var(--gc) 60%, transparent);
+}
+/* Off: a vertical line. */
+.comuna-panel .cp-layer[aria-pressed="false"]::before {
+  width: 2px;
+  height: 14px;
+  border: 0;
+  border-radius: 1px;
+  background: var(--gc);
+  opacity: 0.7;
+}
+/* Room for the switch so the title never runs under it. */
+.comuna-panel .cp-grid .cp-group-head > span {
+  padding-right: 30px;
+}

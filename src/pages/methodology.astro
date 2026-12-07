@@ -275,7 +275,7 @@ const H = 864;
       <ul class="m-decisions">
         <li><b>Dark, desaturated base.</b> Satellite imagery in grayscale at 25% brightness, rising slightly (to 40%) when zoomed in; hill shading darkened; road and ground vector layers hidden and 3D buildings removed, so the data layers carry the map.</li>
         <li><b>Terrain</b> elevation exaggerated 1.5× to read the Andes and the valley.</li>
-        <li><b>Higher-resolution satellite</b> (MapTiler) chosen over a dated but coarser mosaic; satellite starts off.</li>
+        <li><b>Most recent satellite imagery</b> (Esri World Imagery: WorldView-2, 0.5 m, captured 11 September 2025 over Santiago) in place of MapTiler satellite, whose acquisition date is not published; satellite starts off.</li>
         <li><b>Study area and context.</b> The 32 comunas of the Province of Santiago in solid lines (clickable, filterable); 11 commuter-belt comunas outside the province (Puente Alto, San Bernardo, Padre Hurtado, Pirque, Colina, Lampa, Calera de Tango, Buin, Paine, Talagante, Peñaflor) dashed, for context only. San José de Maipo is left out: its boundary covers a large stretch of the Andes.</li>
         <li><b>Map limits:</b> zoom-out stops at the Province of Santiago and panning stays around it.</li>
       </ul>
@@ -285,9 +285,14 @@ const H = 864;
         <thead><tr><th>Data</th><th>Source</th><th>Notes</th></tr></thead>
         <tbody>
           <tr>
-            <td>Satellite imagery, terrain, base style and fonts</td>
-            <td>MapTiler (satellite-v2, terrain-rgb-v2), © MapTiler © OpenStreetMap contributors</td>
-            <td>Imagery acquisition date not published.</td>
+            <td>Satellite imagery</td>
+            <td>Esri World Imagery; imagery © Esri, Vantor, Earthstar Geographics, and the GIS User Community</td>
+            <td>Over Santiago: WorldView-2, 0.5 m, captured 11 September 2025 (Esri release Raster Basemaps 2026.R03).</td>
+          </tr>
+          <tr>
+            <td>Terrain, base style and fonts</td>
+            <td>MapTiler (terrain-rgb-v2), © MapTiler © OpenStreetMap contributors</td>
+            <td></td>
           </tr>
           <tr>
             <td>Comuna boundaries and labels</td>
