@@ -494,14 +494,14 @@ layers:
       text-halo-color: "#0a0a0a"
       text-halo-width: 2
 
-  # Santiago and Providencia, where the oldest hexagons are: a thick white
+  # Santiago and Recoleta, where the oldest hexagons are: a thick white
   # outline shown only in the 1576–1751 chapter.
   - id: story-highlight
     type: line
     source:
       type: geojson
       url: "/data/comunas.geojson"
-    filter: ["in", ["get", "COMUNA"], ["literal", ["Santiago", "Providencia"]]]
+    filter: ["in", ["get", "COMUNA"], ["literal", ["Santiago", "Recoleta"]]]
     layout:
       visibility: none
     paint:
@@ -533,16 +533,17 @@ chapters:
   - id: about
     title: Living with water
     description: >-
-      <p>In 2026, Santiago was hit by rain again and again. In July, one of the
-      most severe storms in decades flooded roads and homes across the urban
-      periphery (BioBioChile 2026a); in October, over 144 mm fell on the Andean
-      piedmont in the northeast, saturating the ground and sending debris flows
-      over roads and homes (ABC Color 2026; The Clinic 2026). Yet the historic centre, a city that
-      has battled the overflowing Mapocho since its founding in 1541, came through
-      comparatively unharmed (Ramón 2018; Munizaga 1980).</p>
-      <p>Why does the same rain fall so differently on the same city? This project
-      argues that the answer lies in how, when, and for whom each part of Santiago
-      was built.</p>
+      <p>In 2026, Santiago was hit by rain again and again. In July, 101.5 mm fell
+      in 48 hours, the second-highest July total in over 110 years (Wikipedia 2026):
+      the Mapocho overflowed at Talagante and streets flooded in Maipú (BioBioChile
+      2026a; 24horas 2026). In October, the wettest since records began
+      (BioBioChile 2026b), a quebrada of the Andean piedmont sent a debris flow
+      through Las Condes (ABC Color 2026; The Clinic 2026), and storm collectors gave
+      way under the streets of Ñuñoa (Meganoticias 2026).</p>
+      <p>The same rain failed the city in different ways in different places: a
+      river at the edge, a slope at the foot of the Andes, the drains under a
+      consolidated neighbourhood. This project asks whether those differences follow
+      how, when, and for whom each part of Santiago was built.</p>
       <h3>Risk is built</h3>
       <p>A storm is a natural hazard; a disaster is made by where people live and
       the conditions they live in (Wisner et al. 2004; Lefebvre 1991). As Santiago
@@ -558,7 +559,9 @@ chapters:
       built walls and channels to live alongside the Mapocho, and each flood left
       lessons slowly written into the form of the city (Ramón 2018; Sánchez 2009).
       Most of today's city had decades. Of the 5,159 hexagons in the timeline you
-      just watched, 3,151 (six in ten) were mostly built after 1991.</p>
+      just watched, 3,151 (six in ten) were mostly built after 1991. One would
+      expect the newest city to be the most exposed. The data tell a different
+      story.</p>
       <h3>Why now</h3>
       <p>As temperatures climb, extreme El Niño events are projected to become more
       frequent (Cai et al. 2021), making rainfall in the central valley
@@ -569,17 +572,17 @@ chapters:
       <h3>This project</h3>
       <p>Santiago's growth and its relationship with the Mapocho are well
       documented (Sánchez 2009; Biskupovic 2019), as are hydrological risk and
-      social vulnerability in the urban periphery (Ebert et al. 2009). What is
-      missing is a comparison between the historic comunas of the centre and the
-      fragility of the periphery. This project identifies Santiago's distinct
-      historical growth patterns and asks what kinds of risk each one produced in
-      rainstorms: flooded streets and underpasses, collapsed storm drains, rivers
-      overflowing their banks, and debris flows on the piedmont, the most common
-      causes among the puntos críticos de invierno (winter flood points) mapped
-      here.</p>
-      <p>The story follows the city period by period, with its historic maps, then
-      looks at the storm collector network and how it kept pace with growth, then
-      lays the puntos críticos over today's city.</p>
+      social vulnerability in the urban periphery (Ebert et al. 2009). Less studied
+      is how risk varies with the age of the built city. This project dates
+      Santiago's built area hexagon by hexagon, groups it into five periods of
+      growth, and lays over it the storm collector network, the puntos críticos
+      de invierno (winter flood points) and the socio-material conditions of the
+      households who live there, asking how much risk, of what kind, and for whom,
+      each period of growth left behind.</p>
+      <p>The story starts with the basin and the storms of 2026, follows the city
+      period by period with its historic maps, looks at the storm collector
+      network, and ends with the puntos críticos over the dated city and the
+      people who live with them.</p>
     center: [-70.66, -33.47]
     zoom: 10.1
     pitch: 55
@@ -654,9 +657,10 @@ chapters:
       <li><b>Puente Alto, 20 October.</b> Another storm with hail put the comuna on
       red alert and slid the asphalt of Avenida Concha y Toro (Emol 2026).</li>
       </ul>
-      <p>Most were at the edges of the city, on the river's floodplain and the
-      piedmont slopes; the Ñuñoa flooding was in the consolidated city, where the
-      storm collectors failed.</p>
+      <p>Three kinds of failure: the river at the edge of the city (Talagante),
+      the slopes of the piedmont (Las Condes), and the drains, missing in Maipú,
+      collapsed under the consolidated city in Ñuñoa. Talagante lies beyond the
+      32 comunas studied in detail here; it is marked for the river.</p>
       <p>[Write about the 2026 events: who lives in these places, and what the
       storms revealed about how they were built.]</p>
     center: [-70.71, -33.53]
@@ -675,10 +679,12 @@ chapters:
     title: 1576–1751
     description: >-
       <p>The oldest city: 12 hexagons in the historic centre, in the comunas of
-      Santiago and Providencia (outlined in white). Since the city's founding in
+      Santiago and Recoleta (outlined in white). Since the city's founding in
       1541 the Mapocho has repeatedly overflowed its banks; for centuries residents
       built walls and channels to live alongside it, and each flood left lessons
       slowly written into the form of the city (Ramón 2018; Sánchez 2009).</p>
+      <p class="story-risk"><b>Risk today.</b> Only 5 puntos críticos fall in these 12 hexagons: 2.5 risk-weighted
+      points per km² built.</p>
       <p>[Write about this period: what the colonial town looked like and how
       it handled the river.]</p>
       <p class="story-maps-head">Historic maps</p>
@@ -708,6 +714,10 @@ chapters:
     description: >-
       <p>[Write about this period: 236 hexagons spreading around the
       centre.]</p>
+      <p class="story-risk"><b>Risk today.</b> 2.4 risk-weighted puntos críticos per km² built, among the lowest in
+      the city. Nearly all are drainage failures: collapsed storm collectors (49%) and flooded
+      roads and underpasses (43%). Rich and poor alike: 2.3 in the poorest third of
+      households, 2.1 in the richest.</p>
       <p class="story-maps-head">Historic maps</p>
       <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1831.jpg" alt="Plano de Santiago (1831)" loading="lazy">
       <figcaption>Plano de Santiago (1831) · Wikimedia Commons, public domain
@@ -741,6 +751,9 @@ chapters:
       twentieth century Santiago grew at an unprecedented pace, and each period of
       its growth followed a different logic, shaped by the political and
       institutional realities of its time (Ramón 2018; Munizaga 1980).</p>
+      <p class="story-risk"><b>Risk today.</b> 5.7 risk-weighted puntos críticos per km² built, more than twice the
+      older city, and half of them Alto or Muy Alto. Nearly all are drainage failures:
+      collapsed storm collectors (45%) and flooded roads and underpasses (44%). Its poorest third reaches 8.4; its richest, 1.9.</p>
       <p>[Write about this period: who built here, how, and for whom.]</p>
     center: [-70.643, -33.481]
     zoom: 11
@@ -756,6 +769,9 @@ chapters:
     description: >-
       <p>[Write about this period: 1,055 hexagons filling in the outer
       comunas.]</p>
+      <p class="story-risk"><b>Risk today.</b> 5.7 risk-weighted puntos críticos per km² built, as high as the
+      period before, and with the same drainage failures (45% collectors, 44% roads and
+      underpasses). Poorest third 7.4, richest 2.7.</p>
     center: [-70.70, -33.47]
     zoom: 10.6
     pitch: 50
@@ -772,6 +788,10 @@ chapters:
       the Andean piedmont and the flat plains of the periphery, neighbourhoods
       emerged in a matter of decades, without the centuries the historic centre had
       to learn to live with water.</p>
+      <p class="story-risk"><b>Risk today.</b> 2.7 risk-weighted puntos críticos per km² built, half the mid-century
+      city, and only 1.3 in the hexagons built since 2010. The kind of risk changes: river
+      overflow makes up 23% of the points here (5% or less before), and on the slopes beyond
+      the hexagons debris flows and slides take over. Poorest third 5.2, richest 2.0.</p>
       <p>[Write about this period: how the periphery was built (housing policy,
       private development) and where.]</p>
     center: [-70.70, -33.47]
@@ -799,6 +819,9 @@ chapters:
       built), San Miguel (3.6), Lo Prado, Pedro Aguirre Cerda and Conchalí (3.5).
       The sparsest are on the edge of the city: Lo Barnechea (0.3), Pudahuel
       (0.8) and La Pintana (1.0).</p>
+      <p>The layer is the network recorded by the Dirección de Obras Hidráulicas;
+      drainage built by developers inside new housing estates may not be in it
+      [TO VERIFY], so the newest comunas may look more thinly drained than they are.</p>
       <p>[Describe the network: how it was built, and what it means for a comuna
       to have little of it.]</p>
     center: [-70.66, -33.47]
@@ -832,8 +855,12 @@ chapters:
       (r = −0.62): the older the comuna, the denser its network.</p>
       <p>The comunas built slowly, over a long time (Santiago, San Miguel), have
       the densest networks; those built fast at the edge of the city (Lo
-      Barnechea, La Pintana, Quilicura, Pudahuel) the sparsest. Drainage did not
-      keep pace with growth.</p>
+      Barnechea, La Pintana, Quilicura, Pudahuel) the sparsest.</p>
+      <p>Two cautions. The relationship leans on a few comunas, and the
+      urbanization rate is in large part a measure of how recent a comuna is (a
+      late start leaves fewer years to divide by). And less collector does not
+      mean more puntos críticos: across the 32 comunas, collector density and
+      the density of risk are unrelated (r = 0.00). The next stops show why.</p>
       <p>[Interpret the plot: why the network lags in the fast-built comunas
       (planning, who built them and for whom).]</p>
     center: [-70.66, -33.47]
@@ -853,16 +880,18 @@ chapters:
     title: Puntos críticos de invierno
     description: >-
       <p>The puntos críticos de invierno are places that flood or waterlog in
-      winter storms: 2,320 in the region, 1,179 of them in these 32 comunas
-      [TO FILL: source and year of the puntos críticos].</p>
+      winter storms, listed by SENAPRED for its 2026 winter programme
+      (SENAPRED 2026): 2,320 in the region, 1,179 of them in these 32 comunas.</p>
       <p>Keep scrolling: the hexagons fade back and the density of puntos críticos
       takes over. Each point is weighted by its risk level (Bajo 0.5, Medio 1,
       Alto 3, Muy Alto 8), so the brightest areas have the most serious risk, not
       just the most points.</p>
-      <p>The 2026 storms hit the urban periphery and the Andean piedmont hardest
-      (BioBioChile 2026a; The Clinic 2026), while the historic centre remained comparatively
-      unharmed. [Describe where the density concentrates and how it sits against
-      the age of the city underneath.]</p>
+      <p>Per km² built, the comunas with the most puntos críticos are Recoleta,
+      La Cisterna, San Ramón, Lo Prado, Cerro Navia and Estación Central, in the
+      ring between the historic centre and the newest periphery. They are few in
+      Santiago and Providencia, and few across most of the newest city, though
+      the piedmont of Lo Barnechea has many, mostly outside its built area.
+      [Describe where the density concentrates on the map.]</p>
     center: [-70.66, -33.47]
     zoom: 10.3
     pitch: 35
@@ -874,35 +903,133 @@ chapters:
       show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-pc-density, story-comuna-names]
       hide: [story-growth, story-growth-line, story-highlight, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
 
+
+  # Full page: the puntos críticos counted per hexagon, by the hexagon's mean
+  # year built and by cause (charts generated from Hexa_wgs84 and
+  # puntos_criticos_invierno by a script in the project's scratch work).
+  - id: risk-age
+    title: Risk by the age of the city
+    description: >-
+      <p>Counted inside each of the 5,159 hexagons rather than per comuna, the age
+      of the city does matter, but not as one might expect. Risk is highest in the
+      hexagons built between 1930 and 1991: about 5.7 risk-weighted puntos críticos
+      per km² built, more than twice the historic centre (2.5) and the city built
+      since 1992 (2.7). The hexagons built since 2010 have the least of all
+      (1.3).</p>
+      <figure class="story-scatter story-riskchart"><svg viewBox="0 0 720 400" role="img" aria-label="Bar chart: risk-weighted puntos críticos per km² built, by the mean year built of the hexagon. Highest in hexagons built 1930–1991, lowest in the oldest and the newest."><line x1="58" x2="702" y1="330" y2="330" class="sc-grid"/><text x="50" y="334" text-anchor="end">0</text><line x1="58" x2="702" y1="253.5" y2="253.5" class="sc-grid"/><text x="50" y="257.5" text-anchor="end">2</text><line x1="58" x2="702" y1="177" y2="177" class="sc-grid"/><text x="50" y="181" text-anchor="end">4</text><line x1="58" x2="702" y1="100.5" y2="100.5" class="sc-grid"/><text x="50" y="104.5" text-anchor="end">6</text><line x1="58" x2="702" y1="24" y2="24" class="sc-grid"/><text x="50" y="28" text-anchor="end">8</text><path d="M59 330V238.3013856812933Q59 234.3013856812933 63 234.3013856812933H124.55555555555554Q128.55555555555554 234.3013856812933 128.55555555555554 238.3013856812933V330Z" fill="#9b00e8" class="rc-bar"><title>Hexagons built pre-1752 (mean year): 2.5 risk-weighted points per km² built · 5 puntos críticos in 12 hexagons, 2.6 km² built (few hexagons: read with care)</title></path><text x="93.77777777777777" y="346" text-anchor="middle">pre-1752</text><path d="M130.55555555555554 330V240.42247622029976Q130.55555555555554 236.42247622029976 134.55555555555554 236.42247622029976H196.1111111111111Q200.1111111111111 236.42247622029976 200.1111111111111 240.42247622029976V330Z" fill="#ff00ff" class="rc-bar"><title>Hexagons built 1752–1929 (mean year): 2.4 risk-weighted points per km² built · 68 puntos críticos in 236 hexagons, 51.1 km² built</title></path><text x="165.33333333333331" y="346" text-anchor="middle">1752–1929</text><path d="M202.11111111111111 330V73.46861233480115Q202.11111111111111 69.46861233480115 206.11111111111111 69.46861233480115H267.6666666666667Q271.6666666666667 69.46861233480115 271.6666666666667 73.46861233480115V330Z" fill="#ff4d94" class="rc-bar"><title>Hexagons built 1930–49 (mean year): 6.8 risk-weighted points per km² built · 111 puntos críticos in 258 hexagons, 55.6 km² built</title></path><text x="236.88888888888889" y="346" text-anchor="middle">1930–49</text><path d="M273.6666666666667 330V142.75892722849923Q273.6666666666667 138.75892722849923 277.6666666666667 138.75892722849923H339.22222222222223Q343.22222222222223 138.75892722849923 343.22222222222223 142.75892722849923V330Z" fill="#ff4d94" class="rc-bar"><title>Hexagons built 1950–64 (mean year): 5.0 risk-weighted points per km² built · 231 puntos críticos in 447 hexagons, 96.4 km² built</title></path><text x="308.44444444444446" y="346" text-anchor="middle">1950–64</text><path d="M345.22222222222223 330V110.76979956071014Q345.22222222222223 106.76979956071014 349.22222222222223 106.76979956071014H410.77777777777777Q414.77777777777777 106.76979956071014 414.77777777777777 110.76979956071014V330Z" fill="#ffa31a" class="rc-bar"><title>Hexagons built 1965–79 (mean year): 5.8 risk-weighted points per km² built · 315 puntos críticos in 647 hexagons, 139.1 km² built</title></path><text x="380" y="346" text-anchor="middle">1965–79</text><path d="M416.77777777777777 330V120.65049134143078Q416.77777777777777 116.65049134143078 420.77777777777777 116.65049134143078H482.3333333333333Q486.3333333333333 116.65049134143078 486.3333333333333 120.65049134143078V330Z" fill="#ffa31a" class="rc-bar"><title>Hexagons built 1980–91 (mean year): 5.6 risk-weighted points per km² built · 176 puntos críticos in 408 hexagons, 86.3 km² built</title></path><text x="451.55555555555554" y="346" text-anchor="middle">1980–91</text><path d="M488.33333333333337 330V200.92740005421373Q488.33333333333337 196.92740005421373 492.33333333333337 196.92740005421373H553.8888888888889Q557.8888888888889 196.92740005421373 557.8888888888889 200.92740005421373V330Z" fill="#ffff00" class="rc-bar"><title>Hexagons built 1992–99 (mean year): 3.5 risk-weighted points per km² built · 170 puntos críticos in 673 hexagons, 138.0 km² built</title></path><text x="523.1111111111112" y="346" text-anchor="middle">1992–99</text><path d="M559.8888888888889 330V233.30416643941538Q559.8888888888889 229.30416643941538 563.8888888888889 229.30416643941538H625.4444444444445Q629.4444444444445 229.30416643941538 629.4444444444445 233.30416643941538V330Z" fill="#ffff00" class="rc-bar"><title>Hexagons built 2000–09 (mean year): 2.6 risk-weighted points per km² built · 327 puntos críticos in 1991 hexagons, 328.2 km² built</title></path><text x="594.6666666666667" y="346" text-anchor="middle">2000–09</text><path d="M631.4444444444445 330V285.81759680749065Q631.4444444444445 281.81759680749065 635.4444444444445 281.81759680749065H697Q701 281.81759680749065 701 285.81759680749065V330Z" fill="#ffff00" class="rc-bar"><title>Hexagons built 2010–24 (mean year): 1.3 risk-weighted points per km² built · 22 puntos críticos in 487 hexagons, 69.5 km² built</title></path><text x="666.2222222222223" y="346" text-anchor="middle">2010–24</text><text x="93.77777777777777" y="227.3013856812933" text-anchor="middle" class="sc-label">2.5</text><text x="236.88888888888889" y="62.46861233480115" text-anchor="middle" class="sc-label">6.8</text><text x="666.2222222222223" y="274.81759680749065" text-anchor="middle" class="sc-label">1.3</text><line x1="61" x2="126.55555555555554" y1="358" y2="358" stroke="#9b00e8" stroke-width="2"/><text x="93.77777777777777" y="374" text-anchor="middle" class="sc-label">1576–1751</text><line x1="132.55555555555554" x2="198.11111111111111" y1="358" y2="358" stroke="#ff00ff" stroke-width="2"/><text x="165.33333333333331" y="374" text-anchor="middle" class="sc-label">1752–1929</text><line x1="204.11111111111111" x2="341.22222222222223" y1="358" y2="358" stroke="#ff4d94" stroke-width="2"/><text x="272.6666666666667" y="374" text-anchor="middle" class="sc-label">1930–1964</text><line x1="347.22222222222223" x2="484.33333333333337" y1="358" y2="358" stroke="#ffa31a" stroke-width="2"/><text x="415.7777777777778" y="374" text-anchor="middle" class="sc-label">1965–1991</text><line x1="490.33333333333337" x2="699" y1="358" y2="358" stroke="#ffff00" stroke-width="2"/><text x="594.6666666666667" y="374" text-anchor="middle" class="sc-label">1992–2024</text><line x1="58" x2="702" y1="330" y2="330" class="sc-axis"/><text x="380" y="394" text-anchor="middle" class="sc-title">Mean year built of the hexagon</text><text transform="translate(14 177) rotate(-90)" text-anchor="middle" class="sc-title">Risk-weighted points per km² built</text></svg><figcaption>Puntos críticos de invierno inside the 5,159 hexagons, weighted by risk level (Bajo 0.5, Medio 1, Alto 3, Muy Alto 8), per km² of built area. Colour and brackets: period. The same peak appears with plain counts or other weights.</figcaption></figure>
+      <p>The kind of risk changes with age too. Before 1992, nine in ten puntos
+      críticos are drainage failures: collapsed storm collectors and flooded roads
+      and underpasses. In the newest city, river overflow appears (23% of the
+      points), and beyond the hexagons, in the ravines and on the slopes, debris
+      flows and slides make up most of them.</p>
+      <figure class="story-scatter story-riskchart"><svg viewBox="0 0 720 322" role="img" aria-label="Stacked bars: causes of the puntos críticos by period. Collector collapse and flooded roads make up about 90% before 1992; river overflow and slopes grow in the newest city and beyond it."><rect x="196" y="5" width="11" height="11" rx="2" fill="#2a9fd6"/><text x="213" y="14" class="sc-label">Collector collapse</text><rect x="360.2" y="5" width="11" height="11" rx="2" fill="#e07b24"/><text x="377.2" y="14" class="sc-label">Flooded roads and underpasses</text><rect x="196" y="25" width="11" height="11" rx="2" fill="#16a87a"/><text x="213" y="34" class="sc-label">River overflow</text><rect x="332.6" y="25" width="11" height="11" rx="2" fill="#9b7bff"/><text x="349.6" y="34" class="sc-label">Slopes: quebradas, debris flows, slides</text><rect x="196" y="45" width="11" height="11" rx="2" fill="#5f6670"/><text x="213" y="54" class="sc-label">Other</text><rect x="10" y="80" width="4" height="14" rx="1" fill="#9b00e8"/><text x="22" y="91" class="sc-label">1576–1751</text><text x="186" y="91" text-anchor="end">5</text><rect x="197" y="74" width="99.2" height="26" rx="2" fill="#2a9fd6"><title>1576–1751: Collector collapse, 1 of 5 points (20%)</title></rect><text x="246.6" y="91" text-anchor="middle" class="rc-in">20%</text><rect x="298.2" y="74" width="301.59999999999997" height="26" rx="2" fill="#e07b24"><title>1576–1751: Flooded roads and underpasses, 3 of 5 points (60%)</title></rect><text x="449" y="91" text-anchor="middle" class="rc-in">60%</text><rect x="601.8" y="74" width="99.2" height="26" rx="2" fill="#5f6670"><title>1576–1751: Other, 1 of 5 points (20%)</title></rect><text x="651.4" y="91" text-anchor="middle" class="rc-in">20%</text><rect x="10" y="120" width="4" height="14" rx="1" fill="#ff00ff"/><text x="22" y="131" class="sc-label">1752–1929</text><text x="186" y="131" text-anchor="end">68</text><rect x="197" y="114" width="243.55882352941177" height="26" rx="2" fill="#2a9fd6"><title>1752–1929: Collector collapse, 33 of 68 points (49%)</title></rect><text x="318.77941176470586" y="131" text-anchor="middle" class="rc-in">49%</text><rect x="442.55882352941177" y="114" width="213.7941176470588" height="26" rx="2" fill="#e07b24"><title>1752–1929: Flooded roads and underpasses, 29 of 68 points (43%)</title></rect><text x="549.4558823529412" y="131" text-anchor="middle" class="rc-in">43%</text><rect x="658.3529411764706" y="114" width="12.882352941176471" height="26" rx="2" fill="#16a87a"><title>1752–1929: River overflow, 2 of 68 points (3%)</title></rect><rect x="673.2352941176471" y="114" width="27.764705882352942" height="26" rx="2" fill="#5f6670"><title>1752–1929: Other, 4 of 68 points (6%)</title></rect><rect x="10" y="160" width="4" height="14" rx="1" fill="#ff4d94"/><text x="22" y="171" class="sc-label">1930–1964</text><text x="186" y="171" text-anchor="end">342</text><rect x="197" y="154" width="225.84795321637426" height="26" rx="2" fill="#2a9fd6"><title>1930–1964: Collector collapse, 154 of 342 points (45%)</title></rect><text x="309.9239766081871" y="171" text-anchor="middle" class="rc-in">45%</text><rect x="424.84795321637426" y="154" width="218.45029239766083" height="26" rx="2" fill="#e07b24"><title>1930–1964: Flooded roads and underpasses, 149 of 342 points (44%)</title></rect><text x="534.0730994152046" y="171" text-anchor="middle" class="rc-in">44%</text><rect x="645.2982456140351" y="154" width="23.152046783625728" height="26" rx="2" fill="#16a87a"><title>1930–1964: River overflow, 17 of 342 points (5%)</title></rect><rect x="670.4502923976607" y="154" width="3.9181286549707597" height="26" rx="2" fill="#9b7bff"><title>1930–1964: Slopes: quebradas, debris flows, slides, 4 of 342 points (1%)</title></rect><rect x="676.3684210526316" y="154" width="24.63157894736842" height="26" rx="2" fill="#5f6670"><title>1930–1964: Other, 18 of 342 points (5%)</title></rect><rect x="10" y="200" width="4" height="14" rx="1" fill="#ffa31a"/><text x="22" y="211" class="sc-label">1965–1991</text><text x="186" y="211" text-anchor="end">491</text><rect x="197" y="194" width="223.69042769857433" height="26" rx="2" fill="#2a9fd6"><title>1965–1991: Collector collapse, 219 of 491 points (45%)</title></rect><text x="308.8452138492872" y="211" text-anchor="middle" class="rc-in">45%</text><rect x="422.69042769857435" y="194" width="218.5376782077393" height="26" rx="2" fill="#e07b24"><title>1965–1991: Flooded roads and underpasses, 214 of 491 points (44%)</title></rect><text x="531.9592668024441" y="211" text-anchor="middle" class="rc-in">44%</text><rect x="643.2281059063137" y="194" width="16.54989816700611" height="26" rx="2" fill="#16a87a"><title>1965–1991: River overflow, 18 of 491 points (4%)</title></rect><rect x="661.7780040733197" y="194" width="16.54989816700611" height="26" rx="2" fill="#9b7bff"><title>1965–1991: Slopes: quebradas, debris flows, slides, 18 of 491 points (4%)</title></rect><rect x="680.3279022403258" y="194" width="20.672097759674134" height="26" rx="2" fill="#5f6670"><title>1965–1991: Other, 22 of 491 points (4%)</title></rect><rect x="10" y="240" width="4" height="14" rx="1" fill="#ffff00"/><text x="22" y="251" class="sc-label">1992–2024</text><text x="186" y="251" text-anchor="end">519</text><rect x="197" y="234" width="125.71868978805396" height="26" rx="2" fill="#2a9fd6"><title>1992–2024: Collector collapse, 131 of 519 points (25%)</title></rect><text x="259.859344894027" y="251" text-anchor="middle" class="rc-in">25%</text><rect x="324.71868978805395" y="234" width="181.2909441233141" height="26" rx="2" fill="#e07b24"><title>1992–2024: Flooded roads and underpasses, 188 of 519 points (36%)</title></rect><text x="415.36416184971097" y="251" text-anchor="middle" class="rc-in">36%</text><rect x="508.00963391136804" y="234" width="114.99421965317919" height="26" rx="2" fill="#16a87a"><title>1992–2024: River overflow, 120 of 519 points (23%)</title></rect><text x="565.5067437379577" y="251" text-anchor="middle" class="rc-in">23%</text><rect x="625.0038535645472" y="234" width="41.872832369942195" height="26" rx="2" fill="#9b7bff"><title>1992–2024: Slopes: quebradas, debris flows, slides, 45 of 519 points (9%)</title></rect><text x="645.9402697495183" y="251" text-anchor="middle" class="rc-in">9%</text><rect x="668.8766859344894" y="234" width="32.1233140655106" height="26" rx="2" fill="#5f6670"><title>1992–2024: Other, 35 of 519 points (7%)</title></rect><rect x="10" y="280" width="4" height="14" rx="1" fill="#9aa0a6"/><text x="22" y="291" class="sc-label">Outside the hexagons</text><text x="186" y="291" text-anchor="end">72</text><rect x="197" y="274" width="5.027777777777778" height="26" rx="2" fill="#2a9fd6"><title>Outside the hexagons: Collector collapse, 1 of 72 points (1%)</title></rect><rect x="204.02777777777777" y="274" width="47.19444444444444" height="26" rx="2" fill="#e07b24"><title>Outside the hexagons: Flooded roads and underpasses, 7 of 72 points (10%)</title></rect><text x="227.625" y="291" text-anchor="middle" class="rc-in">10%</text><rect x="253.22222222222223" y="274" width="54.22222222222222" height="26" rx="2" fill="#16a87a"><title>Outside the hexagons: River overflow, 8 of 72 points (11%)</title></rect><text x="280.3333333333333" y="291" text-anchor="middle" class="rc-in">11%</text><rect x="309.44444444444446" y="274" width="321.27777777777777" height="26" rx="2" fill="#9b7bff"><title>Outside the hexagons: Slopes: quebradas, debris flows, slides, 46 of 72 points (64%)</title></rect><text x="470.08333333333337" y="291" text-anchor="middle" class="rc-in">64%</text><rect x="632.7222222222222" y="274" width="68.27777777777779" height="26" rx="2" fill="#5f6670"><title>Outside the hexagons: Other, 10 of 72 points (14%)</title></rect><text x="666.8611111111111" y="291" text-anchor="middle" class="rc-in">14%</text></svg><figcaption>Share of each cause among the puntos críticos in the hexagons of each period (number of points on the right of the name), and among those in the 32 comunas that fall outside the hexagons (ravines, the piedmont). Only 5 points fall in the oldest hexagons.</figcaption></figure>
+      <p>Hexagon by hexagon, the later a hexagon was built, the fewer puntos
+      críticos it tends to have (Spearman ρ = −0.21, n = 5,159), mostly because
+      the newest city has so few; the pace of urbanization says nothing (ρ = 0.01).</p>
+    center: [-70.66, -33.47]
+    zoom: 10.3
+    pitch: 35
+    bearing: 0
+    alignment: full
+    padding: 0   # full page: no camera offset for the card
+    layers:
+      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-pc-density, story-comuna-names]
+      hide: [story-growth, story-growth-line, story-highlight, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
+
+
+  # Full page: risk by period and by the socio-material index (ISMT, 2017
+  # Census) of the households in each hexagon (chart generated from
+  # Hexa_wgs84, the ISMT census zones and puntos_criticos_invierno by a
+  # script in the project's scratch work).
+  - id: who
+    title: Who lives with the risk
+    description: >-
+      <p>Age is only half of it. Splitting each period's hexagons by the
+      socio-material index (ISMT) of the households living in them, each third
+      holding a third of the city's households, the mid-century peak turns out to
+      be a peak of its poorer half. In the city built between 1930 and 1964,
+      hexagons in the poorest third have 8.4 risk-weighted puntos críticos per km²
+      built; those in the richest, 1.9, as little as the historic centre. The same
+      holds for 1965–1991 (7.4 against 2.7) and, less sharply, for the newest city
+      (5.2 against 2.0).</p>
+      <figure class="story-scatter story-riskchart"><svg viewBox="0 0 720 400" role="img" aria-label="Grouped bars: risk-weighted puntos críticos per km² built by period and by ISMT third. From 1930 on the poorest third has three to four times the risk of the richest."><rect x="68" y="14" width="11" height="11" rx="2" fill="#e4b8ff"/><text x="85" y="24" class="sc-label">Poorest third</text><rect x="203" y="14" width="11" height="11" rx="2" fill="#b45cf5"/><text x="220" y="24" class="sc-label">Middle third</text><rect x="331" y="14" width="11" height="11" rx="2" fill="#7a2cc9"/><text x="348" y="24" class="sc-label">Richest third</text><line x1="58" x2="702" y1="330" y2="330" class="sc-grid"/><text x="50" y="334" text-anchor="end">0</text><line x1="58" x2="702" y1="274" y2="274" class="sc-grid"/><text x="50" y="278" text-anchor="end">2</text><line x1="58" x2="702" y1="218" y2="218" class="sc-grid"/><text x="50" y="222" text-anchor="end">4</text><line x1="58" x2="702" y1="162" y2="162" class="sc-grid"/><text x="50" y="166" text-anchor="end">6</text><line x1="58" x2="702" y1="106" y2="106" class="sc-grid"/><text x="50" y="110" text-anchor="end">8</text><line x1="58" x2="702" y1="50" y2="50" class="sc-grid"/><text x="50" y="54" text-anchor="end">10</text><path d="M70.5 330V269.33487297921477Q70.5 265.33487297921477 74.5 265.33487297921477H110.5Q114.5 265.33487297921477 114.5 269.33487297921477V330Z" fill="#e4b8ff" class="rc-bar"><title>1752–1929, poorest third: 2.3 risk-weighted points per km² built · 4 puntos críticos in 22 hexagons, 4.8 km² built</title></path><text x="92.5" y="259.33487297921477" text-anchor="middle" class="sc-label">2.3</text><path d="M116.5 330V253.16859122401866Q116.5 249.16859122401866 120.5 249.16859122401866H156.5Q160.5 249.16859122401866 160.5 253.16859122401866V330Z" fill="#b45cf5" class="rc-bar"><title>1752–1929, middle third: 2.9 risk-weighted points per km² built · 39 puntos críticos in 104 hexagons, 22.5 km² built</title></path><text x="138.5" y="243.16859122401866" text-anchor="middle" class="sc-label">2.9</text><path d="M162.5 330V276.3892504723915Q162.5 272.3892504723915 166.5 272.3892504723915H202.5Q206.5 272.3892504723915 206.5 276.3892504723915V330Z" fill="#7a2cc9" class="rc-bar"><title>1752–1929, richest third: 2.1 risk-weighted points per km² built · 25 puntos críticos in 110 hexagons, 23.8 km² built</title></path><text x="184.5" y="266.3892504723915" text-anchor="middle" class="sc-label">2.1</text><line x1="70.5" x2="206.5" y1="344" y2="344" stroke="#ff00ff" stroke-width="2"/><text x="138.5" y="362" text-anchor="middle" class="sc-label">1752–1929</text><path d="M231.5 330V99.14203916858241Q231.5 95.14203916858241 235.5 95.14203916858241H271.5Q275.5 95.14203916858241 275.5 99.14203916858241V330Z" fill="#e4b8ff" class="rc-bar"><title>1930–1964, poorest third: 8.4 risk-weighted points per km² built · 152 puntos críticos in 205 hexagons, 44.3 km² built</title></path><text x="253.5" y="89.14203916858241" text-anchor="middle" class="sc-label">8.4</text><path d="M277.5 330V123.63227387556415Q277.5 119.63227387556415 281.5 119.63227387556415H317.5Q321.5 119.63227387556415 321.5 123.63227387556415V330Z" fill="#b45cf5" class="rc-bar"><title>1930–1964, middle third: 7.5 risk-weighted points per km² built · 118 puntos críticos in 233 hexagons, 50.3 km² built</title></path><text x="299.5" y="113.63227387556415" text-anchor="middle" class="sc-label">7.5</text><path d="M323.5 330V279.8268550990384Q323.5 275.8268550990384 327.5 275.8268550990384H363.5Q367.5 275.8268550990384 367.5 279.8268550990384V330Z" fill="#7a2cc9" class="rc-bar"><title>1930–1964, richest third: 1.9 risk-weighted points per km² built · 72 puntos críticos in 267 hexagons, 57.4 km² built</title></path><text x="345.5" y="269.8268550990384" text-anchor="middle" class="sc-label">1.9</text><line x1="231.5" x2="367.5" y1="344" y2="344" stroke="#ff4d94" stroke-width="2"/><text x="299.5" y="362" text-anchor="middle" class="sc-label">1930–1964</text><path d="M392.5 330V127.77189471555792Q392.5 123.77189471555792 396.5 123.77189471555792H432.5Q436.5 123.77189471555792 436.5 127.77189471555792V330Z" fill="#e4b8ff" class="rc-bar"><title>1965–1991, poorest third: 7.4 risk-weighted points per km² built · 279 puntos críticos in 452 hexagons, 96.9 km² built</title></path><text x="414.5" y="117.77189471555792" text-anchor="middle" class="sc-label">7.4</text><path d="M438.5 330V158.90426022265243Q438.5 154.90426022265243 442.5 154.90426022265243H478.5Q482.5 154.90426022265243 482.5 158.90426022265243V330Z" fill="#b45cf5" class="rc-bar"><title>1965–1991, middle third: 6.3 risk-weighted points per km² built · 134 puntos críticos in 325 hexagons, 69.6 km² built</title></path><text x="460.5" y="148.90426022265243" text-anchor="middle" class="sc-label">6.3</text><path d="M484.5 330V257.8368688490526Q484.5 253.8368688490526 488.5 253.8368688490526H524.5Q528.5 253.8368688490526 528.5 257.8368688490526V330Z" fill="#7a2cc9" class="rc-bar"><title>1965–1991, richest third: 2.7 risk-weighted points per km² built · 78 puntos críticos in 248 hexagons, 52.9 km² built</title></path><text x="506.5" y="247.8368688490526" text-anchor="middle" class="sc-label">2.7</text><line x1="392.5" x2="528.5" y1="344" y2="344" stroke="#ffa31a" stroke-width="2"/><text x="460.5" y="362" text-anchor="middle" class="sc-label">1965–1991</text><path d="M553.5 330V187.68941195111324Q553.5 183.68941195111324 557.5 183.68941195111324H593.5Q597.5 183.68941195111324 597.5 187.68941195111324V330Z" fill="#e4b8ff" class="rc-bar"><title>1992–2024, poorest third: 5.2 risk-weighted points per km² built · 233 puntos críticos in 647 hexagons, 118.7 km² built</title></path><text x="575.5" y="177.68941195111324" text-anchor="middle" class="sc-label">5.2</text><path d="M599.5 330V258.42634541824236Q599.5 254.42634541824233 603.5 254.42634541824233H639.5Q643.5 254.42634541824233 643.5 258.42634541824236V330Z" fill="#b45cf5" class="rc-bar"><title>1992–2024, middle third: 2.7 risk-weighted points per km² built · 117 puntos críticos in 558 hexagons, 107.6 km² built</title></path><text x="621.5" y="248.42634541824233" text-anchor="middle" class="sc-label">2.7</text><path d="M645.5 330V276.661321915721Q645.5 272.661321915721 649.5 272.661321915721H685.5Q689.5 272.661321915721 689.5 276.661321915721V330Z" fill="#7a2cc9" class="rc-bar"><title>1992–2024, richest third: 2.0 risk-weighted points per km² built · 108 puntos críticos in 839 hexagons, 151.6 km² built</title></path><text x="667.5" y="266.661321915721" text-anchor="middle" class="sc-label">2.0</text><line x1="553.5" x2="689.5" y1="344" y2="344" stroke="#ffff00" stroke-width="2"/><text x="621.5" y="362" text-anchor="middle" class="sc-label">1992–2024</text><line x1="58" x2="702" y1="330" y2="330" class="sc-axis"/><text x="380" y="394" text-anchor="middle" class="sc-title">Period of the hexagon (mean year built)</text><text transform="translate(14 190) rotate(-90)" text-anchor="middle" class="sc-title">Risk-weighted points per km² built</text></svg><figcaption>Hexagons with households (4,022 of 5,159), split into thirds by the socio-material index (ISMT, 2017 Census) of the households living in them, each third holding a third of the city's households (breaks 0.78 and 0.83). The 12 oldest hexagons are all in the richest third and are left out.</figcaption></figure>
+      <p>Wealth and age each count on their own: across the hexagons they are
+      almost unrelated (ρ = 0.05), and each still predicts risk when the other is
+      held constant (partial ρ = −0.16 for the ISMT, −0.12 for the mean year).
+      By fifths of households, the richest fifth has about a sixth of the risk of
+      the second-poorest (1.3 against 7.7 per km² built), and of another kind:
+      half of its puntos críticos are drainage failures, against more than eight
+      in ten in the poorer fifths, and 18% are river overflow.</p>
+      <p>The comunas agree: the richer the comuna, the fewer puntos críticos per
+      km² built (Spearman ρ = −0.42), the opposite of what richer municipalities
+      simply reporting more would produce.</p>
+    center: [-70.66, -33.47]
+    zoom: 10.3
+    pitch: 35
+    bearing: 0
+    alignment: full
+    padding: 0   # full page: no camera offset for the card
+    layers:
+      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-pc-density, story-comuna-names]
+      hide: [story-growth, story-growth-line, story-highlight, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
+
   # Full page of text: what links growth and risk.
   - id: correlation
-    title: The age of the city and its risk
+    title: The mid-century city and who lives in it
     description: >-
-      <p>The pace of urbanization left its mark on drainage: the faster a comuna's
-      land was built up, the less storm collector it has per km² built
-      (r = −0.57; by mean year built, r = −0.62). The puntos críticos do
-      not follow the same line: across the 32 comunas, risk density hardly
-      correlates with the pace of urbanization (r = −0.10), the mean
-      year built (r = −0.05) or the collector density itself
-      (r = 0.00). Grouped by period, the comunas built mostly between
-      1930 and 1964 average 9.3 risk-weighted points per km² of built
-      area, against 2.5 for the three oldest, 4.1 for those of
-      1965–1991 and 4.5 for the newest.</p>
-      <p>The pattern is not a simple line from old to new. The historic centre,
-      built over centuries in negotiation with the Mapocho (Ramón 2018; Sánchez
-      2009), has little risk. It is densest in the ring built from 1930 to 1964,
-      and mixed in the newest periphery, high on the Andean piedmont (Lo
-      Barnechea) and low on the northern plains (Quilicura, Huechuraba). Risk follows
-      how and when each part of the city was built (Lefebvre 1991; Wisner et al.
-      2004).</p>
-      <p>[Interpret this: what in the 1930–1964 comunas (infrastructure, collector
-      network, socio-economic conditions) concentrates the risk, and how residents
+      <p>Santiago's flood risk does not grow with the newness of the city. It
+      peaks in the city built between 1930 and 1991, the decades of its fastest
+      growth, and within it in the neighbourhoods of its poorer half, where nearly
+      all of it is the drainage failing: collectors that collapse, roads and
+      underpasses that fill with water. The historic centre, built over centuries
+      in negotiation with the Mapocho (Ramón 2018; Sánchez 2009), has little; so do
+      the richer parts of every period; the newest city has less, and of a
+      different kind, from rivers and slopes.</p>
+      <p>Four readings, not exclusive:</p>
+      <ul>
+      <li><b>Built for whom.</b> The poorer mid-century city was built fast and
+      cheaply for the families arriving in Santiago, often by the state or by its
+      residents themselves [TO VERIFY: sources on mid-century housing programmes
+      and poblaciones], and it is still home to the city's poorer households
+      (ISMT, 2017).</li>
+      <li><b>Ageing drainage.</b> That city was built with drainage sized for a
+      smaller and less paved Santiago, and it is now decades old. [TO VERIFY:
+      sources on the age and design of the network.]</li>
+      <li><b>New rules for the new city.</b> Since 1997, Chile's storm-water law
+      (Ley 19.525) has made new urbanizations responsible for their own rainwater
+      [TO VERIFY], which could explain why the newest hexagons have few drainage
+      failures, and why a collector map that may leave out developers' networks
+      makes them look thinly drained.</li>
+      <li><b>What gets reported.</b> The puntos críticos are reported points, and a
+      collector can only collapse where there is one: comunas with denser networks
+      report a larger share of collector failures (r = 0.60), and neighbouring
+      comunas differ widely (Recoleta 9.1 puntos críticos per km² built,
+      Independencia 2.2, Providencia 0.3). But richer comunas report fewer points,
+      not more (ρ = −0.42), so reporting alone does not explain the pattern.</li>
+      </ul>
+      <p>At the scale of the 32 comunas the age of the city hides: faster-built
+      comunas have less mapped collector (r = −0.57), yet risk density follows
+      neither the collector (r = 0.00), the pace of urbanization (r = −0.10) nor
+      the mean year built (r = −0.05). Each comuna mixes hexagons of many ages; the
+      pattern shows only hexagon by hexagon.</p>
+      <p>The storms of 2026 drew the same kinds of failure: the river at
+      Talagante, the piedmont in Las Condes, the drains of Maipú and Ñuñoa. Risk
+      follows how, when and for whom each part of the city was built (Lefebvre
+      1991; Wisner et al. 2004): not the newest city, but the city built fast for
+      the many, with drains that no longer hold.</p>
+      <p>[Interpret this: what in the poorer 1930–1991 city (infrastructure,
+      housing, maintenance) concentrates the risk, and how its residents
       experienced the storms of 2026.]</p>
       <h3>Limits</h3>
-      <p>32 comunas is a small sample; densities count all of a comuna's puntos
-      críticos, including those outside its built area (in ravines, on the
-      piedmont), against its built area only;
-      the puntos críticos are a list of reported points, not measured flooding; and
+      <p>The puntos críticos are a list of reported points, not measured flooding,
+      and reporting may differ between municipalities; the collector layer may miss
+      secondary networks; comuna figures count all of a comuna's puntos críticos
+      against its built area only, while hexagon figures count only the points
+      inside the hexagons (1,425 of 2,320); only 5 points fall in the oldest
+      hexagons; the ISMT is from the 2017 Census, by census zone, so each hexagon
+      gets the average household of its zones, and the points lie on streets used
+      by more than the households around them; the risk weights are a choice,
+      though the same peaks appear with plain counts and other weights; and
       correlation is not cause. [Add others.]</p>
       <p>Open the Explore map to look at each hexagon, comuna and punto crítico
       yourself.</p>
@@ -921,9 +1048,11 @@ chapters:
       <li>Meganoticias. 2026. "Sichel decreta emergencia comunal en Ñuñoa y anuncia acciones contra inmobiliarias por inundaciones." 14 October. <a href="https://www.meganoticias.cl/nacional/533920-sichel-emergencia-comunal-nunoa-inundaciones-inmobiliarias-14-10-2026.html">meganoticias.cl</a></li>
       <li>Meteored. 2026. "El Niño rompe récords en 2026, pero Santiago tiene la mitad de lluvia que en 1997: el CR2 explica por qué." <a href="https://www.meteored.cl/noticias/actualidad/el-nino-rompe-records-en-2026-pero-santiago-tiene-la-mitad-de-lluvia-que-en-1997-el-cr2-explica-por-que.html">meteored.cl</a></li>
       <li>Munizaga 1980. [TO FILL: full reference]</li>
+      <li>Observatorio de Ciudades UC. Índice Socio-Material Territorial (ISMT), from the 2017 Census. [TO FILL: full reference and year]</li>
       <li>Puranoticia. 2026. "Riesgo de inundación obliga a evacuar a 1.500 personas desde campamento instalado en el lecho del río Mapocho en Talagante." July. <a href="https://puranoticia.pnt.cl/nacional/riesgo-de-inundacion-obliga-a-evacuar-a-1-500-personas-desde-campamento">puranoticia.pnt.cl</a></li>
       <li>Ramón 2018. [TO FILL: full reference]</li>
       <li>Sánchez 2009. [TO FILL: full reference]</li>
+      <li>SENAPRED (Servicio Nacional de Prevención y Respuesta ante Desastres). 2026. "Puntos Críticos Invierno 2026." Programa Invierno, ArcGIS MapServer. Accessed 22 November 2026. <a href="https://visor-grd.senapred.gob.cl">visor-grd.senapred.gob.cl</a></li>
       <li>The Clinic. 2026. "Aluvión afecta a Las Condes en medio de intenso sistema frontal." 8 October. <a href="https://www.theclinic.cl/2026/10/08/aluvion-afecta-a-las-condes-en-medio-de-intenso-sistema-frontal/">theclinic.cl</a></li>
       <li>Wikipedia. 2026. "Temporal de Chile de 2026." Accessed December 2026. <a href="https://es.wikipedia.org/wiki/Temporal_de_Chile_de_2026">es.wikipedia.org</a></li>
       <li>Wisner, B., Blaikie, P., Cannon, T., and Davis, I. 2004. <i>At Risk: Natural Hazards, People's Vulnerability and Disasters</i>. 2nd ed. London: Routledge.</li>

@@ -46,7 +46,7 @@ function moveParamsLeft(root) {
 const SECTIONS = [
   // Placeholders (no data yet): a pill and a note; wire up when data arrives.
   // Placeholder groups: a pill per sub-layer card in the rail.
-  { key: "social", title: "Social", pills: true, note: "Placeholder: social data to come." },
+  { key: "social", title: "Social" },
   { key: "criticos", title: "Puntos críticos", pills: true, note: "Placeholder: critical points to come." },
   { key: "hash", title: "Growth Patterns" },
   { key: "growth", title: "Growth Periods" },
@@ -194,6 +194,28 @@ function exclusiveViews(root) {
     if (!(key in PAIR) || !value) return;
     const other = [...root.querySelectorAll('.ml-map-params input[type="checkbox"]')].find((b) => paramLabel(b) === PAIR[key]);
     if (other && other.checked) other.click();
+  });
+}
+
+// Socio-material (ISMT) and Urbanization are both full hexagon layers, one
+// over the other, so only one shows at a time: switching one on switches the
+// other off (from the rail, the side panel or the comuna panel).
+function exclusiveHexLayers(root) {
+  if (root.dataset.hexExclusiveWired) return;
+  root.dataset.hexExclusiveWired = "1";
+  const NAMES = ["Socio-material (ISMT)", "Urbanization"];
+  let was = null;
+  root.addEventListener("rail-change", () => {
+    const groups = NAMES.map((n) => railGroups(root).find((g) => g.label === n));
+    if (groups.some((g) => !g)) return;
+    const now = groups.map((g) => !!g.isOn());
+    const prev = was || [false, true]; // as the page opens: ISMT off, Urbanization on
+    was = now;
+    // The one that has just come on wins.
+    const turnedOn = now.findIndex((on, i) => on && !prev[i]);
+    if (turnedOn < 0) return;
+    const other = groups[1 - turnedOn];
+    if (other.isOn()) { was[1 - turnedOn] = false; other.setOn(false); }
   });
 }
 
@@ -368,8 +390,29 @@ function growthChart(p, fmt) {
     <p class="cp-note">Built area at each mapped date (0 to ${fmt(max)} km²); the band marks the fastest interval.</p>` : ""}`;
 }
 
+// Socio-material index of a comuna (comunas.geojson, from the ISMT census
+// zones, 2017): the household mean and the share in the national bottom
+// 40%, then its households by socio-economic group (GSE, ABC1 richest to E
+// poorest) as one bar, poorer groups brighter like the map's fifths.
+const GSE = [["ABC1", "#45106b"], ["C2", "#7a1fbf"], ["C3", "#b05cf0"], ["D", "#d29bff"], ["E", "#f0d9ff"]];
+function ismtVisual(p) {
+  const tot = GSE.reduce((t, [k]) => t + (p["GSE_" + k] || 0), 0) || 1;
+  const segs = GSE.map(([k, c]) => {
+    const pct = ((p["GSE_" + k] || 0) / tot) * 100;
+    return `<i style="width:${pct.toFixed(2)}%;background:${c}" title="${k}: ${pct.toFixed(0)}% of households">${pct >= 12 ? `<span>${pct.toFixed(0)}%</span>` : ""}</i>`;
+  }).join("");
+  const keys = GSE.map(([k, c]) => `<span><i style="background:${c}"></i>${k}</span>`).join("");
+  return `
+    <div class="cp-growth-lead"><div class="cp-big" style="color:#d29bff">${Number(p.ISMT).toFixed(2)}</div>
+      <p><b>ISMT</b> (0 to 1), household mean, 2017<br><b>${Number(p.Bottom40_pct).toFixed(0)}%</b> of households in the national bottom 40%</p></div>
+    <div class="cp-gse" role="img" aria-label="Households by socio-economic group">${segs}</div>
+    <div class="cp-gse-key">${keys}</div>
+    <p class="cp-note">${Number(p.Households).toLocaleString("en-US")} households by socio-economic group, richest (ABC1) to poorest (E).</p>`;
+}
+
 // The layer rail card each comuna-panel section switches.
 const RAIL_CARD = {
+  "Socio-material (ISMT)": "Socio-material (ISMT)",
   "Puntos críticos (invierno 2026)": "Puntos críticos",
   "Urbanization": "Urbanization",
   "Urbanization rate": "Urbanization",
@@ -457,6 +500,8 @@ function comunaPanel(root) {
       <div class="cp-closed" aria-label="Closed sections"></div>
       <div class="cp-grid">
       ${/* Same order as the layer rail: purple group, Urbanization, Hydrography. */ ""}
+      ${p.ISMT != null ? group("social", "Socio-material (ISMT)", ismtVisual(p) +
+        rank("Socio-material index (ISMT)", (c) => c.props.ISMT, "", 3, "#d29bff", ["highest", "lowest"])) : ""}
       ${me ? group("hash", "Puntos críticos (invierno 2026)",
         pcVisual(p.COMUNA, me.counts, allTotal) +
         rank("Risk-weighted points per km² built", (c) => c.density, "/km²", 2, "#ff00ff")) : ""}
@@ -488,6 +533,7 @@ function comunaPanel(root) {
     const visible = (id) => map.getLayer(id) && map.getLayoutProperty(id, "visibility") !== "none";
     const anyOn = (test) => map.getLayersOrder().some((id) => test(id) && visible(id));
     const ACTIVE = {
+      "Socio-material (ISMT)": () => anyOn((id) => id.startsWith("ismt-")),
       "Puntos críticos (invierno 2026)": () => anyOn((id) => /^pc-(bajo|medio|alto|muy-alto)$/.test(id)),
       "Urbanization": () => anyOn((id) => id.startsWith("hexa-")),
       "Urbanization rate": () => anyOn((id) => id.startsWith("hexa-")),
@@ -842,6 +888,7 @@ function apply(root) {
   restoreView(root);
   comunaPanel(root);
   exclusiveViews(root);
+  exclusiveHexLayers(root);
   mapFooter(root);
   moveParamsLeft(root);
   comunaToRail(root);

@@ -3457,3 +3457,71 @@ ml-scrollytelling .story-scatter .sc-stat {
   font-size: 15px;
   color: var(--map-accent);
 }
+
+/* Findings risk charts (chapter "risk-age"): bars by mean year, causes by
+   period. Same frame as the scatter. */
+ml-scrollytelling .story-riskchart .rc-bar {
+  opacity: 0.85;
+  transition: opacity 0.15s ease;
+}
+ml-scrollytelling .story-riskchart .rc-bar:hover,
+ml-scrollytelling .story-riskchart rect[fill]:hover {
+  opacity: 1;
+  filter: brightness(1.15);
+}
+ml-scrollytelling .story-riskchart .rc-in {
+  font-size: 11px;
+  font-weight: 600;
+  fill: #0a0a0a;
+  pointer-events: none;
+}
+
+/* Findings period chapters: the line on today's risk. */
+ml-scrollytelling .story-risk {
+  border-left: 2px solid var(--map-accent);
+  padding-left: 12px;
+}
+ml-scrollytelling .story-risk b {
+  font-family: var(--font-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.85em;
+  color: var(--map-accent);
+}
+
+/* Comuna panel: socio-material (ISMT) group. */
+.cp-group[data-section="social"] { --gc: #c070ff; }
+.comuna-panel .cp-gse {
+  display: flex;
+  gap: 2px;
+  height: 18px;
+  margin: 10px 0 6px;
+}
+.comuna-panel .cp-gse i {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  min-width: 0;
+}
+.comuna-panel .cp-gse span {
+  font-size: 10px;
+  font-weight: 600;
+  color: #0a0a0a;
+  mix-blend-mode: normal;
+}
+.comuna-panel .cp-gse i:nth-child(-n+2) span { color: #f0d9ff; }
+.comuna-panel .cp-gse-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 10px;
+  color: #c4c8cc;
+}
+.comuna-panel .cp-gse-key i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+  margin-right: 4px;
+}

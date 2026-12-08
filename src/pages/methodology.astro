@@ -231,6 +231,7 @@ const H = 864;
         <li><b>Points:</b> one layer per risk level, graduated magenta from dim and small (Bajo) to bright and large with a glow (Muy Alto).</li>
         <li><b>Risk Hotspots:</b> a kernel density surface of the points (MapLibre heatmap), weighted by risk level, in the same magenta ramp.</li>
         <li><b>Comuna counts:</b> points inside each comuna's boundary, by risk level, shown in the comuna panel.</li>
+        <li><b>Hexagon counts (Findings):</b> points inside each of the 5,159 urbanization hexagons, as risk-weighted points per km² of built area, grouped by the hexagon's mean year built and by cause (collector collapse, flooded roads and underpasses, river overflow, slopes, other).</li>
       </ol>
 
       <h3>Key decisions</h3>
@@ -245,6 +246,7 @@ const H = 864;
       <ul class="m-figures">
         <li>Región Metropolitana: <b>2,320</b> points · Muy Alto 405 · Alto 790 · Medio 797 · Bajo 328.</li>
         <li>32 comunas (study area): <b>1,179</b> points · Muy Alto 189 · Alto 407 · Medio 405 · Bajo 178.</li>
+        <li>Inside the hexagons: <b>1,425</b> points. Risk-weighted per km² built by period: 2.5 (1576–1751, only 5 points) · 2.4 · <b>5.7</b> (1930–1964) · <b>5.7</b> (1965–1991) · 2.7 (1992–2024); 1.3 in hexagons built since 2010. The same peak appears with plain counts and other weights.</li>
       </ul>
 
       <h3>Sources</h3>
@@ -262,7 +264,8 @@ const H = 864;
 
       <h3>Limitations</h3>
       <ul>
-        <li>Points mark reported problem locations, not measured flood extents.</li>
+        <li>Points mark reported problem locations, not measured flood extents, and municipalities may report differently: counts vary widely between neighbouring comunas.</li>
+        <li>A collector can only collapse where there is one, so drainage-failure points partly follow the network itself.</li>
         <li><span class="todo-tag">TO FILL</span> how SENAPRED assigns risk levels.</li>
       </ul>
     </section>
@@ -308,9 +311,52 @@ const H = 864;
       </table>
     </section>
 
-    <section id="social" class="overview-section m-pending" style="--gc:#c070ff">
+    <section id="social" class="overview-section" style="--gc:#c070ff">
       <h2><span class="toc-num">05</span> Social</h2>
-      <p class="todo-block"><span class="todo-tag">TO FILL</span> Placeholder layer: data, sources and steps to come.</p>
+      <p>Who lives in each part of the city: the socio-material index (ISMT) of the households in each hexagon and comuna, used to ask "for whom" each period of growth was built and who carries its risk.</p>
+
+      <h3>Steps</h3>
+      <ol class="m-steps">
+        <li><b>Download</b> the ISMT by urban census zone (1,865 zones in the Región Metropolitana, 2017 Census) from a public ArcGIS FeatureServer, in EPSG:4326: households, mean ISMT, households in the national bottom 40%, and households by socio-economic group (ABC1, C2, C3, D, E).</li>
+        <li><b>Per hexagon:</b> each hexagon is sampled on a 7 × 7 grid of points; each point takes the census zone it falls in, weighted by that zone's households per km². The hexagon's ISMT is the mean of those points, so it is the ISMT of the households living in it rather than of the land it covers.</li>
+        <li><b>Fifths:</b> the hexagons are split into five classes city-wide, each holding a fifth of the households (breaks 0.759, 0.785, 0.815 and 0.871). Map layer: one per fifth, poorest brightest.</li>
+        <li><b>Per comuna:</b> the household-weighted ISMT of its census zones, the share of its households in the national bottom 40%, and its households by group, shown in the comuna panel.</li>
+        <li><b>Risk by ISMT:</b> risk-weighted puntos críticos per km² built (as in section 03), grouped by ISMT third within each growth period, so the age of the city and the wealth of its residents are compared separately (Findings, "Who lives with the risk").</li>
+      </ol>
+
+      <h3>Key decisions</h3>
+      <ul class="m-decisions">
+        <li><b>Households, not area.</b> A census zone's ISMT describes its households; weighting by household density keeps large, sparsely lived-in zones (industry, open land) from dominating a hexagon.</li>
+        <li><b>Hexagons with no households have no ISMT</b> (1,137 of 5,159: industry, the airport, open land) and are left out of the map and of the ISMT comparisons.</li>
+        <li><b>Classes by households, city-wide.</b> Fifths and thirds hold equal numbers of households across the whole city, so "poorest third" means the same thing in every period.</li>
+        <li><b>Off at start,</b> so the opening map focuses on urbanization and water.</li>
+      </ul>
+
+      <h3>Key figures</h3>
+      <ul class="m-figures">
+        <li>Hexagons with households: <b>4,022</b> of 5,159; they hold 1,364 of the 1,425 puntos críticos inside hexagons.</li>
+        <li>Comunas: ISMT from <b>0.74</b> (La Pintana, 71% of households in the national bottom 40%) to <b>0.90</b> (Vitacura, 6%).</li>
+        <li>Risk-weighted puntos críticos per km² built, poorest / richest third: 1930–1964 <b>8.4 / 1.9</b>; 1965–1991 <b>7.4 / 2.7</b>; 1992–2024 <b>5.2 / 2.1</b>.</li>
+      </ul>
+
+      <h3>Sources</h3>
+      <table class="m-sources">
+        <thead><tr><th>Data</th><th>Source</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Índice Socio-Material Territorial (ISMT)</td>
+            <td>Observatorio de Ciudades UC, from the 2017 Census (INE); served as layer 10 of the ArcGIS FeatureServer <code>services9.arcgis.com/kKJR3Qt68ohAWuet/ArcGIS/rest/services/Capas_Base_Grupo_Compensación/FeatureServer/10</code>, accessed 7 December 2026.</td>
+            <td><span class="todo-tag">TO FILL</span> original OCUC reference and year, and the source of the socio-economic group (GSE) counts in the same layer.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Limitations</h3>
+      <ul>
+        <li>Census zones are coarser than hexagons: each hexagon gets the average household of its zones, not its own.</li>
+        <li>The ISMT is from 2017; areas built or changed since then may not be represented.</li>
+        <li>Puntos críticos lie on streets and underpasses used by people from neighbouring areas, not only by the households in the same hexagon.</li>
+      </ul>
     </section>
 
     <section id="criticos-placeholder" class="overview-section m-pending" style="--gc:#ffa31a">

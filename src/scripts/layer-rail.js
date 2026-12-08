@@ -23,6 +23,14 @@ const PERIODS = [
   [Infinity, "#ffff00"],
 ];
 const periodColor = (y) => PERIODS.find(([max]) => y < max)[1];
+// ISMT fifths (1 = poorest), as the ismt-q* layers in src/maps/full-page.yaml.
+const ISMT_FIFTHS = [
+  ["Poorest fifth", "#f0d9ff"],
+  ["Second", "#d29bff"],
+  ["Middle", "#b05cf0"],
+  ["Fourth", "#7a1fbf"],
+  ["Richest fifth", "#45106b"],
+];
 
 // The cards for each map, top to bottom. `layers` are map layer ids (a
 // function for layers found by name); `draw` says what to draw and how.
@@ -47,7 +55,14 @@ const STACK = [
   // placeholder group has its own sub-layer cards ("Layer 1"...),
   // stacked closer together like Hydrography's two cards. To make one real,
   // give it a name, `layers` (map layer ids) and a `draw` like the others.
-  ...placeholderGroup("social", 3, "#9b00e8", "#b84dff"),
+  // Socio-material index (ISMT, 2017 Census) per hexagon, by fifth city-wide:
+  // a pill per fifth, poorest brightest, as the map layers ismt-q1...q5.
+  {
+    label: "Socio-material (ISMT)", swatch: ["#45106b", "#f0d9ff"], section: "social",
+    parts: ISMT_FIFTHS.map(([label, color], i) => ({
+      label, color, layers: [`ismt-q${i + 1}`], drawLayer: `ismt-q${i + 1}`, where: (p) => p.ISMT_q === i + 1, width: 0.5,
+    })),
+  },
   ...placeholderGroup("criticos", 1, "#ffa31a", "#ffa31a"),
   // Puntos críticos de invierno (SENAPRED 2026), in the purple group: graduated
   // magenta by nivel de riesgo, a pill per level. Same colours as the map.

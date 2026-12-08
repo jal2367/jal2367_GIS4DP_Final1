@@ -175,6 +175,11 @@ sources:
   hexa_clip:
     type: geojson
     url: "/data/Hexa_clip.geojson"
+  # Hexagons with households and their ISMT (see the ismt-q* layers): its
+  # own copy, so switching the ISMT layers on does not reload hexa.
+  hexa_ismt:
+    type: geojson
+    url: "/data/Hexa_ismt.geojson"
   hexa_sized:
     type: geojson
     url: "/data/Hexa_sized.geojson"
@@ -401,6 +406,77 @@ layers:
       line-color: ["step", ["get", "Year_Mean"], "#9b00e8", 1751.45, "#ff00ff", 1929.15, "#ff4d94", 1964.15, "#ffa31a", 1991.15, "#ffff00"]
       line-width: ["interpolate", ["linear"], ["zoom"], 10, 0.6, 14, 1.6]
       line-opacity: 0.95
+    legend: false
+
+  # Socio-material index (ISMT, Observatorio de Ciudades UC, from the 2017
+  # Census, by urban census zone; layer 10 of the ArcGIS FeatureServer
+  # Capas_Base_Grupo_Compensación). Each hexagon holds the household-weighted
+  # ISMT of the zones it covers (ISMT, 0-1, higher = better material
+  # conditions), its fifth city-wide (ISMT_q: 1 = poorest ... 5 = richest,
+  # household-weighted breaks 0.759 / 0.785 / 0.815 / 0.871) and the share of
+  # its households in the national bottom 40% (Bottom40). Hexagons with no
+  # households (industry, airport, open land) have none and are not drawn.
+  # One layer per fifth, so the rail's "Socio-material (ISMT)" card has a pill
+  # for each (src/scripts/layer-rail.js); poorest brightest. Off when the page
+  # opens.
+  - id: ismt-q1
+    type: fill
+    source: hexa_ismt
+    filter: ["==", ["get", "ISMT_q"], 1]   # poorest fifth
+    layout:
+      visibility: none
+    paint:
+      fill-color: "#f0d9ff"
+      fill-opacity: 0.8
+      fill-outline-color: "#0a0a0a"
+    legend: false
+
+  - id: ismt-q2
+    type: fill
+    source: hexa_ismt
+    filter: ["==", ["get", "ISMT_q"], 2]   # second fifth
+    layout:
+      visibility: none
+    paint:
+      fill-color: "#d29bff"
+      fill-opacity: 0.8
+      fill-outline-color: "#0a0a0a"
+    legend: false
+
+  - id: ismt-q3
+    type: fill
+    source: hexa_ismt
+    filter: ["==", ["get", "ISMT_q"], 3]   # middle fifth
+    layout:
+      visibility: none
+    paint:
+      fill-color: "#b05cf0"
+      fill-opacity: 0.8
+      fill-outline-color: "#0a0a0a"
+    legend: false
+
+  - id: ismt-q4
+    type: fill
+    source: hexa_ismt
+    filter: ["==", ["get", "ISMT_q"], 4]   # fourth fifth
+    layout:
+      visibility: none
+    paint:
+      fill-color: "#7a1fbf"
+      fill-opacity: 0.8
+      fill-outline-color: "#0a0a0a"
+    legend: false
+
+  - id: ismt-q5
+    type: fill
+    source: hexa_ismt
+    filter: ["==", ["get", "ISMT_q"], 5]   # richest fifth
+    layout:
+      visibility: none
+    paint:
+      fill-color: "#45106b"
+      fill-opacity: 0.8
+      fill-outline-color: "#0a0a0a"
     legend: false
 
   # Invisible comuna areas that make each comuna clickable: a click opens the
