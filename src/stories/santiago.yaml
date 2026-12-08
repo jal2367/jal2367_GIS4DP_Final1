@@ -565,14 +565,14 @@ chapters:
       <h3>Why now</h3>
       <p>As temperatures climb, extreme El Niño events are projected to become more
       frequent (Cai et al. 2021), making rainfall in the central valley
-      increasingly irregular (McPhee et al. 2014). With the World Meteorological
-      Organization warning that the 2026 El Niño could be one of the most intense
-      since 1950 (WMO 2026), this year's storms may be a preview rather than an
-      exception.</p>
+      increasingly irregular (McPhee et al. 2014). The World Meteorological
+      Organization now calls the 2026 El Niño the strongest since modern records
+      began in 1950, and expects it to last into 2027 (WMO 2026): this year's
+      storms may be a preview rather than an exception.</p>
       <h3>This project</h3>
       <p>Santiago's growth and its relationship with the Mapocho are well
-      documented (Sánchez 2009; Biskupovic 2019), as are hydrological risk and
-      social vulnerability in the urban periphery (Ebert et al. 2009). Less studied
+      documented (Sánchez 2009; Biskupovic 2019), as is the way urban expansion
+      has raised its flood hazard (Ebert et al. 2009, 2010). Less studied
       is how risk varies with the age of the built city. This project dates
       Santiago's built area hexagon by hexagon, groups it into five periods of
       growth, and lays over it the storm collector network, the puntos críticos
@@ -607,9 +607,14 @@ chapters:
       reach the valley through esteros (streams) and quebradas (ravines, dashed)
       that come down the piedmont. Today's city, faint underneath, has grown over
       much of this network.</p>
-      <p>[Describe the basin's water: where it floods, how the rivers were
-      channelled, and which parts of the city sit on the floodplain or below the
-      quebradas. Source of the hydrography layer: TO FILL.]</p>
+      <p>The Mapocho flooded the young city again and again until it was walled by
+      the tajamares (from 1792) and channelled (1888–1891) (Sánchez 2009; Memoria
+      Chilena n.d.-a); its old southern arm, La Cañada, became the Alameda, and the
+      Zanjón de la Aguada, a natural channel across the south, still carries much of
+      its storm water. The historic centre sits on the Mapocho's floodplain; the
+      newest city climbs the piedmont to the east, below quebradas whose watersheds
+      it has urbanized (Romero and Vásquez 2005), and spreads over the plains to the
+      west and south, towards where the Mapocho meets the Maipo.</p>
     center: [-70.62, -33.50]
     zoom: 9.3
     pitch: 55
@@ -626,8 +631,9 @@ chapters:
   - id: elnino
     title: El Niño 2026
     description: >-
-      <p>2026 is an El Niño year. The World Meteorological Organization warned
-      it could be one of the most intense since 1950 (WMO 2026), and as the
+      <p>2026 is an El Niño year. By December the World Meteorological
+      Organization was calling it the strongest since modern records began in
+      1950 (WMO 2026), and as the
       atmosphere warms, extreme El Niño events are projected to become more
       frequent, bringing increasingly variable rainfall (Cai et al. 2021). In
       central Chile, El Niño years tend to bring more winter rain.</p>
@@ -661,8 +667,16 @@ chapters:
       the slopes of the piedmont (Las Condes), and the drains, missing in Maipú,
       collapsed under the consolidated city in Ñuñoa. Talagante lies beyond the
       32 comunas studied in detail here; it is marked for the river.</p>
-      <p>[Write about the 2026 events: who lives in these places, and what the
-      storms revealed about how they were built.]</p>
+      <p>The places differ in who lives there and when they were built. Ñuñoa is
+      mostly mid-century city (mean year built 1944) and among the richer comunas
+      (socio-material index 0.88; 12% of households in the poorest 40%); its
+      collectors gave way under consolidated streets. Las Condes is richer still
+      (0.89; 8%), and the debris flow came from the quebrada above its newest edge.
+      Maipú, built mostly after 1980 (mean year 1990), sits in the middle (0.81;
+      36%) and flooded where it had no collectors. At Talagante, the river reached a
+      campamento in its own bed and a housing estate delivered less than a year
+      before. The rest of this story asks which of these failures the city as a
+      whole repeats, and where.</p>
     center: [-70.71, -33.53]
     zoom: 9.7
     pitch: 45
@@ -676,30 +690,63 @@ chapters:
       hide: [story-pc-density, story-growth, story-growth-line, story-highlight, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-comuna-names]
 
   - id: period-1
-    title: 1576–1751
+    title: 1576–1751 · The colonial grid
     description: >-
       <p>The oldest city: 12 hexagons in the historic centre, in the comunas of
-      Santiago and Recoleta (outlined in white). Since the city's founding in
-      1541 the Mapocho has repeatedly overflowed its banks; for centuries residents
-      built walls and channels to live alongside it, and each flood left lessons
-      slowly written into the form of the city (Ramón 2018; Sánchez 2009).</p>
-      <p class="story-risk"><b>Risk today.</b> Only 5 puntos críticos fall in these 12 hexagons: 2.5 risk-weighted
-      points per km² built.</p>
-      <p>[Write about this period: what the colonial town looked like and how
-      it handled the river.]</p>
+      Santiago and Recoleta (outlined in white). The dates come from the built area
+      itself, the oldest of it from 1576, but the grid they cover is the one laid
+      out at the city's founding in 1541.</p>
+      <p>For its first two centuries, Santiago grew slowly as a small colonial
+      capital. Founded in 1541, it followed the Spanish grid plan, organized around
+      a central plaza with the main religious and administrative buildings (Socolow
+      and Johnson 1981). This model was later codified in Philip II's 1573
+      ordinances and the 1680 Recopilación de Leyes de Indias, which prescribed a
+      grid layout and the allocation of house lots and agricultural land to new
+      residents (Navarro García 1994). Unlike mining cities such as Potosí, whose
+      populations rose and fell with the extraction of precious metals, Santiago's
+      growth was driven by its political and strategic role (Socolow and Johnson
+      1981). As the Arauco War made the south unsafe, settlers moved to the Central
+      Valley, and Santiago became the colony's administrative capital, with an
+      economy based on agriculture and services for landowning elites (Ramón 2018).
+      After the Araucanian uprising of 1598–1602, Chile remained largely rural, with
+      only a handful of surviving towns (Navarro García 1994), and Santiago's role
+      as the center of colonial life was reinforced. Infrastructure was limited to
+      irrigation channels (acequias) and early defenses against the Mapocho River,
+      whose repeated floods damaged the young city again and again (Ramón 2018;
+      Sánchez 2009).</p>
+      <p class="story-risk"><b>Risk today.</b> Only 5 puntos críticos fall in these
+      12 hexagons: 2.5 risk-weighted points per km² built, among the lowest in the
+      city. The grid the floods shaped for two centuries is one of the safest parts
+      of today's Santiago.</p>
       <p class="story-maps-head">Historic maps</p>
-      <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1552.jpg" alt="Mapa de Santiago en 1552" loading="lazy">
-      <figcaption>Mapa de Santiago en 1552 · Wikimedia Commons, public domain
-      [TO FILL: source link]</figcaption></figure>
-      <p>[Write about Santiago a decade after its founding (1541): the grid of blocks laid out by Pedro de Valdivia between the Mapocho river and Santa Lucía hill.]</p>
-      <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1600-1610.jpg" alt="Carte de 1600–1610" loading="lazy">
-      <figcaption>Carte de 1600–1610 · Wikimedia Commons, public domain
-      [TO FILL: source link]</figcaption></figure>
-      <p>[Write about the colonial town around 1600: what the map shows of the grid, the river and the surrounding fields.]</p>
-      <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1646.jpg" alt="Santiago de Chile, 1646" loading="lazy">
-      <figcaption>Santiago de Chile, 1646 · Wikimedia Commons, public domain
-      [TO FILL: source link]</figcaption></figure>
-      <p>[Write about Santiago in 1646.]</p>
+      <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1552.jpg" alt="Santiago en 1552" loading="lazy">
+      <figcaption>Santiago en 1552, drawn around 1900 after a sketch by Tomás Thayer
+      Ojeda · Biblioteca Nacional de Chile, via <a
+      href="https://commons.wikimedia.org/wiki/File:Mapa_Santiago_en_1552.jpg">Wikimedia
+      Commons</a>, public domain</figcaption></figure>
+      <p>Eleven years after the founding, the grid is mostly empty: a few blocks
+      around the Plaza Mayor are granted to Pedro de Valdivia and his captains, the
+      rest are only drawn. The Mapocho runs in braided channels along the north
+      edge, and Santa Lucía hill marks the east.</p>
+      <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1600-1610.jpg" alt="Plano de Santiago de Chile hacia 1600, an illustrated reconstruction" loading="lazy">
+      <figcaption>Plano de Santiago de Chile hacia 1600, a modern illustrated
+      reconstruction · Jobjoby, <a
+      href="https://commons.wikimedia.org/wiki/File:Carte_de_1600_-_1610.jpg">Wikimedia
+      Commons</a>, CC BY-SA 3.0</figcaption></figure>
+      <p>Around 1600 the blocks have filled with houses and orchards, each solar
+      watered by acequias drawn from the river. The town sits between two arms of
+      water: the Mapocho to the north and, to the south, La Cañada, a dry branch of
+      the river that filled in floods.</p>
+      <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1646.jpg" alt="Prospectiva y planta de la ciudad de Santiago, 1646" loading="lazy">
+      <figcaption>Prospectiva y planta de la ciudad de Santiago, from Alonso de
+      Ovalle's Histórica relación del Reyno de Chile (Rome, 1646) · Memoria Chilena,
+      via <a
+      href="https://commons.wikimedia.org/wiki/File:Santiago_Chile-Alonso_de_Ovalle.jpg">Wikimedia
+      Commons</a>, public domain</figcaption></figure>
+      <p>The Jesuit Alonso de Ovalle drew a city larger and more regular than it
+      was, but the frame is right: the grid of churches and convents between the
+      Mapocho and La Cañada, and across the river La Chimba, the first suburb. The
+      same two watercourses still bound the oldest hexagons.</p>
     center: [-70.640, -33.440]
     zoom: 12.8
     pitch: 60
@@ -710,31 +757,68 @@ chapters:
       hide: [story-growth, story-growth-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
 
   - id: period-2
-    title: 1752–1929
+    title: 1752–1929 · Capital of the republic
     description: >-
-      <p>[Write about this period: 236 hexagons spreading around the
-      centre.]</p>
-      <p class="story-risk"><b>Risk today.</b> 2.4 risk-weighted puntos críticos per km² built, among the lowest in
-      the city. Nearly all are drainage failures: collapsed storm collectors (49%) and flooded
-      roads and underpasses (43%). Rich and poor alike: 2.3 in the poorest third of
-      households, 2.1 in the richest.</p>
+      <p>236 hexagons spreading around the centre, across the Mapocho into Recoleta
+      and Independencia and south and west of the old grid.</p>
+      <p>During this period, Santiago transformed from a colonial town into the
+      capital of an independent republic. In the late colonial period, major works
+      began to tame the Mapocho: after the great flood of 1783, the stone tajamares,
+      walls built to contain the river, were raised along its south bank from 1792
+      (Sánchez 2009; Memoria Chilena n.d.-a). After independence (1810–1818), the
+      city grew as the political and economic center of the new nation, fueled in
+      the late nineteenth century by revenue from the nitrate boom (Ramón 2018).
+      Planning took shape under intendant Benjamín Vicuña Mackenna (1872–1875),
+      whose transformation plan proposed a ring road, the Camino de Cintura, to
+      define the city's limits, built in part between 1894 and 1915 (Munizaga 1980;
+      Memoria Chilena n.d.-b). The Mapocho was channelled between 1888 and 1891,
+      paid for by the nitrate revenue (Sánchez 2009; Memoria Chilena n.d.-a), and
+      rapid in-migration crowded workers into conventillos, prompting the first
+      national housing legislation, the 1906 Worker Housing Law (Ley de Habitaciones
+      Obreras) (Munizaga 1980).</p>
+      <p class="story-risk"><b>Risk today.</b> 2.4 risk-weighted puntos críticos per
+      km² built, among the lowest in the city. Nearly all are drainage failures:
+      collapsed storm collectors (49%) and flooded roads and underpasses (43%). Rich
+      and poor alike: 2.3 in the poorest third of households, 2.1 in the richest.
+      The city that walled and then channelled its river is, today, little more at
+      risk than the colonial grid.</p>
       <p class="story-maps-head">Historic maps</p>
-      <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1831.jpg" alt="Plano de Santiago (1831)" loading="lazy">
-      <figcaption>Plano de Santiago (1831) · Wikimedia Commons, public domain
-      [TO FILL: source link]</figcaption></figure>
-      <p>[Write about the city after independence, around 1831.]</p>
-      <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1871.jpg" alt="Plano topográfico de Santiago, 1871" loading="lazy">
-      <figcaption>Plano topográfico de Santiago, 1871 · Wikimedia Commons, public domain
-      [TO FILL: source link]</figcaption></figure>
-      <p>[Write about Santiago in 1871: the city of Vicuña Mackenna's transformation plan.]</p>
-      <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1895.jpg" alt="Plano de Santiago, por Nicolás Boloña, 1895" loading="lazy">
-      <figcaption>Plano de Santiago, por Nicolás Boloña, 1895 · Wikimedia Commons, public domain
-      [TO FILL: source link]</figcaption></figure>
-      <p>[Write about Santiago in 1895.]</p>
-      <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1929.jpg" alt="Santiago, 1929" loading="lazy">
-      <figcaption>Santiago, 1929 · Wikimedia Commons, public domain
-      [TO FILL: source link]</figcaption></figure>
-      <p>[Write about Santiago in 1929, on the eve of its fastest growth.]</p>
+      <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1831.jpg" alt="Plano de Santiago, 1831" loading="lazy">
+      <figcaption>Plano de Santiago, 1831, from Claudio Gay's Historia física y
+      política de Chile (atlas lithographed in Paris) · <a
+      href="https://commons.wikimedia.org/wiki/File:Plano_de_Santiago_(1831).jpg">Wikimedia
+      Commons</a>, public domain</figcaption></figure>
+      <p>Twenty years after independence the city is still almost the colonial one.
+      The tajamares line the south bank of the Mapocho, the Puente de Cal y Canto
+      crosses to La Chimba, and La Cañada has become the Alameda, a tree-lined
+      avenue on the old riverbed. Beyond it, fields.</p>
+      <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1871.jpg" alt="Plano topográfico de la ciudad de Santiago de Chile, 1871" loading="lazy">
+      <figcaption>Plano topográfico de la ciudad de Santiago de Chile, 1871,
+      engraved by Erhard, Paris · archivovisual.cl, via <a
+      href="https://commons.wikimedia.org/wiki/File:Plano_topografico_de_Santiago.jpg">Wikimedia
+      Commons</a>, public domain</figcaption></figure>
+      <p>On the eve of Vicuña Mackenna's plan, the grid has pushed west to the
+      Quinta Normal and south past the Alameda de las Delicias to the Campo de
+      Marte. The Mapocho still spreads in braided channels and islands between the
+      tajamares: it would be twenty more years before it was channelled.</p>
+      <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1895.jpg" alt="Plano de Santiago, 1895, by Nicanor Boloña" loading="lazy">
+      <figcaption>Plano de Santiago, 1895, completed and published by Nicanor Boloña
+      · Memoria Chilena, via <a
+      href="https://commons.wikimedia.org/wiki/File:Plano_de_Santiago,_por_Nicol%C3%A1s_Boloña.jpg">Wikimedia
+      Commons</a>, public domain</figcaption></figure>
+      <p>Two decades on, the river runs in a straight canal ("Canal del Río
+      Mapocho"), and the avenues of the Camino de Cintura frame the city to the
+      south, east and west, with the transformation plan's new streets marked as
+      approved and partly built. Railways, tramways, the Parque Cousiño and the Club
+      Hípico fill the south, up to the Zanjón de la Aguada.</p>
+      <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1929.jpg" alt="Santiago, 1929, at 1:250,000" loading="lazy">
+      <figcaption>Santiago, 1929, at 1:250,000 · Touring Club Italiano, via <a
+      href="https://commons.wikimedia.org/wiki/File:Santiago1929.jpg">Wikimedia
+      Commons</a> (David Rumsey Map Collection), public domain</figcaption></figure>
+      <p>By 1929 the built city has passed the Cintura into Providencia, Ñuñoa and
+      San Miguel. Around it, still villages and farms: Renca, Conchalí, Lo Ovalle,
+      Las Barrancas, Macul, Maipú, crossed by canals and the Zanjón de la Aguada.
+      This is the ground the next sixty years would cover.</p>
     center: [-70.653, -33.460]
     zoom: 12
     pitch: 60
@@ -745,16 +829,30 @@ chapters:
       hide: [story-growth, story-growth-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
 
   - id: period-3
-    title: 1930–1964
+    title: 1930–1964 · The city of migrants
     description: >-
-      <p>705 hexagons: the city growing outward in every direction. Throughout the
-      twentieth century Santiago grew at an unprecedented pace, and each period of
-      its growth followed a different logic, shaped by the political and
-      institutional realities of its time (Ramón 2018; Munizaga 1980).</p>
-      <p class="story-risk"><b>Risk today.</b> 5.7 risk-weighted puntos críticos per km² built, more than twice the
-      older city, and half of them Alto or Muy Alto. Nearly all are drainage failures:
-      collapsed storm collectors (45%) and flooded roads and underpasses (44%). Its poorest third reaches 8.4; its richest, 1.9.</p>
-      <p>[Write about this period: who built here, how, and for whom.]</p>
+      <p>705 hexagons: the city growing outward in every direction, over the
+      villages and farms of the 1929 map. Throughout the twentieth century Santiago
+      grew at an unprecedented pace, and each period of its growth followed a
+      different logic, shaped by the political and institutional realities of its
+      time (Ramón 2018; Munizaga 1980).</p>
+      <p>The collapse of the nitrate economy and the Great Depression pushed large
+      numbers of rural workers toward Santiago, beginning a period of rapid
+      population growth (Ramón 2018). Governments turned to state-led
+      industrialization, led from 1939 by the new development corporation, CORFO,
+      and much of it concentrated in the capital. Housing failed to keep pace, and
+      informal settlements (poblaciones callampa) spread across the city's edges
+      (Ramón 2018). The state responded by building planning and housing
+      institutions, including the Housing Corporation (CORVI, 1953) and the first
+      metropolitan plan, the Plan Regulador Intercomunal de Santiago (PRIS) in 1960
+      (Munizaga 1980; Eliash 2020). Growth began to clearly outpace infrastructure,
+      as the city expanded over agricultural land to the south and west.</p>
+      <p class="story-risk"><b>Risk today.</b> 5.7 risk-weighted puntos críticos per
+      km² built, more than twice the older city, and half of them Alto or Muy Alto.
+      Nearly all are drainage failures: collapsed storm collectors (45%) and flooded
+      roads and underpasses (44%). Its poorest third reaches 8.4, the highest of any
+      group in the city; its richest, 1.9. The city built fast for the migrants is
+      where the drains fail most.</p>
     center: [-70.643, -33.481]
     zoom: 11
     pitch: 55
@@ -765,13 +863,28 @@ chapters:
       hide: [story-growth, story-growth-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
 
   - id: period-4
-    title: 1965–1991
+    title: 1965–1991 · Reform, then the market
     description: >-
-      <p>[Write about this period: 1,055 hexagons filling in the outer
-      comunas.]</p>
-      <p class="story-risk"><b>Risk today.</b> 5.7 risk-weighted puntos críticos per km² built, as high as the
-      period before, and with the same drainage failures (45% collectors, 44% roads and
-      underpasses). Poorest third 7.4, richest 2.7.</p>
+      <p>1,055 hexagons filling in the outer comunas, to the south, west and north,
+      and up the slopes of Las Condes and Vitacura to the east.</p>
+      <p>This period spans two opposing models of urban development. Under the Frei
+      Montalva and Allende governments, the state expanded its role in housing
+      through the newly created Ministry of Housing and Urbanism (MINVU, 1965) and
+      programs such as Operación Sitio, while organized land occupations (tomas)
+      created new neighborhoods on the periphery (Eliash 2020). After the 1973 coup
+      (Steenland 1974), the military dictatorship reversed course. The 1979 National
+      Urban Development Policy declared that urban land was not scarce and removed
+      the urban limit, letting the market drive the city's expansion (Kusnetzoff
+      1987; Navarrete-Hernandez and Toro 2019). Residents of campamentos in
+      wealthier comunas were relocated to the southern and western periphery
+      (Kusnetzoff 1987), and housing policy shifted to demand-side subsidies
+      (Gilbert 2002; Richards 1995). Together, these policies laid the foundations
+      of Santiago's residential segregation (Sabatini 2006) and reflected the
+      broader neoliberal turn of the period (Harvey 2007; Taylor 2002).</p>
+      <p class="story-risk"><b>Risk today.</b> 5.7 risk-weighted puntos críticos per
+      km² built, as high as the period before, and with the same drainage failures
+      (45% collectors, 44% roads and underpasses). Poorest third 7.4, richest 2.7:
+      the segregation these decades built shows in the risk.</p>
     center: [-70.70, -33.47]
     zoom: 10.6
     pitch: 50
@@ -782,18 +895,30 @@ chapters:
       hide: [story-growth, story-growth-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
 
   - id: period-5
-    title: 1992–2024
+    title: 1992–2024 · The subsidy city
     description: >-
       <p>The newest city: 3,151 hexagons, the most of any period. On the slopes of
       the Andean piedmont and the flat plains of the periphery, neighbourhoods
       emerged in a matter of decades, without the centuries the historic centre had
       to learn to live with water.</p>
-      <p class="story-risk"><b>Risk today.</b> 2.7 risk-weighted puntos críticos per km² built, half the mid-century
-      city, and only 1.3 in the hexagons built since 2010. The kind of risk changes: river
-      overflow makes up 23% of the points here (5% or less before), and on the slopes beyond
-      the hexagons debris flows and slides take over. Poorest third 5.2, richest 2.0.</p>
-      <p>[Write about this period: how the periphery was built (housing policy,
-      private development) and where.]</p>
+      <p>After the return to democracy in 1990, the subsidy model continued, and
+      governments reduced the housing deficit by building large social housing
+      projects on cheap land in the periphery (Posner 2012; Navarrete-Hernandez and
+      Toro 2019). The 1994 Santiago Metropolitan Regulatory Plan (PRMS) reintroduced
+      an urban limit, but expansion continued into the Andean piedmont and the rural
+      periphery, often beyond the limit itself (Silva and Vergara-Perucich 2021;
+      Schuster-Olbrich et al. 2024a, 2024b). Urbanization of the piedmont
+      transformed its watersheds (Romero and Vásquez 2005) and, together with the
+      sealing of permeable surfaces, increased flood hazard across the city (Ebert
+      et al. 2009, 2010). Real estate production and transport infrastructure
+      continued to reshape the city (Lukas and López-Morales 2018), while recent
+      years have brought high-rise growth in central comunas (Vergara-Perucich 2021)
+      and the return of informal settlements (Pérez 2022).</p>
+      <p class="story-risk"><b>Risk today.</b> 2.7 risk-weighted puntos críticos per
+      km² built, half the mid-century city, and only 1.3 in the hexagons built since
+      2010. The kind of risk changes: river overflow makes up 23% of the points here
+      (5% or less before), and on the slopes beyond the hexagons debris flows and
+      slides take over. Poorest third 5.2, richest 2.0.</p>
     center: [-70.70, -33.47]
     zoom: 10.4
     pitch: 50
@@ -819,11 +944,15 @@ chapters:
       built), San Miguel (3.6), Lo Prado, Pedro Aguirre Cerda and Conchalí (3.5).
       The sparsest are on the edge of the city: Lo Barnechea (0.3), Pudahuel
       (0.8) and La Pintana (1.0).</p>
-      <p>The layer is the network recorded by the Dirección de Obras Hidráulicas;
-      drainage built by developers inside new housing estates may not be in it
-      [TO VERIFY], so the newest comunas may look more thinly drained than they are.</p>
-      <p>[Describe the network: how it was built, and what it means for a comuna
-      to have little of it.]</p>
+      <p>Since 1997, Chile's storm-water law (Ley 19.525) splits the system in two:
+      the Ministry of Public Works, through the Dirección de Obras Hidráulicas,
+      plans, builds and maintains the primary network, and the Ministry of Housing,
+      through its SERVIU offices, the secondary network of smaller drains (Ley
+      19.525 1997). The layer here is the Dirección de Obras Hidráulicas' network,
+      so the secondary drains, including those built with new housing estates, are
+      mostly not in it, and the newest comunas may look more thinly drained than
+      they are. Little collector means that where the secondary drains are missing
+      or overwhelmed, the streets themselves carry the water.</p>
     center: [-70.66, -33.47]
     zoom: 10.3
     pitch: 35
@@ -861,8 +990,12 @@ chapters:
       late start leaves fewer years to divide by). And less collector does not
       mean more puntos críticos: across the 32 comunas, collector density and
       the density of risk are unrelated (r = 0.00). The next stops show why.</p>
-      <p>[Interpret the plot: why the network lags in the fast-built comunas
-      (planning, who built them and for whom).]</p>
+      <p>The fast-built comunas are those that grew after the 1979 policy removed
+      the urban limit and housing moved to subsidies (Kusnetzoff 1987;
+      Navarrete-Hernandez and Toro 2019): social housing on cheap land in La Pintana
+      and Quilicura, gated estates in Lo Barnechea. Their drainage was left largely
+      to the secondary network and to the developers, outside the primary collectors
+      mapped here.</p>
     center: [-70.66, -33.47]
     zoom: 10.3
     pitch: 35
@@ -890,8 +1023,7 @@ chapters:
       La Cisterna, San Ramón, Lo Prado, Cerro Navia and Estación Central, in the
       ring between the historic centre and the newest periphery. They are few in
       Santiago and Providencia, and few across most of the newest city, though
-      the piedmont of Lo Barnechea has many, mostly outside its built area.
-      [Describe where the density concentrates on the map.]</p>
+      the piedmont of Lo Barnechea has many, mostly outside its built area.</p>
     center: [-70.66, -33.47]
     zoom: 10.3
     pitch: 35
@@ -988,18 +1120,21 @@ chapters:
       <p>Four readings, not exclusive:</p>
       <ul>
       <li><b>Built for whom.</b> The poorer mid-century city was built fast and
-      cheaply for the families arriving in Santiago, often by the state or by its
-      residents themselves [TO VERIFY: sources on mid-century housing programmes
-      and poblaciones], and it is still home to the city's poorer households
-      (ISMT, 2017).</li>
+      cheaply for the families arriving in Santiago, by the state's housing
+      programmes, by tomas and by its residents themselves (Ramón 2018; Eliash
+      2020), and the relocations of the 1980s added to it (Kusnetzoff 1987). It is
+      still home to the city's poorer households (Observatorio de Ciudades UC
+      2019).</li>
       <li><b>Ageing drainage.</b> That city was built with drainage sized for a
-      smaller and less paved Santiago, and it is now decades old. [TO VERIFY:
-      sources on the age and design of the network.]</li>
-      <li><b>New rules for the new city.</b> Since 1997, Chile's storm-water law
-      (Ley 19.525) has made new urbanizations responsible for their own rainwater
-      [TO VERIFY], which could explain why the newest hexagons have few drainage
-      failures, and why a collector map that may leave out developers' networks
-      makes them look thinly drained.</li>
+      smaller and less paved Santiago, and it is now decades old, while paving
+      across the city has increased the water that reaches it (Ebert et al. 2009,
+      2010).</li>
+      <li><b>New rules for the new city.</b> Since 1997, the storm-water law
+      (Ley 19.525) has given the secondary drains to the Ministry of Housing,
+      and new urbanizations have had to solve their own rainwater under the
+      Ministry's design rules, which could explain why the newest hexagons have few drainage
+      failures, and why a collector map of the primary network alone makes them
+      look thinly drained.</li>
       <li><b>What gets reported.</b> The puntos críticos are reported points, and a
       collector can only collapse where there is one: comunas with denser networks
       report a larger share of collector failures (r = 0.60), and neighbouring
@@ -1017,9 +1152,13 @@ chapters:
       follows how, when and for whom each part of the city was built (Lefebvre
       1991; Wisner et al. 2004): not the newest city, but the city built fast for
       the many, with drains that no longer hold.</p>
-      <p>[Interpret this: what in the poorer 1930–1991 city (infrastructure,
-      housing, maintenance) concentrates the risk, and how its residents
-      experienced the storms of 2026.]</p>
+      <p>The storms that made the news in 2026 fell on Ñuñoa, Las Condes, Maipú and
+      Talagante. The puntos críticos point elsewhere too: to the ring of mid-century
+      poblaciones in Recoleta, La Cisterna, San Ramón, Lo Prado and Cerro Navia,
+      places the state lists in advance because they are known to flood. There the
+      risk is not a headline but a winter routine, carried by the households with
+      the least to absorb it. Lowering it means maintaining and rebuilding the
+      drains of the mid-century city, not only planning the newest one.</p>
       <h3>Limits</h3>
       <p>The puntos críticos are a list of reported points, not measured flooding,
       and reporting may differ between municipalities; the collector layer may miss
@@ -1030,7 +1169,8 @@ chapters:
       gets the average household of its zones, and the points lie on streets used
       by more than the households around them; the risk weights are a choice,
       though the same peaks appear with plain counts and other weights; and
-      correlation is not cause. [Add others.]</p>
+      each hexagon is dated by the area-weighted mean year of its built area, so
+      hexagons that mix ages are averaged; and correlation is not cause.</p>
       <p>Open the Explore map to look at each hexagon, comuna and punto crítico
       yourself.</p>
       <h3>References</h3>
@@ -1039,24 +1179,46 @@ chapters:
       <li>ABC Color. 2026. "Vídeo: un violento aluvión deja daños y anega zonas urbanas tras intensas lluvias en Chile." 9 October. <a href="https://www.abc.com.py/internacionales/2026/10/09/tragedia-en-santiago-un-violento-aluvion-deja-danos-y-anega-zonas-urbanas-tras-intensas-lluvias/">abc.com.py</a></li>
       <li>BioBioChile. 2026a. "Orrego llama a evacuar sectores de Talagante por crecida del río Mapocho: villa se inundó por completo." 17 July. <a href="https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2026/07/17/orrego-llama-a-evacuar-sectores-de-talagante-por-crecida-del-rio-mapocho-villa-se-inundo-por-completo.shtml">biobiochile.cl</a></li>
       <li>BioBioChile. 2026b. "Santiago vive el octubre más lluvioso de su historia y anuncian más precipitaciones sobre lo normal." 15 October. <a href="https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2026/10/15/santiago-vive-el-octubre-mas-lluvioso-de-su-historia-y-anuncian-mas-precipitaciones-sobre-lo-normal.shtml">biobiochile.cl</a></li>
-      <li>Biskupovic 2019. [TO FILL: full reference]</li>
+      <li>Biskupovic 2019.</li>
       <li>Cai, W., et al. 2021. Changing El Niño–Southern Oscillation in a warming climate. <i>Nature Reviews Earth &amp; Environment</i> 2: 628–644.</li>
-      <li>Ebert et al. 2009. [TO FILL: full reference]</li>
+      <li>Ebert, A., Banzhaf, E., and McPhee, J. 2009. "The influence of urban expansion on the flood hazard in Santiago de Chile." <i>2009 Joint Urban Remote Sensing Event</i>, 1–7. IEEE. <a href="https://doi.org/10.1109/URS.2009.5137601">doi:10.1109/URS.2009.5137601</a></li>
+      <li>Ebert, A., Welz, J., Heinrichs, D., Krellenberg, K., and Hansjürgens, B. 2010. "Socio-environmental change and flood risks: the case of Santiago de Chile." <i>Erdkunde</i> 64 (4): 303–313. <a href="https://doi.org/10.3112/erdkunde.2010.04.01">doi:10.3112/erdkunde.2010.04.01</a></li>
+      <li>Eliash, H. 2020. "Del Estado de Bienestar al modelo neoliberal." <i>Estado y Políticas Públicas</i> (FLACSO Argentina): 83–112. <a href="https://revistaeypp.flacso.org.ar/files/revistas/1605749558_83-112.pdf">revistaeypp.flacso.org.ar</a></li>
       <li>Emol. 2026. "Efectos del sistema frontal: 152 familias evacuadas en Arauco, socavones y daños en vías." 21 October. <a href="https://www.emol.com/noticias/Nacional/2026/10/21/1214735/lluvias-emergencia-socavon-inundaciones.html">emol.com</a></li>
+      <li>Gilbert, A. 2002. "Power, Ideology and the Washington Consensus: The Development and Spread of Chilean Housing Policy." <i>Housing Studies</i> 17 (2): 305–324. <a href="https://doi.org/10.1080/02673030220123243">doi:10.1080/02673030220123243</a></li>
+      <li>Harvey, D. 2007. <i>A Brief History of Neoliberalism</i>. Oxford: Oxford University Press.</li>
+      <li>Kusnetzoff, F. 1987. "Urban and Housing Policies under Chile's Military Dictatorship 1973–1985." <i>Latin American Perspectives</i> 14 (2): 157–186. <a href="https://doi.org/10.1177/0094582X8701400203">doi:10.1177/0094582X8701400203</a></li>
       <li>Lefebvre, H. 1991. <i>The Production of Space</i>. Trans. D. Nicholson-Smith. Oxford: Blackwell.</li>
-      <li>McPhee et al. 2014. [TO FILL: full reference]</li>
+      <li>Ley 19.525. 1997. "Regula sistemas de evacuación y drenaje de aguas lluvias." Diario Oficial, Chile. <a href="https://www.bcn.cl/leychile/navegar?idNorma=76725">bcn.cl</a></li>
+      <li>Lukas, M., and López-Morales, E. 2018. "Real estate production, geographies of mobility and spatial contestation: A two-case study in Santiago de Chile." <i>Journal of Transport Geography</i> 67: 92–101. <a href="https://doi.org/10.1016/j.jtrangeo.2017.09.005">doi:10.1016/j.jtrangeo.2017.09.005</a></li>
+      <li>McPhee, J., Cortés, G., Rojas, M., Garcia, L., Descalzi, A., and Vargas, L. 2014. "Downscaling Climate Changes for Santiago: What Effects can be Expected?" In <i>Climate Adaptation Santiago</i>, edited by K. Krellenberg and B. Hansjürgens, 19–41. Berlin: Springer. <a href="https://doi.org/10.1007/978-3-642-39103-3_2">doi:10.1007/978-3-642-39103-3_2</a></li>
       <li>Meganoticias. 2026. "Sichel decreta emergencia comunal en Ñuñoa y anuncia acciones contra inmobiliarias por inundaciones." 14 October. <a href="https://www.meganoticias.cl/nacional/533920-sichel-emergencia-comunal-nunoa-inundaciones-inmobiliarias-14-10-2026.html">meganoticias.cl</a></li>
+      <li>Memoria Chilena. n.d.-a. "Tajamares del río Mapocho." Biblioteca Nacional de Chile. <a href="https://www.memoriachilena.gob.cl/602/w3-article-97977.html">memoriachilena.gob.cl</a></li>
+      <li>Memoria Chilena. n.d.-b. "La transformación de Santiago." Biblioteca Nacional de Chile. <a href="https://www.memoriachilena.gob.cl/602/w3-article-98171.html">memoriachilena.gob.cl</a></li>
       <li>Meteored. 2026. "El Niño rompe récords en 2026, pero Santiago tiene la mitad de lluvia que en 1997: el CR2 explica por qué." <a href="https://www.meteored.cl/noticias/actualidad/el-nino-rompe-records-en-2026-pero-santiago-tiene-la-mitad-de-lluvia-que-en-1997-el-cr2-explica-por-que.html">meteored.cl</a></li>
-      <li>Munizaga 1980. [TO FILL: full reference]</li>
-      <li>Observatorio de Ciudades UC. Índice Socio-Material Territorial (ISMT), from the 2017 Census. [TO FILL: full reference and year]</li>
+      <li>Munizaga 1980.</li>
+      <li>Navarrete-Hernandez, P., and Toro, F. 2019. "Urban Systems of Accumulation: Half a Century of Chilean Neoliberal Urban Policies." <i>Antipode</i> 51 (3): 899–926. <a href="https://doi.org/10.1111/anti.12504">doi:10.1111/anti.12504</a></li>
+      <li>Navarro García 1994.</li>
+      <li>Observatorio de Ciudades UC. 2019. "Índice Socio Material Territorial (ISMT)," from the 2017 Census. IDEOCUC. <a href="https://ideocuc-ocuc.hub.arcgis.com/datasets/6ed956450cfc4293b7d90df3ce3474e4/about">ideocuc-ocuc.hub.arcgis.com</a></li>
+      <li>Pérez, M. 2022. "A Home for All in Chile's New Housing Occupations." <i>NACLA Report on the Americas</i> 54 (3): 278–285. <a href="https://doi.org/10.1080/10714839.2022.2118017">doi:10.1080/10714839.2022.2118017</a></li>
+      <li>Posner, P. W. 2012. "Targeted Assistance and Social Capital: Housing Policy in Chile's Neoliberal Democracy." <i>International Journal of Urban and Regional Research</i> 36 (1): 49–70. <a href="https://doi.org/10.1111/j.1468-2427.2011.01059.x">doi:10.1111/j.1468-2427.2011.01059.x</a></li>
       <li>Puranoticia. 2026. "Riesgo de inundación obliga a evacuar a 1.500 personas desde campamento instalado en el lecho del río Mapocho en Talagante." July. <a href="https://puranoticia.pnt.cl/nacional/riesgo-de-inundacion-obliga-a-evacuar-a-1-500-personas-desde-campamento">puranoticia.pnt.cl</a></li>
-      <li>Ramón 2018. [TO FILL: full reference]</li>
-      <li>Sánchez 2009. [TO FILL: full reference]</li>
+      <li>Ramón, A. de. 2018. <i>Santiago de Chile (1541–1991): Historia de una sociedad urbana</i>. First published 1992, Madrid: MAPFRE.</li>
+      <li>Richards, B. 1995. "Poverty and housing in Chile: the development of a neo-liberal welfare state." <i>Habitat International</i> 19 (4): 515–527. <a href="https://doi.org/10.1016/0197-3975(95)00043-F">doi:10.1016/0197-3975(95)00043-F</a></li>
+      <li>Romero, H., and Vásquez, A. 2005. "Evaluación ambiental del proceso de urbanización de las cuencas del piedemonte andino de Santiago de Chile." <i>EURE</i> 31 (94). <a href="https://doi.org/10.4067/S0250-71612005009400006">doi:10.4067/S0250-71612005009400006</a></li>
+      <li>Sabatini, F. 2006. <i>The Social Spatial Segregation in the Cities of Latin America</i>. Washington, DC: Inter-American Development Bank. <a href="https://doi.org/10.18235/0006536">doi:10.18235/0006536</a></li>
+      <li>Sánchez 2009.</li>
+      <li>Schuster-Olbrich, J. P., Marquet, O., Miralles-Guasch, C., and Fuentes Arce, L. 2024a. "Spatial patterns and drivers of urban expansion: An exploratory spatial analysis of the Metropolitan Region of Santiago, Chile, from 1997 to 2013." <i>Cities</i> 153: 105305. <a href="https://doi.org/10.1016/j.cities.2024.105305">doi:10.1016/j.cities.2024.105305</a></li>
+      <li>Schuster-Olbrich, J. P., Vich, G., and Miralles-Guasch, C. 2024b. "Expansión urbana más allá del límite urbano: un análisis de Santiago de Chile desde la planificación urbana y sus contradicciones normativas territoriales." <i>EURE</i> 50 (150). <a href="https://doi.org/10.7764/eure.50.150.08">doi:10.7764/eure.50.150.08</a></li>
       <li>SENAPRED (Servicio Nacional de Prevención y Respuesta ante Desastres). 2026. "Puntos Críticos Invierno 2026." Programa Invierno, ArcGIS MapServer. Accessed 22 November 2026. <a href="https://visor-grd.senapred.gob.cl">visor-grd.senapred.gob.cl</a></li>
+      <li>Silva, C., and Vergara-Perucich, F. 2021. "Determinants of urban sprawl in Latin America: evidence from Santiago de Chile." <i>SN Social Sciences</i> 1 (8). <a href="https://doi.org/10.1007/s43545-021-00197-4">doi:10.1007/s43545-021-00197-4</a></li>
+      <li>Socolow, S. M., and Johnson, L. L. 1981. "Urbanization in Colonial Latin America." <i>Journal of Urban History</i> 8 (1): 27–59. <a href="https://doi.org/10.1177/009614428100800102">doi:10.1177/009614428100800102</a></li>
+      <li>Steenland, K. 1974. "The Allende Years, the Coup, and Aftermath." <i>Latin American Perspectives</i> 1 (2): 9–29. <a href="https://doi.org/10.1177/0094582X7400100203">doi:10.1177/0094582X7400100203</a></li>
+      <li>Taylor, M. 2002. "Success for Whom? An Historical-Materialist Critique of Neoliberalism in Chile." <i>Historical Materialism</i> 10 (2): 45–75. <a href="https://doi.org/10.1163/156920602320318084">doi:10.1163/156920602320318084</a></li>
       <li>The Clinic. 2026. "Aluvión afecta a Las Condes en medio de intenso sistema frontal." 8 October. <a href="https://www.theclinic.cl/2026/10/08/aluvion-afecta-a-las-condes-en-medio-de-intenso-sistema-frontal/">theclinic.cl</a></li>
       <li>Wikipedia. 2026. "Temporal de Chile de 2026." Accessed December 2026. <a href="https://es.wikipedia.org/wiki/Temporal_de_Chile_de_2026">es.wikipedia.org</a></li>
       <li>Wisner, B., Blaikie, P., Cannon, T., and Davis, I. 2004. <i>At Risk: Natural Hazards, People's Vulnerability and Disasters</i>. 2nd ed. London: Routledge.</li>
-      <li>WMO (World Meteorological Organization) 2026. [TO FILL: full reference]</li>
+      <li>WMO (World Meteorological Organization). 2026. "Record-breaking El Niño set to continue until at least March 2027." Press release, 2 December. <a href="https://wmo.int/media/news/record-breaking-el-nino-set-continue-until-least-march-2027">wmo.int</a></li>
       </ul>
     center: [-70.70, -33.47]
     zoom: 10.3
@@ -1068,7 +1230,7 @@ chapters:
       show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-pc-density, story-comuna-names]
       hide: [story-growth, story-growth-line, story-highlight, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
 footer: >-
-  <p>Data: built area [TO FILL: source]; puntos críticos de invierno [TO FILL: source]. Comuna boundaries: caracena/chile-geojson.
+  <p>Data: built area from MapBiomas Chile (2000–2024) and historic growth maps; puntos críticos de invierno, SENAPRED (2026); storm collectors, Dirección de Obras Hidráulicas; socio-material index, Observatorio de Ciudades UC (2017 Census). Sources and steps on the Methodology page. Comuna boundaries: caracena/chile-geojson.
   Basemap and terrain: © MapTiler,
   © OpenStreetMap contributors. Satellite imagery: © Esri, Vantor, Earthstar
   Geographics, and the GIS User Community.</p>
