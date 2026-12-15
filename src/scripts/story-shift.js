@@ -4,6 +4,8 @@
 //     density per comuna, while the hexagons dim so the lines read.
 //   "flood": the hexagons fade back to a faint trace while the puntos
 //     críticos density (story-pc-density) comes up.
+//   "period-1" to "period-5" (after "flood"): the hexagons return to full
+//     strength, then fade again for the risk charts that follow.
 //   "basin", "elnino": no shift, but the hexagons dim to a trace under the
 //     rivers (and the 2026 event markers).
 // Before a chapter its shift is at the start, after it at the end. Layers in
@@ -31,6 +33,8 @@ function wire(story) {
   const flood = story.querySelector('.scrolly-chapter[data-chapter-id="flood"]');
   const collector = story.querySelector('.scrolly-chapter[data-chapter-id="collector"]');
   const dimmed = Object.entries(DIM).map(([id, v]) => [story.querySelector(`.scrolly-chapter[data-chapter-id="${id}"]`), v]).filter(([el]) => el);
+  const firstPeriod = story.querySelector('.scrolly-chapter[data-chapter-id="period-1"]');
+  const lastPeriod = story.querySelector('.scrolly-chapter[data-chapter-id="period-5"]');
   if (!map || !flood || story.dataset.shiftWired) return !!story.dataset.shiftWired;
   const ids = [...HEX, ...NETWORK, ...DENSITY].map(([id]) => id).concat(HEAT[0]);
   if (!ids.every((id) => map.getLayer(id))) return false;
@@ -71,6 +75,14 @@ function wire(story) {
       const arrive = smooth(clamp((window.innerHeight - r.top) / window.innerHeight));
       const leave = smooth(clamp(r.bottom / window.innerHeight));
       hex = Math.min(hex, 1 - (1 - v) * Math.min(arrive, leave));
+    }
+    // The five period chapters come after the flood chapter: while they are on
+    // screen the hexagons come back to full strength (eased in as period 1
+    // arrives, out as period 5 leaves), then fade again for the risk charts.
+    if (firstPeriod && lastPeriod && pf > 0) {
+      const arrive = smooth(clamp((window.innerHeight - firstPeriod.getBoundingClientRect().top) / window.innerHeight));
+      const leave = smooth(clamp(lastPeriod.getBoundingClientRect().bottom / window.innerHeight));
+      hex += (1 - hex) * Math.min(arrive, leave);
     }
     const key = `${pc.toFixed(3)}|${pf.toFixed(3)}|${hex.toFixed(3)}`;
     if (key === last) return;

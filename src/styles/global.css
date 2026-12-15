@@ -3489,6 +3489,71 @@ ml-scrollytelling .story-risk b {
   color: var(--map-accent);
 }
 
+/* Findings: the part of risk each chapter is about (a small label under the
+   chapter title), and the risk definition in chapter "risk". */
+ml-scrollytelling .story-kicker {
+  margin: -4px 0 14px;
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--map-accent);
+  opacity: 0.85;
+}
+ml-scrollytelling .story-equation {
+  margin: 18px 0;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 6px;
+  font-family: var(--font-display);
+  font-size: 15px;
+  letter-spacing: 0.03em;
+  text-align: center;
+  color: #f2f3f4;
+}
+ml-scrollytelling .story-model {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+  margin: 0 0 18px;
+}
+ml-scrollytelling .story-model .sm-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-top: 2px solid var(--map-accent);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.03);
+}
+ml-scrollytelling .story-model .sm-name {
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--map-accent);
+}
+ml-scrollytelling .story-model .sm-def {
+  font-size: 14px;
+  line-height: 1.45;
+}
+ml-scrollytelling .story-model .sm-eg {
+  margin-top: auto;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #c4c8cc;
+}
+ml-scrollytelling .story-model .sm-eg b {
+  display: block;
+  margin-bottom: 2px;
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9aa0a6;
+}
+
 /* Comuna panel: socio-material (ISMT) group. */
 .cp-group[data-section="social"] { --gc: #c070ff; }
 .comuna-panel .cp-gse {
@@ -3524,4 +3589,61 @@ ml-scrollytelling .story-risk b {
   height: 8px;
   border-radius: 1px;
   margin-right: 4px;
+}
+
+/* Findings: a small aside under a chapter's text. */
+ml-scrollytelling .story-note {
+  font-size: 12.5px;
+  color: #9aa0a6;
+}
+
+/* Findings period chapters: the years, as a subheading under the period's
+   name (the chapter title). */
+ml-scrollytelling .story-years {
+  margin: -8px 0 6px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--map-accent);
+}
+
+/* Findings: the project title on the first screen, over the dark ground left
+   of the city, before any scrolling (inside the intro chapter, which starts
+   its own text a screen lower). */
+ml-scrollytelling .scrolly-chapter[data-chapter-id="intro"] .chapter-content {
+  position: relative;
+}
+
+ml-scrollytelling .story-hero {
+  position: absolute;
+  top: 26vh;
+  left: 40px;
+  max-width: 470px;
+  pointer-events: none;
+}
+ml-scrollytelling .story-hero h1 {
+  margin: 0 0 18px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(28px, 3.2vw, 42px);
+  line-height: 1.12;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--map-accent);
+  text-shadow: 0 0 18px rgba(0, 0, 0, 0.9);
+}
+ml-scrollytelling .story-hero p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+  color: #e8e8e8;
+  text-shadow: 0 0 12px rgba(0, 0, 0, 0.95);
+}
+@media (max-width: 760px) {
+  ml-scrollytelling .story-hero {
+    top: 12vh;
+    left: 16px;
+    right: 16px;
+  }
 }
