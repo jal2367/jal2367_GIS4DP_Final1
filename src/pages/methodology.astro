@@ -17,7 +17,7 @@ const groups = [
 ];
 const pages = [
   { href: url(), label: SITE.NAME },
-  { href: url("scrollytelling"), label: "Findings" },
+  { href: url("scrollytelling"), label: "Risk" },
   { href: url("full_page_map"), label: "Explore" },
 ];
 
@@ -231,7 +231,7 @@ const H = 864;
         <li><b>Points:</b> one layer per risk level, graduated magenta from dim and small (Bajo) to bright and large with a glow (Muy Alto).</li>
         <li><b>Risk Hotspots:</b> a kernel density surface of the points (MapLibre heatmap), weighted by risk level, in the same magenta ramp.</li>
         <li><b>Comuna counts:</b> points inside each comuna's boundary, by risk level, shown in the comuna panel.</li>
-        <li><b>Hexagon counts (Findings):</b> points inside each of the 5,159 urbanization hexagons, as risk-weighted points per km² of built area, grouped by the hexagon's mean year built and by cause (collector collapse, flooded roads and underpasses, river overflow, slopes, other).</li>
+        <li><b>Hexagon counts (Risk page):</b> points inside each of the 5,159 urbanization hexagons, as risk-weighted points per km² of built area, grouped by the hexagon's mean year built and by cause (collector collapse, flooded roads and underpasses, river overflow, slopes, other).</li>
       </ol>
 
       <h3>Key decisions</h3>
@@ -321,7 +321,7 @@ const H = 864;
         <li><b>Per hexagon:</b> each hexagon is sampled on a 7 × 7 grid of points; each point takes the census zone it falls in, weighted by that zone's households per km². The hexagon's ISMT is the mean of those points, so it is the ISMT of the households living in it rather than of the land it covers.</li>
         <li><b>Fifths:</b> the hexagons are split into five classes city-wide, each holding a fifth of the households (breaks 0.759, 0.785, 0.815 and 0.871). Map layer: one per fifth, poorest brightest.</li>
         <li><b>Per comuna:</b> the household-weighted ISMT of its census zones, the share of its households in the national bottom 40%, and its households by group, shown in the comuna panel.</li>
-        <li><b>Risk by ISMT:</b> risk-weighted puntos críticos per km² built (as in section 03), grouped by ISMT third within each growth period, so the age of the city and the wealth of its residents are compared separately (Findings, "Who lives with the risk").</li>
+        <li><b>Risk by ISMT:</b> risk-weighted puntos críticos per km² built (as in section 03), grouped by ISMT third within each growth period, so the age of the city and the wealth of its residents are compared separately (Risk page, "Who lives with the risk").</li>
       </ol>
 
       <h3>Key decisions</h3>

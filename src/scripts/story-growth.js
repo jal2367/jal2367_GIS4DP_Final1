@@ -1,4 +1,4 @@
-// Findings, first chapter: the urbanization GIF as a slider. Dragging the
+// Findings, "Risk is built" chapter (HOST): the urbanization GIF as a slider. Dragging the
 // year (or pressing play) grows every Urbanization hexagon on the story map
 // to its built area at that moment, coloured by its mean year built, as in
 // the GIF.
@@ -12,8 +12,10 @@
 // and boom years a little slower than at one speed for all, yet growth still
 // visibly speeds up from the colonial town to the modern boom.
 // The map layers are story-growth and story-growth-line in
-// src/stories/santiago.yaml; the intro chapter shows them, the next hides them.
+// src/stories/santiago.yaml: the intro chapter shows the finished 2024 city
+// under the title, HOST replays its growth.
 
+const HOST = "about"; // the chapter that carries the slider
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 const STEP_MS = 36; // playback speed: average time per year (whole replay ~17 s)
 const EASE = 0.25; // 0 = every year the same time; 1 = the city grows at a steady pace
@@ -92,7 +94,7 @@ function yearTimes(cells, frames) {
 }
 
 function build(story, map, data) {
-  const desc = story.querySelector('.scrolly-chapter[data-chapter-id="intro"] .chapter-description');
+  const desc = story.querySelector(`.scrolly-chapter[data-chapter-id="${HOST}"] .chapter-description`);
   if (!desc || desc.querySelector(".growth-ui")) return;
   const ui = document.createElement("div");
   ui.className = "growth-ui";
@@ -107,7 +109,8 @@ function build(story, map, data) {
     <div class="gu-legend">${[["#9b00e8", "1576–1751"], ["#ff00ff", "1752–1929"], ["#ff4d94", "1930–1964"], ["#ffa31a", "1965–1991"], ["#ffff00", "1992–2024"]]
       .map(([c, l]) => `<span><i style="background:${c};box-shadow:0 0 6px ${c}"></i>${l}</span>`).join("")}</div>
     <div class="gu-note">Hexagon area = built area at that date · colour = mean year built</div>`;
-  desc.appendChild(ui);
+  // Into the chapter's placeholder if it has one, else at the end.
+  (desc.querySelector(".growth-slot") || desc).appendChild(ui);
 
   const range = ui.querySelector(".gu-range"), play = ui.querySelector(".gu-play");
   const yearEl = ui.querySelector(".gu-year"), areaEl = ui.querySelector(".gu-area");
@@ -152,17 +155,28 @@ function build(story, map, data) {
   play.addEventListener("click", () => (playing ? stop() : start()));
   range.addEventListener("input", () => { stop(); pos = +range.value; request(); });
 
-  // The page opens on the map alone (see opening() below). The 2024 city
-  // fades in once its data is here; the growth replays from 1541 once the
-  // slider scrolls into view, and pauses when the reader moves on.
+  // The page opens on the map and the title (see opening() below). The 2024
+  // city fades in once its data is here; the growth replays from 1541 once
+  // the slider scrolls into view in HOST, and on leaving HOST the city goes
+  // back to 2024, ready to replay.
   pos = data.frames.length - 1;
   fadeInGrowth(map, draw);
-  const active = () => story.dataset.activeChapter === "intro" || !story.dataset.activeChapter;
-  let played = false;
-  new IntersectionObserver((entries) => {
-    if (!played && entries.some((e) => e.isIntersecting) && active()) { played = true; start(); }
-  }, { threshold: 0.6 }).observe(ui.querySelector(".gu-controls"));
-  new MutationObserver(() => { if (!active()) stop(); }).observe(story, { attributes: true, attributeFilter: ["data-active-chapter"] });
+  // Intro: the finished city. Any other chapter: empty, so HOST opens on no
+  // hexagons and the city grows from 1541 as soon as the reader arrives.
+  const active = () => story.dataset.activeChapter === HOST;
+  const LAST_POS = data.frames.length - 1;
+  let was = story.dataset.activeChapter;
+  new MutationObserver(() => {
+    const now = story.dataset.activeChapter;
+    if (now === was) return;
+    was = now;
+    if (active()) { pos = 0; draw(); start(); return; }
+    stop();
+    const want = now === "intro" ? LAST_POS : 0;
+    if (pos !== want) { pos = want; request(); }
+  }).observe(story, { attributes: true, attributeFilter: ["data-active-chapter"] });
+  // Opened straight on HOST (a link or a reload part-way down)?
+  if (active()) { pos = 0; draw(); start(); }
 }
 
 // The growth hexagons appear softly instead of popping in.
@@ -239,8 +253,8 @@ function wire(story) {
   story.dataset.growthWired = "1";
   opening(story, map);
   dataPromise ||= load();
-  // The chapter cards may arrive after the map: wait for the intro card.
-  const ready = () => story.querySelector('.scrolly-chapter[data-chapter-id="intro"] .chapter-description');
+  // The chapter cards may arrive after the map: wait for the HOST card.
+  const ready = () => story.querySelector(`.scrolly-chapter[data-chapter-id="${HOST}"] .chapter-description`);
   const go = () => dataPromise.then((data) => {
     if (ready()) return build(story, map, data);
     const obs = new MutationObserver(() => { if (ready()) { obs.disconnect(); build(story, map, data); } });

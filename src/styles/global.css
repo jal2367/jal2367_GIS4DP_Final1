@@ -3610,7 +3610,8 @@ ml-scrollytelling .story-years {
 
 /* Findings: the project title on the first screen, over the dark ground left
    of the city, before any scrolling (inside the intro chapter, which starts
-   its own text a screen lower). */
+   its own text a screen lower). The intro is now only this screen: see the
+   override at the end of this file. */
 ml-scrollytelling .scrolly-chapter[data-chapter-id="intro"] .chapter-content {
   position: relative;
 }
@@ -3646,4 +3647,94 @@ ml-scrollytelling .story-hero p {
     left: 16px;
     right: 16px;
   }
+}
+
+/* Findings intro, now only the title screen (the growth slider moved to
+   "Risk is built"): one screen and a little, no glass, no chapter title
+   (it still labels the first dot in the side panel). */
+ml-scrollytelling .scrolly-chapter[data-chapter-id="intro"] .chapter-content {
+  min-height: 115vh;
+  padding: 0 0 0 40px;
+}
+ml-scrollytelling .scrolly-chapter[data-chapter-id="intro"] .chapter-content::before {
+  display: none;
+}
+ml-scrollytelling .scrolly-chapter[data-chapter-id="intro"] .chapter-title {
+  display: none;
+}
+ml-scrollytelling .story-hero-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 26px;
+  max-width: 330px;
+  font-size: 12px;
+  color: #d4d7db;
+  text-shadow: 0 0 8px #000;
+}
+ml-scrollytelling .story-hero-legend .shl-head {
+  flex-basis: 100%;
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #9aa0a6;
+}
+ml-scrollytelling .story-hero-legend span:not(.shl-head) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+ml-scrollytelling .story-hero-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+/* "Risk is built": the pace of growth, under the slider. */
+ml-scrollytelling .story-pace {
+  margin: 14px 0 4px;
+  padding-left: 12px;
+  border-left: 2px solid var(--map-accent);
+  font-size: 14px;
+  color: #d4d7db;
+}
+ml-scrollytelling .story-pace b {
+  font-family: var(--font-display);
+  font-size: 1.15em;
+  color: var(--map-accent);
+}
+
+/* Risk page, "Risk is built": the research question, set apart. */
+ml-scrollytelling .story-question {
+  margin: 16px 0 18px;
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-left: 3px solid var(--map-accent);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 15.5px;
+  line-height: 1.55;
+  font-style: italic;
+  color: #f0f0f0;
+}
+
+/* Page links in the side panels (Overview, Methodology, Risk, Explore):
+   each divider keeps the same distance from the names on both sides, however
+   long a name is or how large the current one is, and the row is centred in
+   the panel so it sits balanced. */
+.site-nav.rail-site-nav {
+  justify-content: center;
+}
+.site-nav.rail-site-nav a + a,
+.overview-panel .site-nav.rail-site-nav a + a {
+  margin-left: 12px;
+  padding-left: 12px;
+}
+
+/* Risk page: on the stops that draw the growth hexagons (sized by built
+   area, not by urbanization rate), the size legend is hidden; the north
+   arrow and scale bar stay. */
+body:has(ml-scrollytelling:is([data-active-chapter="intro"], [data-active-chapter="about"], [data-active-chapter="risk"])) #size-legend > :not(#map-compass) {
+  display: none;
 }

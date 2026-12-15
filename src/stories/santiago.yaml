@@ -506,18 +506,16 @@ layers:
       line-width: 3.5
 
 chapters:
-  # Full page: the growth slider (added by
-  # src/scripts/story-growth.js under this text), on a panel that fades out
-  # to the right so the growing city shows.
+  # The opening screen: the project title over today's city, its hexagons
+  # coloured by mean year built (the growth replays in "about").
   - id: intro
     title: Santiago, 1541–2024
     description: >-
       <div class="story-hero"><h1>The Production of Risk in Santiago, Chile</h1>
       <p>A Comparative Analysis of Urban Growth Patterns and Vulnerability to
-      Extreme Rainstorm Events</p></div>
-      <p>Five centuries of Santiago in a few seconds. Drag the slider or
-      press play: each hexagon grows with the built area inside it, coloured
-      by its mean year built. Then scroll on for the project.</p>
+      Extreme Rainstorm Events</p>
+      <div class="story-hero-legend"><span class="shl-head">Santiago today, by when it was built</span>
+      <span><i style="background:#9b00e8;box-shadow:0 0 6px #9b00e8"></i>1576–1751</span><span><i style="background:#ff00ff;box-shadow:0 0 6px #ff00ff"></i>1752–1929</span><span><i style="background:#ff4d94;box-shadow:0 0 6px #ff4d94"></i>1930–1964</span><span><i style="background:#ffa31a;box-shadow:0 0 6px #ffa31a"></i>1965–1991</span><span><i style="background:#ffff00;box-shadow:0 0 6px #ffff00"></i>1992–2024</span></div></div>
     center: [-70.66, -33.47]
     zoom: 9.9
     pitch: 45
@@ -582,23 +580,41 @@ chapters:
       <p>Where those storms hurt was neither natural nor coincidental. It follows
       how Santiago grew. For nearly four centuries the city expanded slowly from its
       colonial grid, in constant negotiation with the Mapocho (Ramón 2018; Sánchez
-      2009); in the twentieth century it grew in decades, each period under the
-      land-use policies of its time. Each pushed the city onto different ground, the
-      floodplains, the flat lowlands, the ravines of the Andean piedmont, and built
-      it in a different way. Where and how a neighbourhood was built decides which
-      hazard it faces; who lives there decides how hard it hits.</p>
+      2009). In the last decades it grew fast, and sprawled.</p>
+      <div class="growth-slot"></div>
+      <p class="story-pace"><b>~54 km²</b> of today's city was built before 1930,
+      over nearly four centuries. <b>~536 km²</b> was built from 1992 to 2024, in 33
+      years: about a hundred times the pace.</p>
+      <p>Each period of growth had its own drivers, political context and way of
+      managing land, and pushed the city onto different ground, the floodplains, the
+      flat lowlands, the ravines of the Andean piedmont, building it in a different
+      way. Where and how a neighbourhood was built decides which hazard it faces;
+      who lives there decides how hard it hits. This project asks:</p>
+      <p class="story-question">How did Santiago's historical growth patterns
+      produce distinct spatial risk types related to rainstorm events, and what does
+      their distribution and severity reveal about the relationship between
+      infrastructure quality and distribution, socio-economic conditions, and
+      environmental vulnerability?</p>
+      <p>This page is the first step. It defines how risk is understood and analysed
+      here, and takes a first reading of it through the city's five growth periods.
+      A period is only one part of a growth pattern: the patterns will combine when
+      a place was built with what drove its expansion, the political context and
+      land-use management behind it, and the form it took. Set against distinct
+      hazard types and the capacity to cope with them, they will show how risk is
+      socially produced.</p>
       <p>Santiago's flood hazard is well studied (Ebert et al. 2009, 2010; Müller
-      2013). Less studied is how risk varies with the age of the city and with who
-      lives in each part of it. Six in ten parts of today's city were built after
-      1991. One would expect the newest city to be the most at risk. The data tell a
-      different story.</p>
-    center: [-70.66, -33.47]
-    zoom: 10.1
+      2013). Less studied is how risk varies with how and when the city was built,
+      and with who lives in each part of it. One would expect the newest city, built
+      fastest, to be the most at risk. A first look at the data tells a different
+      story.</p>
+    center: [-70.899, -33.547]
+    zoom: 10.23
     pitch: 55
     bearing: 10
     alignment: left
-    # Camera centred in the clear part right of the text panel.
-    padding: { left: 700, top: 40, right: 40, bottom: 40 }
+    # Camera fitted to the whole city beside the text panel (at 1536 px
+    # wide), with zero padding.
+    padding: { left: 0, top: 0, right: 0, bottom: 0 }
     layers:
       show: [story-growth, story-growth-line, story-comuna-names]
       hide: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
@@ -691,7 +707,8 @@ chapters:
       <li><b>Trigger:</b> the storms of 2026, taken as falling on the whole
       city.</li>
       <li><b>Physical exposure:</b> the rivers and quebradas of the basin, the built
-      city dated in five periods of growth, and the storm collector network.</li>
+      city dated in five growth periods (a first step toward its growth patterns),
+      and the storm collector network.</li>
       <li><b>Social exposure:</b> the built area. Every figure is per km² built, so
       a large neighbourhood does not look riskier just for being large.</li>
       <li><b>Vulnerability:</b> the socio-material index (ISMT) of the households in
@@ -761,13 +778,14 @@ chapters:
       estates (Ley 19.525 1997). The newest comunas may be better drained than the
       map shows; where drains are missing or overwhelmed, the streets carry the
       water.</p>
-    center: [-70.66, -33.47]
-    zoom: 10.3
+    center: [-70.946, -33.53]
+    zoom: 9.76
     pitch: 35
     bearing: 0
     alignment: left
-    # Camera centred in the clear part right of the text panel.
-    padding: { left: 700, top: 40, right: 40, bottom: 40 }
+    # Camera fitted to the whole city beside the text panel (at 1536 px
+    # wide), with zero padding.
+    padding: { left: 0, top: 0, right: 0, bottom: 0 }
     layers:
       show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-comuna-names]
       hide: [story-growth, story-growth-line, story-highlight, story-pc-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
@@ -827,13 +845,14 @@ chapters:
       ring between the historic centre and the newest periphery. They are few in
       Santiago and Providencia, and few across most of the newest city, though
       the piedmont of Lo Barnechea has many, mostly outside its built area.</p>
-    center: [-70.66, -33.47]
-    zoom: 10.3
+    center: [-70.946, -33.53]
+    zoom: 9.76
     pitch: 35
     bearing: 0
     alignment: left
-    # Camera centred in the clear part right of the text panel.
-    padding: { left: 700, top: 40, right: 40, bottom: 40 }
+    # Camera fitted to the whole city beside the text panel (at 1536 px
+    # wide), with zero padding.
+    padding: { left: 0, top: 0, right: 0, bottom: 0 }
     layers:
       show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-pc-density, story-comuna-names]
       hide: [story-growth, story-growth-line, story-highlight, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
@@ -842,7 +861,7 @@ chapters:
     title: The colonial grid
     description: >-
       <p class="story-years">1576–1751</p>
-      <p class="story-kicker">Physical and social exposure · period 1 of 5</p>
+      <p class="story-kicker">Growth period 1 of 5 · physical and social exposure</p>
       <p>Now the city itself, period by period: where it grew, and its risk today.
       The oldest city lies in the historic centre, in the comunas of Santiago and
       Recoleta (outlined in white). Its dates come from the built area itself, the
@@ -890,20 +909,23 @@ chapters:
       watered by acequias, between the Mapocho and, to the south, La Cañada, a dry
       arm of the river that filled in floods, and across the river La Chimba, the first suburb. The
       same two watercourses still bound the oldest hexagons.</p>
-    center: [-70.640, -33.440]
-    zoom: 12.8
+    center: [-70.668, -33.442]
+    zoom: 13.24
     pitch: 60
     bearing: -20
     alignment: left
+    # Explicit zero padding: the map keeps the padding of the previous chapter
+    # otherwise. Camera fitted to the hexagons shown (beside the text panel, at 1536 px wide).
+    padding: { left: 0, top: 0, right: 0, bottom: 0 }
     layers:
-      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-highlight, story-comuna-names]
-      hide: [story-growth, story-growth-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
+      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-highlight, story-comuna-names, story-hydro-rivers-glow, story-hydro-rivers]
+      hide: [story-growth, story-growth-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-events-glow, story-events, story-events-label, story-events-label-left]
 
   - id: period-2
     title: Capital of the republic
     description: >-
       <p class="story-years">1752–1929</p>
-      <p class="story-kicker">Physical and social exposure · period 2 of 5</p>
+      <p class="story-kicker">Growth period 2 of 5 · physical and social exposure</p>
       <p>The city spreads around the old grid: across the Mapocho into Recoleta and
       Independencia, and to the south and west.</p>
       <p>During this period, Santiago transformed from a colonial town into the
@@ -959,20 +981,23 @@ chapters:
       San Miguel. Around it, still villages and farms: Renca, Conchalí, Lo Ovalle,
       Las Barrancas, Macul, Maipú, crossed by canals and the Zanjón de la Aguada.
       This is the ground the next sixty years would cover.</p>
-    center: [-70.653, -33.460]
-    zoom: 12
+    center: [-70.747, -33.486]
+    zoom: 11.6
     pitch: 60
     bearing: -10
     alignment: left
+    # Explicit zero padding: the map keeps the padding of the previous chapter
+    # otherwise. Camera fitted to the hexagons shown (beside the text panel, at 1536 px wide).
+    padding: { left: 0, top: 0, right: 0, bottom: 0 }
     layers:
-      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-comuna-names]
-      hide: [story-growth, story-growth-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
+      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-comuna-names, story-hydro-rivers-glow, story-hydro-rivers]
+      hide: [story-growth, story-growth-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-events-glow, story-events, story-events-label, story-events-label-left]
 
   - id: period-3
     title: The city of migrants
     description: >-
       <p class="story-years">1930–1964</p>
-      <p class="story-kicker">Physical and social exposure · period 3 of 5</p>
+      <p class="story-kicker">Growth period 3 of 5 · physical and social exposure</p>
       <p>The city grows outward in every direction, over the villages and farms of
       the 1929 map.</p>
       <p>The collapse of the nitrate economy and the Great Depression pushed large
@@ -987,11 +1012,14 @@ chapters:
       (Munizaga 1980; Eliash 2020). Growth began to clearly outpace infrastructure,
       as the city expanded over agricultural land to the south and west.</p>
       <p class="story-risk"><b>Risk today.</b> 5.7 risk-weighted puntos críticos per km² built, more than twice the older city, and half of them Alto or Muy Alto. The city built fast for the migrants is where the drains fail most.</p>
-    center: [-70.643, -33.481]
-    zoom: 11
+    center: [-70.727, -33.529]
+    zoom: 11.19
     pitch: 55
     bearing: 0
     alignment: left
+    # Explicit zero padding: the map keeps the padding of the previous chapter
+    # otherwise. Camera fitted to the hexagons shown (beside the text panel, at 1536 px wide).
+    padding: { left: 0, top: 0, right: 0, bottom: 0 }
     layers:
       show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-comuna-names]
       hide: [story-growth, story-growth-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
@@ -1000,7 +1028,7 @@ chapters:
     title: Reform, then the market
     description: >-
       <p class="story-years">1965–1991</p>
-      <p class="story-kicker">Physical and social exposure · period 4 of 5</p>
+      <p class="story-kicker">Growth period 4 of 5 · physical and social exposure</p>
       <p>The city fills in the outer comunas to the south, west and north, and climbs
       the slopes of Las Condes and Vitacura to the east.</p>
       <p>This period spans two opposing models of urban development. Under the Frei
@@ -1018,11 +1046,14 @@ chapters:
       of Santiago's residential segregation (Sabatini 2006) and reflected the
       broader neoliberal turn of the period (Harvey 2007; Taylor 2002).</p>
       <p class="story-risk"><b>Risk today.</b> 5.7 risk-weighted puntos críticos per km² built, as high as the period before. The segregation these decades built will show in who lives with it.</p>
-    center: [-70.70, -33.47]
-    zoom: 10.6
+    center: [-70.767, -33.495]
+    zoom: 10.65
     pitch: 50
     bearing: 15
     alignment: left
+    # Explicit zero padding: the map keeps the padding of the previous chapter
+    # otherwise. Camera fitted to the hexagons shown (beside the text panel, at 1536 px wide).
+    padding: { left: 0, top: 0, right: 0, bottom: 0 }
     layers:
       show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-comuna-names]
       hide: [story-growth, story-growth-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
@@ -1031,7 +1062,7 @@ chapters:
     title: The subsidy city
     description: >-
       <p class="story-years">1992–2024</p>
-      <p class="story-kicker">Physical and social exposure · period 5 of 5</p>
+      <p class="story-kicker">Growth period 5 of 5 · physical and social exposure</p>
       <p>The newest city, and the largest: on the slopes of the Andean piedmont and
       the flat plains of the periphery, whole neighbourhoods emerged in a matter of
       decades.</p>
@@ -1049,11 +1080,14 @@ chapters:
       years have brought high-rise growth in central comunas (Vergara-Perucich 2021)
       and the return of informal settlements (Pérez 2022).</p>
       <p class="story-risk"><b>Risk today.</b> 2.7 risk-weighted puntos críticos per km² built, half the mid-century city, and only 1.3 in the hexagons built since 2010. The newest city is not the most at risk.</p>
-    center: [-70.70, -33.47]
-    zoom: 10.4
+    center: [-70.862, -33.602]
+    zoom: 10.22
     pitch: 50
     bearing: -15
     alignment: left
+    # Explicit zero padding: the map keeps the padding of the previous chapter
+    # otherwise. Camera fitted to the hexagons shown (beside the text panel, at 1536 px wide).
+    padding: { left: 0, top: 0, right: 0, bottom: 0 }
     layers:
       show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-comuna-names]
       hide: [story-growth, story-growth-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
@@ -1133,12 +1167,11 @@ chapters:
   - id: correlation
     title: The social production of risk in Santiago
     description: >-
-      <p class="story-kicker">Risk, put back together</p>
+      <p class="story-kicker">Risk, put back together: a first reading</p>
       <p>The storms of 2026 fell on the whole city. Physical exposure decided which
       hazard they became: rivers and slopes at the edges, failing drains almost
       everywhere else. And risk does not grow with the newness of the city. It peaks
-      in the city built between 1930 and 1991, the decades of its fastest growth,
-      and within it in the neighbourhoods of its poorer half, where nearly all of it
+      in the city built between 1930 and 1991, and within it in the neighbourhoods of its poorer half, where nearly all of it
       is the drainage failing. The historic centre has little; so do the richer
       parts of every period; the newest city has less, and of a different kind.</p>
       <p>Four readings, not exclusive:</p>
@@ -1167,12 +1200,22 @@ chapters:
       mid-century city and the means of the people who live there, not only planning
       the newest one.</p>
       <h3>What comes next</h3>
-      <p>This page reads the hazard from where it has already appeared. The next
-      stages model it directly, with fluvial, pluvial and alluvial hazard maps built
-      from elevation, hydrography and soils, and add the third of Lefebvre's
-      moments, lived space, through interviews with residents, officials and NGOs:
-      the range of choices that, as Mustafa (2005) argues, only lived experience
-      reveals.</p>
+      <p>This page defines risk and takes a first reading of it by growth period,
+      from where the hazard has already appeared. The next stages answer the
+      research question in full:</p>
+      <ul>
+      <li><b>Growth patterns.</b> Combine each growth period with its expansion
+      drivers, political context, land-use management and urban form, to define the
+      patterns the question asks about.</li>
+      <li><b>Hazard types.</b> Model the hazard directly, with fluvial, pluvial and
+      alluvial hazard maps built from elevation, hydrography and soils.</li>
+      <li><b>Capacity to cope.</b> Add the third of Lefebvre's moments, lived space,
+      through interviews with residents, officials and NGOs: the range of choices
+      that, as Mustafa (2005) argues, only lived experience reveals.</li>
+      <li><b>Integration.</b> Correlate growth patterns with hazard types,
+      infrastructure and the capacity to cope, to show how risk is socially
+      produced.</li>
+      </ul>
       <h3>Limits</h3>
       <ul>
       <li>The puntos críticos are reported points, not measured flooding, and
