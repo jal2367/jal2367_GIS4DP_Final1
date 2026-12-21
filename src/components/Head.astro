@@ -1,15 +1,12 @@
 ---
 import "../styles/global.css";
-// Fonts, stored with the site (npm packages, no requests to Google):
-//   JetBrains Mono Light for body text (--font-sans), Doto (dot matrix) for
-//   the titles (--font-display). See src/styles/global.css.
-import "@fontsource/jetbrains-mono/300.css";
-import "@fontsource/jetbrains-mono/400.css";
-import "@fontsource/jetbrains-mono/600.css";
-import "@fontsource/doto/700.css";
-import mono300 from "@fontsource/jetbrains-mono/files/jetbrains-mono-latin-300-normal.woff2";
-import mono600 from "@fontsource/jetbrains-mono/files/jetbrains-mono-latin-600-normal.woff2";
-import doto700 from "@fontsource/doto/files/doto-latin-700-normal.woff2";
+// Fonts, stored with the site (npm package, no requests to Google):
+//   Oxanium (variable, 200–800) for everything: body text, headings, the
+//   main page title and the years. Map labels keep their own JetBrains Mono
+//   file (public/fonts, declared in public/data/Basemap.GIS4DP.json).
+//   See src/styles/global.css.
+import "@fontsource-variable/oxanium/index.css";
+import oxanium from "@fontsource-variable/oxanium/files/oxanium-latin-wght-normal.woff2";
 
 interface Props {
   title: string;
@@ -26,11 +23,11 @@ const { title, description, image } = Astro.props;
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <meta name="generator" content={Astro.generator} />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#0d0f12" />
 
 <!-- Font preloads -->
-<link rel="preload" href={mono300} as="font" type="font/woff2" crossorigin/>
-<link rel="preload" href={mono600} as="font" type="font/woff2" crossorigin/>
-<link rel="preload" href={doto700} as="font" type="font/woff2" crossorigin/>
+<link rel="preload" href={oxanium} as="font" type="font/woff2" crossorigin/>
 
 <!-- Canonical URL -->
 <link rel="canonical" href={canonicalURL} />
@@ -65,32 +62,6 @@ const { title, description, image } = Astro.props;
 
     const backToPrev = document.getElementById("back-to-prev");
     backToPrev?.addEventListener("click", () => window.history.back());
-
-    const lightThemeButton = document.getElementById("light-theme-button");
-    lightThemeButton?.addEventListener("click", () => {
-      localStorage.setItem("theme", "light");
-      toggleTheme(false);
-    });
-
-    const darkThemeButton = document.getElementById("dark-theme-button");
-    darkThemeButton?.addEventListener("click", () => {
-      localStorage.setItem("theme", "dark");
-      toggleTheme(true);
-    });
-
-    const systemThemeButton = document.getElementById("system-theme-button");
-    systemThemeButton?.addEventListener("click", () => {
-      localStorage.setItem("theme", "system");
-      toggleTheme(window.matchMedia("(prefers-color-scheme: dark)").matches);
-    });
-
-    window.matchMedia("(prefers-color-scheme: dark)")
-      .addEventListener("change", event => {
-        if (localStorage.theme === "system") {
-          toggleTheme(event.matches);
-        }
-      }
-    );
 
     document.addEventListener("scroll", onScroll);
   }
@@ -149,14 +120,9 @@ function toggleTheme(dark) {
     document.head.removeChild(css);
   }
 
+  // The site is dark only, to match the maps.
   function preloadTheme() {
-    const userTheme = localStorage.theme;
-
-    if (userTheme === "light" || userTheme === "dark") {
-      toggleTheme(userTheme === "dark");
-    } else {
-      toggleTheme(window.matchMedia("(prefers-color-scheme: dark)").matches);
-    }
+    toggleTheme(true);
   }
 
   document.addEventListener("DOMContentLoaded", () => init());

@@ -1,11 +1,13 @@
 import type { Metadata, Site } from "@types";
 
 export const SITE: Site = {
-  NAME: "Overview",
-  DESCRIPTION: "<A description of your website>",
+  // The thesis title, shown in the header and the browser tab.
+  NAME: "The production of risk in Santiago",
+  DESCRIPTION:
+    "A comparative analysis of urban growth patterns and vulnerability to extreme rainstorm events in Santiago, Chile, 1541–2024",
 };
 
 export const HOME: Metadata = {
-  TITLE: "Home",
-  DESCRIPTION: "<A description of your home page>",
+  TITLE: "Santiago, 1541–2024",
+  DESCRIPTION: SITE.DESCRIPTION,
 };

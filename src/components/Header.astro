@@ -1,29 +1,25 @@
 ---
-import Container from "@components/Container.astro";
 import { SITE } from "@consts";
 import { url } from "@lib/utils";
 
-// The site's pages, in order: Overview (the home page, named SITE.NAME),
-// Findings (the story) and Explore (the map), side by side and split by thin
-// vertical lines (global.css .site-nav). Every page lists all three; the
-// current page is full size and the others smaller until hovered or focused.
-// `url()` adds the site's base path.
+// The site header: the thesis title (back to the main page) and links to the
+// two full-screen pages. On Risk and Explore the header is hidden and these
+// same links are copied into the side panel (story-panel.js, layer-rail.js),
+// where the title sits on its own row above Risk · Explore.
 const pages = [
-  { href: url(), label: SITE.NAME },
   { href: url("scrollytelling"), label: "Risk" },
   { href: url("full_page_map"), label: "Explore" },
 ];
 const strip = (path: string) => path.replace(/\/+$/, "");
 const here = strip(Astro.url.pathname);
-const others = pages;
+const home = url();
 ---
 
 <header>
-  <Container>
-    <nav class="site-nav" aria-label="Pages">
-      {others.map((page) => (
-        <a href={page.href} data-label={page.label} aria-current={strip(page.href) === here ? "page" : undefined}>{page.label}</a>
-      ))}
-    </nav>
-  </Container>
+  <nav class="site-nav" aria-label="Pages">
+    <a class="nav-home" href={home} aria-current={strip(home) === here ? "page" : undefined}>{SITE.NAME}</a>
+    {pages.map((page) => (
+      <a href={page.href} aria-current={strip(page.href) === here ? "page" : undefined}>{page.label}</a>
+    ))}
+  </nav>
 </header>

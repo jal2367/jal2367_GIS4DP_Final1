@@ -7,9 +7,10 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: "JetBrains Mono", ui-monospace, monospace;
-  /* Titles: a dot-matrix display face, set in capitals. */
-  --font-display: "Doto", ui-monospace, monospace;
+  /* One octagonal family for the whole site: its cut corners sit with the
+     hexagon layer. */
+  --font-sans: "Oxanium Variable", "Oxanium", system-ui, sans-serif;
+  --font-display: "Oxanium Variable", "Oxanium", system-ui, sans-serif;
 }
 
 :root {
@@ -493,7 +494,7 @@ ml-scrollytelling {
   --ml-marker-outline: rgba(20, 21, 24, 0.9);
 }
 
-/* Display font (Doto, in capitals) for the site header, page titles, the
+/* Display font (Oxanium, in capitals) for the site header, page titles, the
    titles in the map panels and the story's chapter titles. */
 header,
 main :is(h1, h2, h3, h4, h5):not(ml-map *, ml-scrollytelling *),
@@ -507,7 +508,7 @@ header a {
   font-weight: 400;
   font-size: 0.8rem;
 }
-/* Doto at its bold weight so the dots read clearly. */
+/* Headings at a bold weight. */
 header a,
 .map-title,
 ml-scrollytelling .chapter-title {
@@ -1119,7 +1120,7 @@ body,
 .layer-rail {
   font-weight: 300;
 }
-/* Layer names in the title font (Doto): rail card labels, sub-layer pills
+/* Layer names in the title font: rail card labels, sub-layer pills
    and their group headings. */
 .rail-card-label,
 .rail-pill,
@@ -1130,7 +1131,7 @@ body,
   letter-spacing: 0.02em;
 }
 
-/* Section header: the title (Doto) and an X that collapses into a line when
+/* Section header: the title and an X that collapses into a line when
    the section is switched off (and the section folds away). Replaces the
    earlier switch and fold arrow. */
 .panel-section-title {
@@ -1223,51 +1224,6 @@ body,
   padding-right: 0;
 }
 
-/* Page links (src/components/Header.astro): the other pages side by side,
-   split by thin vertical lines, in the title font. Used in the site header,
-   the story's floating panel and the top of the map's layer rail. */
-.site-nav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  row-gap: 4px;
-}
-.site-nav a {
-  font-family: var(--font-display) !important;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  font-size: 1.15rem;
-  line-height: 1.25;
-  white-space: nowrap;
-  color: #e8e8e8 !important;
-  text-decoration: none;
-  transition: color 0.2s ease;
-}
-.site-nav a:hover {
-  color: var(--map-accent, #ffffff) !important;
-}
-.site-nav a + a {
-  margin-left: 12px;
-  padding-left: 12px;
-  border-left: 1px solid rgba(255, 255, 255, 0.35);
-}
-header .site-nav {
-  height: 100%;
-}
-body.bleed:has(ml-scrollytelling) header .site-nav {
-  flex-direction: row;
-}
-.rail-site-nav {
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-/* The current page in the page links (Overview lists itself). */
-.site-nav a[aria-current="page"] {
-  color: var(--map-accent, #c6ff33) !important;
-}
 
 /* Findings page: side panel on the far left like Explore's layer rail
    (src/scripts/story-panel.js): page links, chapter progress, then the size
@@ -1465,17 +1421,6 @@ body:has(.overview-panel) main {
     padding-left: 0;
   }
 }
-/* Three page links fit on one line in the Overview panel. */
-.overview-panel .site-nav {
-  flex-wrap: nowrap;
-}
-.overview-panel .site-nav a {
-  font-size: 0.86rem;
-}
-.overview-panel .site-nav a + a {
-  margin-left: 8px;
-  padding-left: 8px;
-}
 /* Room at the end so the last sections can scroll to the top. */
 .overview-body {
   padding-bottom: 60vh;
@@ -1484,90 +1429,6 @@ body:has(.overview-panel) {
   background: #0e0f11;
 }
 
-/* Page links on every page: all three, the current one full size in the
-   accent colour, the others smaller until hovered or focused. */
-.site-nav {
-  flex-wrap: nowrap;
-  align-items: baseline;
-}
-.site-nav a,
-.overview-panel .site-nav a {
-  font-size: 0.7rem;
-  transition: font-size 0.2s ease, color 0.2s ease;
-}
-.site-nav a[aria-current="page"],
-.site-nav a:hover,
-.site-nav a:focus-visible,
-.overview-panel .site-nav a[aria-current="page"],
-.overview-panel .site-nav a:hover,
-.overview-panel .site-nav a:focus-visible {
-  font-size: 0.98rem;
-}
-.site-nav a + a,
-.overview-panel .site-nav a + a {
-  margin-left: 8px;
-  padding-left: 8px;
-}
-@media (prefers-reduced-motion: reduce) {
-  .site-nav a {
-    transition: none;
-  }
-}
-/* While another page's name is hovered or focused, the current page's name
-   shrinks back, so only one name is ever large and the row stays inside the
-   panel. */
-.site-nav:has(a:not([aria-current]):hover) a[aria-current="page"],
-.site-nav:has(a:not([aria-current]):focus-visible) a[aria-current="page"] {
-  font-size: 0.7rem;
-}
-/* Page links stay put: each name keeps the width it needs when large (a
-   hidden copy reserves it) and the row has a fixed height, so hovering never
-   moves the dividers or anything below. Large names 0.86rem so all three fit
-   the panel; while another name is hovered, the current one is small and
-   light gray. */
-.site-nav {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: max-content;
-  align-items: center;
-  height: 24px;
-}
-.site-nav a {
-  display: inline-grid;
-  justify-items: start;
-  align-content: center;
-  height: 24px;
-  line-height: 1;
-}
-.site-nav a::after {
-  content: attr(data-label);
-  font-size: 0.86rem;
-  height: 0;
-  overflow: hidden;
-  visibility: hidden;
-}
-.site-nav a,
-.overview-panel .site-nav a {
-  font-size: 0.68rem;
-}
-.site-nav a[aria-current="page"],
-.site-nav a:hover,
-.site-nav a:focus-visible,
-.overview-panel .site-nav a[aria-current="page"],
-.overview-panel .site-nav a:hover,
-.overview-panel .site-nav a:focus-visible {
-  font-size: 0.86rem;
-}
-.site-nav:has(a:not([aria-current]):hover) a[aria-current="page"],
-.site-nav:has(a:not([aria-current]):focus-visible) a[aria-current="page"] {
-  font-size: 0.68rem;
-  color: #e8e8e8 !important;
-}
-/* Spacing follows the text again (no reserved widths); the row and the
-   divider lines keep a fixed height, so nothing below moves. */
-.site-nav a::after {
-  content: none;
-}
 /* Findings: the current chapter's title in the accent, like the Overview
    table of contents. */
 .story-panel .chapter-marker.active .chapter-marker-label {
@@ -1826,15 +1687,6 @@ ml-map .ml-map-params .period-pill,
 /* Findings page: pink accent, like the hexagon layer (Growth Periods). */
 body:has(ml-scrollytelling) {
   --map-accent: #ff0080;
-}
-/* "Explore" in the page links: a gradient from the Neon Pulse palette —
-   blue (lightened to read on black), pink, yellow-lime. */
-.site-nav a[href$="full_page_map"] {
-  background: linear-gradient(90deg, #4d6bff, #ff0080 55%, #c6ff33);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent !important;
 }
 /* Placeholder sub-layer pills: one per row (their names are long). */
 .rail-pills.rail-pills-list {
@@ -2136,40 +1988,6 @@ ml-map .maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color:
   content: "−";
 }
 
-/* Page links in their own page's colour on every page: Overview in its
-   lime accent, Findings in its pink accent, Explore in its gradient (above),
-   whichever page you are on. */
-.site-nav a[href$="/jal2367_GIS4DP_Final1/"],
-.site-nav a[href$="/jal2367_GIS4DP_Final1"] {
-  color: #c6ff33 !important;
-}
-.site-nav a[href$="scrollytelling"] {
-  color: #ff0080 !important;
-}
-/* While another name is hovered, the current page's name greys out. */
-.site-nav:has(a:not([aria-current]):hover) a[aria-current="page"],
-.site-nav:has(a:not([aria-current]):focus-visible) a[aria-current="page"] {
-  color: #9aa0a6 !important;
-}
-/* Overview and Findings names in a sober gray, taking their colour only on
-   their own page (the one you clicked) or when hovered/focused. Explore
-   keeps its gradient. */
-.site-nav a[href$="/jal2367_GIS4DP_Final1/"],
-.site-nav a[href$="/jal2367_GIS4DP_Final1"],
-.site-nav a[href$="scrollytelling"] {
-  color: #9aa0a6 !important;
-}
-.site-nav a[href$="/jal2367_GIS4DP_Final1/"]:is([aria-current="page"], :hover, :focus-visible),
-.site-nav a[href$="/jal2367_GIS4DP_Final1"]:is([aria-current="page"], :hover, :focus-visible) {
-  color: #c6ff33 !important;
-}
-.site-nav a[href$="scrollytelling"]:is([aria-current="page"], :hover, :focus-visible) {
-  color: #ff0080 !important;
-}
-.site-nav:has(a:not([aria-current]):hover) a[aria-current="page"]:not([href$="full_page_map"]),
-.site-nav:has(a:not([aria-current]):focus-visible) a[aria-current="page"]:not([href$="full_page_map"]) {
-  color: #9aa0a6 !important;
-}
 /* Comuna panel group signs drawn like the layer sections' × (same 22 px
    box, 16 px × 2 px strokes, glow); open ×, closed +. */
 .cp-sign {
@@ -2217,14 +2035,6 @@ ml-map .maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color:
   font-weight: 300;
 }
 /* Page links centred across the panel's width; the row stays centred as
-   names grow and shrink on hover (spacing follows the text). */
-.rail-brand {
-  justify-content: center;
-}
-.rail-site-nav {
-  width: 100%;
-  justify-content: center;
-}
 /* Rail card click area: only the band around the card's own label and the
    front of its plane, so overlapping cards no longer steal each other's
    clicks (the empty, overlapped top of a card lets clicks through). */
@@ -3719,22 +3529,574 @@ ml-scrollytelling .story-question {
   color: #f0f0f0;
 }
 
-/* Page links in the side panels (Overview, Methodology, Risk, Explore):
-   each divider keeps the same distance from the names on both sides, however
-   long a name is or how large the current one is, and the row is centred in
-   the panel so it sits balanced. */
-.site-nav.rail-site-nav {
-  justify-content: center;
-}
-.site-nav.rail-site-nav a + a,
-.overview-panel .site-nav.rail-site-nav a + a {
-  margin-left: 12px;
-  padding-left: 12px;
-}
-
 /* Risk page: on the stops that draw the growth hexagons (sized by built
    area, not by urbanization rate), the size legend is hidden; the north
    arrow and scale bar stay. */
 body:has(ml-scrollytelling:is([data-active-chapter="intro"], [data-active-chapter="about"], [data-active-chapter="risk"])) #size-legend > :not(#map-compass) {
   display: none;
 }
+
+/* ==========================================================================
+   Design system (redesign, Dec 2026). One slate ramp tinted toward the night
+   basin, three text roles, one accent (toned lime). Colour beyond this lives
+   only in the map data. Every page builds on these tokens.
+   ========================================================================== */
+:root {
+  --ink-0: #0d0f12;   /* page */
+  --ink-1: #14171b;   /* raised surface: cards, panels */
+  --ink-2: #1b1f24;   /* hover / selected surface */
+  --line: rgba(214, 224, 234, 0.09);        /* hairline */
+  --line-strong: rgba(214, 224, 234, 0.16);
+  --text-1: #e4e8ec;  /* primary */
+  --text-2: #a3acb5;  /* secondary */
+  --text-3: #7a838d;  /* muted (4.9:1 on ink-0) */
+  --accent: #b5e550;  /* lime, toned: focus ring, current page, the key number */
+  --accent-ink: #0d0f12;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur-1: 150ms;     /* feedback */
+  --dur-2: 240ms;     /* entering */
+  --r-ctl: 8px;
+  --r-card: 12px;
+  --header-site: 56px;
+}
+
+html.dark body {
+  background: var(--ink-0);
+  color: var(--text-2);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Years and numbers: Oxanium with even-width figures. */
+.years {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* --- Page links: the site header and the top of the side panels --------
+   The thesis title (home) and Risk · Explore. The current page is marked
+   with the accent. In the side panels the title takes its own row. */
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 4px;
+}
+.site-nav a {
+  font-family: var(--font-sans) !important;
+  font-weight: 400 !important;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  white-space: nowrap;
+  color: var(--text-2) !important;
+  text-decoration: none;
+  transition: color var(--dur-1) var(--ease);
+}
+.site-nav a:hover { color: var(--text-1) !important; }
+.site-nav a.nav-home {
+  color: var(--text-1) !important;
+  font-weight: 500 !important;
+}
+.site-nav a[aria-current="page"]:not(.nav-home) {
+  color: var(--text-1) !important;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.rail-brand {
+  display: block !important;
+  padding: 16px !important;
+  border-bottom: 1px solid var(--line) !important;
+}
+.rail-site-nav a.nav-home {
+  flex-basis: 100%;
+  white-space: normal;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  margin-bottom: 4px;
+}
+.rail-site-nav a:not(.nav-home) { font-size: 0.8125rem; }
+
+/* --- Main page: no top menu; the deck and Explore lead on ------------- */
+body:has(.title-screen) { --header-site: 0px; }
+body:has(.title-screen) header { display: none; }
+body:has(.title-screen) main { padding: 0; }
+html:has(.title-screen) { scroll-snap-type: y proximity; }
+
+/* --- Title screen: the first stop ---------------------------------------- */
+.title-screen {
+  position: relative;
+  scroll-snap-align: start;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 clamp(24px, 5vw, 80px);
+  box-sizing: border-box;
+  background: var(--ink-0);
+}
+.title-screen canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.title-text {
+  position: relative;
+  width: 100%;
+  /* --fit: "Risk" sized by title-hexes.js to fill the width exactly
+     (fallback below). */
+  --fit: 24vw;
+}
+/* Title: one left edge for every line; the energy comes from the jump in
+   size. "The production of" small and white, "Risk" giant (fitted by
+   title-hexes.js) and a window onto the city, "in Santiago, Chile" small and
+   yellow, pairing with the 1541–2024 dates. */
+.title-h1 {
+  margin: 0 !important;
+  font-family: var(--font-display) !important;
+  font-weight: 800 !important;
+  font-size: 1rem !important;
+  line-height: 1 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0 !important;
+  color: #fff;
+}
+.title-h1 .t-a,
+.title-h1 .t-r,
+.title-h1 .t-c {
+  display: block;
+  width: fit-content;
+}
+.title-h1 .t-a,
+.title-h1 .t-c {
+  margin-left: 0.06em;
+  font-size: clamp(1.25rem, 2.6vw, 2.5rem);
+  line-height: 1;
+}
+.title-h1 .t-a { margin-bottom: 0.3em; color: #fff; }
+.title-h1 .t-r {
+  font-size: var(--fit);
+  line-height: 0.8;
+  margin-left: -0.04em;
+  letter-spacing: -0.01em !important;
+  white-space: nowrap;
+}
+.title-h1 .t-c { margin-top: 0.3em; color: #ffff00; }
+.title-torch .t-a,
+.title-torch .t-c { visibility: hidden; }
+/* Letters as windows: once title-hexes.js has drawn the city at full colour,
+   it becomes each part's fill, clipped to the letters and lined up with the
+   dim layer behind, so the hexagons light up inside the type. A grey under
+   it keeps the letters readable where no hexagons fall. */
+.title-screen.is-lit .title-h1 .t-r {
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  background-repeat: no-repeat;
+}
+/* The torch inside the letters: a copy of the title with the city at full
+   brightness, shown only in a circle around the cursor. */
+.title-stack { position: relative; width: fit-content; max-width: 100%; }
+.title-torch {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(circle var(--torch, 140px) at var(--mx, -999px) var(--my, -999px), #000 30%, transparent);
+  mask-image: radial-gradient(circle var(--torch, 140px) at var(--mx, -999px) var(--my, -999px), #000 30%, transparent);
+}
+.title-screen.is-lit .title-torch { visibility: visible; }
+.title-sub {
+  margin: 24px 0 0 0.1em;
+  max-width: 44ch;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+.title-year {
+  position: absolute;
+  right: clamp(24px, 5vw, 80px);
+  bottom: 40px;
+  margin: 0;
+  font-size: clamp(1.25rem, 2.2vw, 2rem);
+  line-height: 1;
+  font-weight: 500;
+  color: #ffff00;
+  text-shadow: 0 0 10px rgba(255, 255, 0, 0.3);
+}
+.title-cue {
+  position: absolute;
+  left: 50%;
+  bottom: 40px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  font-size: 0.8125rem;
+  color: var(--text-2) !important;
+  text-decoration: none;
+  border-radius: var(--r-ctl);
+  transition: color var(--dur-1) var(--ease);
+}
+.title-cue:hover { color: #fff !important; }
+
+
+
+/* --- Main page: research and map ---------------------------------------- */
+.hub {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 32px;
+  padding: 64px 32px 24px;
+  max-width: 1600px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  scroll-snap-align: start;
+}
+.hub :is(h1, h2, h3) {
+  margin: 0 !important;
+  line-height: 1.15 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+
+.hub-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--card-w);
+  column-gap: 48px;
+  align-items: start;
+  --card-w: clamp(280px, 26vw, 400px);
+}
+.research-label {
+  font-family: var(--font-sans) !important;
+  font-weight: 400 !important;
+  font-size: 0.875rem !important;
+  color: var(--text-3);
+  margin: 0 0 16px !important;
+}
+
+/* Research: the cards dealt across the width, overlapping and a little
+   turned. Hovering one squares it up and lifts it; its neighbours slide
+   aside to show it whole. Each card lies on the one to its left, so every
+   title shows. */
+.research { min-width: 0; }
+.research-spread {
+  --overlap: calc((100% - var(--n) * var(--card-w)) / (var(--n) - 1));
+  display: flex;
+  margin: 0;
+  padding: 0 0 24px;
+  list-style: none;
+}
+.research-item {
+  flex: none;
+  width: var(--card-w);
+  z-index: calc(1 + var(--i));
+  transform: translateY(var(--drop)) rotate(var(--tilt));
+  transform-origin: 50% 100%;
+  transition: transform 300ms var(--ease);
+}
+.research-item + .research-item { margin-left: var(--overlap); }
+.research-item:is(:hover, :focus-within) {
+  z-index: 20;
+  transform: translateY(-12px) rotate(0deg);
+}
+.research-item:is(:hover, :focus-within) ~ .research-item {
+  transform: translateX(28px) translateY(var(--drop)) rotate(var(--tilt));
+}
+.research-item:not(:first-child):has(~ .research-item:is(:hover, :focus-within)) {
+  transform: translateX(-28px) translateY(var(--drop)) rotate(var(--tilt));
+}
+
+/* A card: research and Explore share one size and shape. */
+.card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-card);
+  background: var(--ink-1);
+  color: inherit !important;
+  text-decoration: none;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 12px 28px rgba(0, 0, 0, 0.45);
+  transition: border-color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease);
+}
+.card { position: relative; }
+.research-item:is(:hover, :focus-within) .card,
+.explore-card:is(:hover, :focus-visible) {
+  border-color: var(--c);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--c) 22%, transparent), 0 16px 32px rgba(0, 0, 0, 0.5);
+}
+.card-years { color: var(--c) !important; }
+.card-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: calc(var(--r-card) - 1px) calc(var(--r-card) - 1px) 0 0;
+  background: var(--ink-0);
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+}
+.card-media > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.is-pending .card-media > img { opacity: 0.7; }
+.card-pending {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(13, 15, 18, 0.8);
+  font-size: 0.75rem;
+  color: var(--text-2);
+}
+.card-text {
+  padding: 16px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 128px;
+  box-sizing: border-box;
+}
+.card-title {
+  font-family: var(--font-sans) !important;
+  font-weight: 500 !important;
+  font-size: 1rem !important;
+  color: var(--text-1);
+  text-wrap: balance;
+}
+.card-years { margin: 0; font-size: 0.875rem; color: var(--accent); }
+.is-pending .card-title { color: var(--text-2); }
+.is-pending .card-years { color: var(--text-2); }
+.card-line {
+  margin: 4px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+
+/* Explore: five planes of the map stacked ground up. Hovering the card
+   spreads them apart; the stack may rise out of the card's top. */
+.explore-card { width: var(--card-w); }
+.stack {
+  overflow: visible;
+  --gap: 20px;
+}
+.explore-card:is(:hover, :focus-visible) .stack { --gap: 34px; }
+.plane {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  transform: translateY(calc(var(--i) * var(--gap) * -1));
+  transition: transform 300ms var(--ease);
+  z-index: var(--i);
+}
+.plane img { display: block; width: 100%; height: auto; }
+.plane-label {
+  position: absolute;
+  right: 10px;
+  top: 64%;
+  font-size: 0.6875rem;
+  line-height: 1;
+  color: var(--text-1);
+  white-space: nowrap;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: rgba(13, 15, 18, 0.85);
+  opacity: 0;
+  transition: opacity var(--dur-1) var(--ease);
+}
+.explore-card:is(:hover, :focus-visible) .plane-label { opacity: 1; }
+
+.hub-cue {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  font-size: 0.8125rem;
+  color: var(--text-3) !important;
+  text-decoration: none;
+  border-radius: var(--r-ctl);
+  transition: color var(--dur-1) var(--ease);
+}
+.hub-cue:hover { color: var(--text-1) !important; }
+
+/* --- Main page: Overview ----------------------------------------------- */
+.overview {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 48px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 64px 32px 0;
+  border-top: 1px solid var(--line);
+}
+.ov-panel {
+  position: sticky;
+  top: calc(var(--header-site) + 24px);
+  align-self: start;
+  max-height: calc(100svh - var(--header-site) - 48px);
+  overflow-y: auto;
+}
+.ov-toc ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.ov-toc a {
+  display: flex;
+  gap: 12px;
+  padding: 6px 8px;
+  border-radius: var(--r-ctl);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--text-2) !important;
+  text-decoration: none;
+  transition: color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease);
+}
+.ov-toc a:hover { color: var(--text-1) !important; background: var(--ink-1); }
+.ov-toc a[aria-current="location"] { color: var(--text-1) !important; background: var(--ink-1); }
+.ov-toc a[aria-current="location"] .toc-num { color: var(--accent); }
+.ov-toc .toc-num,
+.ov-body .toc-num {
+  flex: none;
+  min-width: 2.2em;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+}
+.ov-toc .toc-sub a { padding-left: 28px; font-size: 0.75rem; }
+.ov-toc .toc-sub.is-folded { display: none; }
+.ov-toc .toc-has-sub > a::after { content: "+"; margin-left: auto; color: var(--text-3); }
+.ov-toc .toc-has-sub.is-open > a::after { content: "−"; }
+
+.ov-body {
+  max-width: 68ch;
+  padding-bottom: 50vh;
+  font-size: 0.9375rem;
+  line-height: 1.75;
+  color: var(--text-2);
+}
+.ov-body :is(h2, h3, h4) {
+  font-family: var(--font-sans) !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  line-height: 1.3 !important;
+  color: var(--text-1);
+  text-wrap: balance;
+}
+.ov-kicker { margin: 0; font-size: 0.8125rem; color: var(--text-3); }
+.ov-body .ov-title {
+  font-family: var(--font-display) !important;
+  font-weight: 600 !important;
+  font-size: 2.5rem !important;
+  margin: 8px 0 32px !important;
+}
+.ov-section { scroll-margin-top: calc(var(--header-site) + 24px); padding: 24px 0; border-top: 1px solid var(--line); }
+.ov-section h3 { font-weight: 500 !important; font-size: 1.25rem !important; margin: 0 0 12px !important; }
+.ov-subsection { border-top: 0; padding: 12px 0 12px 24px; }
+.ov-subsection h4 { font-weight: 500 !important; font-size: 1rem !important; margin: 0 0 8px !important; }
+.ov-body .toc-num { display: inline-block; }
+.ov-body p { margin: 0; }
+
+/* --- Footer -------------------------------------------------------------- */
+.site-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  max-width: 1600px;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 24px 32px;
+  border-top: 1px solid var(--line);
+  font-size: 0.8125rem;
+  color: var(--text-3);
+}
+.site-footer p { margin: 0; }
+.site-footer nav { display: flex; align-items: center; gap: 24px; }
+.site-footer a { color: var(--text-2) !important; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: color var(--dur-1) var(--ease); }
+.site-footer a:hover { color: var(--text-1) !important; }
+html #back-to-top { opacity: 1; pointer-events: auto; }
+
+/* --- Main page on phones ------------------------------------------------ */
+@media (max-width: 900px) {
+  body:has(.hub) header { padding: 0 16px; }
+  body:has(.hub) header .site-nav { flex-wrap: nowrap; gap: 16px; }
+  body:has(.hub) header .site-nav a.nav-home { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .hub { padding: 32px 16px 16px; gap: 24px; }
+  .hub-grid { grid-template-columns: minmax(0, 1fr); row-gap: 32px; --card-w: min(300px, 78vw); }
+  .research-spread {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    padding: 16px 16px 32px;
+    margin: -16px -16px 0;
+    scrollbar-width: none;
+  }
+  .research-item { scroll-snap-align: center; transform: translateY(calc(var(--drop) / 2)) rotate(calc(var(--tilt) / 2)); }
+  .research-item + .research-item { margin-left: 12px; }
+  .research-item:is(:hover, :focus-within),
+  .research-item:is(:hover, :focus-within) ~ .research-item,
+  .research-item:has(~ .research-item:is(:hover, :focus-within)) { transform: translateY(calc(var(--drop) / 2)) rotate(calc(var(--tilt) / 2)); }
+  .explore-card .plane-label { opacity: 1; }
+  .stack { --gap: 18px; }
+  .explore .research-label { margin-bottom: 56px !important; }
+  .overview { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 40px 16px 0; }
+  .ov-panel { position: static; max-height: none; }
+  .site-footer { padding: 24px 16px; flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .research-item, .plane, .card, .plane-label, .ov-toc a, .hub-cue { transition: none; }
+  .stack { --gap: 30px; }
+  .plane-label { opacity: 1; }
+}
+
+/* Hidden from sight, kept for screen readers. */
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0);
+  white-space: nowrap; border: 0;
+}
+
+
+@media (max-width: 900px) {
+  .title-screen { justify-content: flex-start; padding-top: 18svh; background: var(--ink-0); }
+  .title-text { max-width: 100%; }
+  .title-sub { margin-top: 24px; }
+  .title-year { bottom: 96px; right: 24px; }
+  .hub { min-height: 0; justify-content: flex-start; padding-top: 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.title-screen) { scroll-snap-type: none; }
+}
+
+.ov-body .ov-title { color: var(--text-1) !important; }
+.research .research-label {
+  font-family: var(--font-display) !important;
+  font-weight: 700 !important;
+  font-size: 2rem !important;
+  color: #fff;
+  margin: 0 0 24px !important;
+}
+.explore .research-label { font-size: 2rem !important; margin: 0 0 24px !important; height: 1.15em; }
