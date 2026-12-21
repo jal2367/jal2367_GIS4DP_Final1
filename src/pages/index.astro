@@ -4,47 +4,48 @@ import { HOME } from "@consts";
 import { url } from "@lib/utils";
 
 // The main page, three stops down: the title screen (Santiago's hexagons,
-// faint until the cursor lights them, src/scripts/title-hexes.js); the research cards
-// spread out like a dealt deck (each opens its own full-screen page) with
-// Explore beside them, five of the map's layers stacked into the thesis's
-// risk equation; and the Overview, the thesis proposal.
+// faint until the cursor lights them, src/scripts/title-hexes.js); the
+// research cards as a stacked deck, one card in front and the rest peeking
+// out behind it (src/scripts/research-deck.js), with Explore beside it, five
+// of the map's layers stacked into the thesis's risk equation; and the
+// Overview, the thesis proposal.
 //
 // Research cards: `href` makes a card a link; a card without one shows
-// "In progress". `image` is a still in public/img/preview/, drawn by
-// tools/capture-previews.mjs. `years` is set in the dot-matrix face.
-// `tilt` (degrees) and `drop` (px) place each card in the spread by hand;
-// `color` is the card's neon, shown when it is hovered.
+// "In progress". `image` is the card's map in public/img/preview/, drawn by
+// tools/capture-previews.mjs in one frame and at the title screen's angle.
+// `years` goes in the pill. `color` is the card's colour: its number, its
+// pill and the strip it shows when it sits behind another card.
 const research = [
   {
     title: "Risk",
     years: "1541–2024",
     line: "Flood risk peaks in the city built between 1930 and 1991, where drainage never caught up",
     href: url("scrollytelling"),
-    image: url("img/preview/risk.png"),
-    alt: "Santiago's hexagon grid coloured by the period each area was built, oldest in purple at the centre, newest in yellow at the edges",
-    tilt: -2.5, drop: 0, color: "#ff0080",
+    image: url("img/preview/deck-risk.png"),
+    alt: "Santiago's hexagons coloured by the period each area was built, oldest in purple at the centre, newest in yellow at the edges",
+    color: "#ff0080",
   },
   {
     title: "The storm collector network",
     line: "Where the drains are, and where they never arrived",
-    image: url("img/preview/face-collectors.png"),
-    alt: "Santiago's storm collector network as thin violet lines, dense in the centre and thinning out at the edges",
-    tilt: 2, drop: 14, color: "#00ffff",
+    image: url("img/preview/deck-collectors.png"),
+    alt: "Santiago's storm collector network as violet lines, dense in the centre and thinning out at the edges",
+    color: "#00ffff",
   },
   {
     title: "Who lives with the risk",
     line: "Social vulnerability across the 32 comunas",
-    image: url("img/preview/face-social.png"),
+    image: url("img/preview/deck-social.png"),
     alt: "Santiago's hexagons shaded in purples by socio-material index, poorest fifth lightest",
-    tilt: -1.2, drop: 4, color: "#b44cff",
+    color: "#b44cff",
   },
   {
     title: "2026, a preview",
     years: "2026",
     line: "The El Niño winter as a test of the city",
-    image: url("img/preview/face-trigger.png"),
+    image: url("img/preview/deck-trigger.png"),
     alt: "The rivers, streams and ravines of the Santiago basin in aquamarine",
-    tilt: 3, drop: 18, color: "#ffa31a",
+    color: "#ffa31a",
   },
 ];
 
@@ -119,32 +120,52 @@ const sections = outline.flatMap((s, i) => {
     <div class="hub-grid">
       <div class="research">
         <h2 class="research-label">Research</h2>
-        <ol class="research-spread" style={`--n: ${research.length}`}>
-          {research.map((r, i) => {
-            const Tag = r.href ? "a" : "div";
-            return (
-              <li class="research-item" style={`--i: ${i}; --tilt: ${r.tilt}deg; --drop: ${r.drop}px; --c: ${r.color}`}>
-                <Tag class:list={["card", { "is-pending": !r.href }]} href={r.href}>
-                  <div class="card-media">
-                    <img src={r.image} alt={r.alt} width="640" height="400" loading={i ? "lazy" : undefined} fetchpriority={i ? undefined : "high"} />
-                    {!r.href && <span class="card-pending">In progress</span>}
-                  </div>
-                  <div class="card-text">
-                    <h3 class="card-title">{r.title}</h3>
-                    {r.years && <p class="card-years years">{r.years}</p>}
-                    <p class="card-line">{r.line}</p>
-                  </div>
-                </Tag>
-              </li>
-            );
-          })}
-        </ol>
+        <div class="deck" data-deck role="region" aria-roledescription="carousel" aria-label="Research">
+          <ol class="deck-cards">
+            {research.map((r, i) => {
+              const Tag = r.href ? "a" : "div";
+              const num = String(i + 1).padStart(2, "0");
+              return (
+                <li class="deck-item" style={`--i: ${i}; --c: ${r.color}`} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${research.length}: ${r.title}`}>
+                  <Tag class:list={["deck-card", { "is-pending": !r.href }]} href={r.href}>
+                    <img class="deck-map" src={r.image} alt={r.alt} width="840" height="1050" loading={i ? "lazy" : undefined} />
+                    <span class="deck-num" aria-hidden="true">{num}</span>
+                    <span class="deck-pill">{r.href ? r.years : "In progress"}</span>
+                    <div class="deck-text">
+                      <h3 class="deck-title">{r.title}</h3>
+                      <p class="deck-line">{r.line}</p>
+                    </div>
+                    {r.href && (
+                      <span class="deck-go" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                      </span>
+                    )}
+                  </Tag>
+                </li>
+              );
+            })}
+          </ol>
+          <div class="deck-nav">
+            <button type="button" class="deck-step" data-deck-prev aria-label="Previous card">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+            </button>
+            <div class="deck-dots">
+              {research.map((r, i) => (
+                <button type="button" class="deck-dot" data-deck-dot={i} aria-label={`Card ${i + 1}: ${r.title}`}></button>
+              ))}
+            </div>
+            <button type="button" class="deck-step" data-deck-next aria-label="Next card">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </button>
+          </div>
+          <p class="sr-only" aria-live="polite" data-deck-status></p>
+        </div>
       </div>
 
       <div class="explore">
         <h2 class="research-label explore-label"><span class="sr-only">Map</span></h2>
-        <a class="card explore-card" href={url("full_page_map")} style="--c: #c6ff33">
-          <div class="card-media stack" role="img" aria-label="Five map layers stacked from the ground up: basin terrain and rivers, collector network, urbanization by period, social vulnerability and winter critical points">
+        <a class="deck-card explore-card" href={url("full_page_map")} style="--c: #c6ff33">
+          <div class="stack" role="img" aria-label="Five map layers stacked from the ground up: basin terrain and rivers, collector network, urbanization by period, social vulnerability and winter critical points">
             {stack.map((layer, i) => (
               <div class="plane" style={`--i: ${i}`}>
                 <img src={url(`img/preview/stack-${layer.id}.png`)} alt="" width="720" height="260" />
@@ -152,10 +173,14 @@ const sections = outline.flatMap((s, i) => {
               </div>
             ))}
           </div>
-          <div class="card-text">
-            <h3 class="card-title">Explore</h3>
-            <p class="card-line">Turn the map's layers on and off, comuna by comuna</p>
+          <span class="deck-pill">Map</span>
+          <div class="deck-text">
+            <h3 class="deck-title">Explore</h3>
+            <p class="deck-line">Turn the map's layers on and off, comuna by comuna</p>
           </div>
+          <span class="deck-go" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </span>
         </a>
       </div>
     </div>
@@ -199,6 +224,7 @@ const sections = outline.flatMap((s, i) => {
 
 <script>
   import "../scripts/title-hexes.js";
+  import "../scripts/research-deck.js";
 
   // Overview contents: highlight the section you are reading, the last one
   // whose top has scrolled up near the top of the window. Subsections stay
