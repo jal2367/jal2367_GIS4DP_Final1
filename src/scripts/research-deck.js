@@ -3,7 +3,9 @@
 // with the arrow buttons, the dots, the arrow keys (while focus is in the
 // deck), a swipe, or a click on a card behind, which brings it to the front.
 // Only the front card can be opened or focused. Each card's place is set as
-// --pos (0 = front) and laid out in CSS.
+// --pos (0 = front, counting round the deck) and --dist (how far it is from
+// the front card in the row) and laid out in CSS: a fanned row on wide
+// screens, a stack on phones.
 
 const deck = document.querySelector("[data-deck]");
 if (deck) start(deck);
@@ -20,6 +22,7 @@ function start(deck) {
     items.forEach((item, i) => {
       const pos = (i - current + n) % n;
       item.style.setProperty("--pos", pos);
+      item.style.setProperty("--dist", Math.abs(i - current));
       const front = pos === 0;
       item.classList.toggle("is-front", front);
       item.toggleAttribute("aria-hidden", !front);

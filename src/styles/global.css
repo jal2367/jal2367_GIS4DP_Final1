@@ -3783,7 +3783,7 @@ html:has(.title-screen) { scroll-snap-type: y proximity; }
   justify-content: center;
   column-gap: clamp(48px, 8vw, 128px);
   align-items: end;
-  --card-w: clamp(300px, 27vw, 400px);
+  --card-w: clamp(240px, 19vw, 300px);
 }
 .research-label {
   font-family: var(--font-sans) !important;
@@ -3961,6 +3961,42 @@ a.deck-card:hover .deck-go { transform: translateX(2px); }
 .deck-dot:hover::before { background: var(--text-2); }
 .deck-dot[aria-current]::before { background: var(--text-1); }
 :is(.deck-step, .deck-dot):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 50%; }
+
+/* Wide screens: the cards are dealt in a row, each overlapping the next and
+   a little askew, all maps showing. The chosen card lifts and straightens
+   in front; the others dim. */
+@media (min-width: 901px) {
+  .deck { --step: calc(var(--card-w) * 0.6); width: calc(var(--card-w) + 3 * var(--step)); }
+  .deck-cards { padding-top: 16px; }
+  .deck-item {
+    --tilt: 0deg;
+    --drop: 0px;
+    justify-self: start;
+    width: var(--card-w);
+    z-index: var(--i);
+    transform: translateX(calc(var(--i) * var(--step))) translateY(var(--drop)) rotate(var(--tilt));
+    transform-origin: 50% 100%;
+  }
+  .deck-item:nth-child(1) { --tilt: -2deg; --drop: 8px; }
+  .deck-item:nth-child(2) { --tilt: 1.5deg; --drop: 0px; }
+  .deck-item:nth-child(3) { --tilt: -1deg; --drop: 12px; }
+  .deck-item:nth-child(4) { --tilt: 2deg; --drop: 4px; }
+  .deck-item.is-front { z-index: 10; transform: translateX(calc(var(--i) * var(--step))) translateY(-12px); }
+  .deck-item[aria-hidden] .deck-card {
+    background-color: var(--ink-1);
+    border-color: var(--line-strong);
+    filter: brightness(0.55);
+  }
+  .deck-item[aria-hidden]:hover .deck-card { filter: brightness(0.8); }
+  .deck-item[aria-hidden] .deck-card > *,
+  .deck-item[aria-hidden] .deck-card::before { opacity: 1; }
+  .deck-card { transition: filter 360ms var(--ease), border-color var(--dur-1) var(--ease); }
+  .deck-num { font-size: clamp(2.75rem, 3.6vw, 3.75rem); }
+  .deck-pill { top: 20px; right: 20px; }
+  .deck-text { left: 20px; right: 68px; bottom: 20px; }
+  .hub .deck-title { font-size: clamp(1.25rem, 1.6vw, 1.5rem) !important; }
+  .deck-go { right: 20px; bottom: 20px; }
+}
 
 /* Explore: the same card, with five planes of the map stacked ground up.
    Hovering the card spreads them apart. Its bottom lines up with the front
