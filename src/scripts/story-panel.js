@@ -35,6 +35,20 @@ function build(story) {
   home.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>';
   panel.appendChild(home);
 
+  // Restart: back to the opening screen of the story. A jump, not a smooth
+  // scroll, so the map does not fly through every chapter on the way up.
+  const restart = document.createElement("button");
+  restart.type = "button";
+  restart.className = "story-home story-restart";
+  restart.title = "Restart the story";
+  restart.setAttribute("aria-label", "Restart the story");
+  restart.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>';
+  restart.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+    story.querySelector('.scrolly-chapter[data-chapter-id="intro"] .chapter-content')?.focus?.({ preventScroll: true });
+  });
+  panel.appendChild(restart);
+
   // Chapter progress: the story's own dots, each with its chapter's title.
   const progress = document.createElement("div");
   progress.className = "story-progress";

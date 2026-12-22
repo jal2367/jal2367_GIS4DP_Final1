@@ -5068,3 +5068,244 @@ ml-scrollytelling .story-risk b { text-transform: none !important; letter-spacin
    page arrives and pushes the map away. */
 ml-scrollytelling .scrolly-chapter.align-full:not([data-chapter-id="intro"]) { padding-top: 90vh !important; }
 ml-scrollytelling .story-progress-fill { background: var(--accent); } /* the site's accent (toned lime) */
+
+/* --- Risk page: margin column (replaces the floating cards) -------------
+   A solid strip beside the rail, edge to edge, 440 px of text; side
+   chapters scroll through it, split by hairlines, each title pinned at the
+   top of the column while it is read. The map fills the rest. */
+ml-scrollytelling { --col-w: 488px; } /* 24 + 440 + 24 */
+ml-scrollytelling .story-column {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--rail-w);
+  width: var(--col-w);
+  z-index: 1;
+  background: var(--ink-1);
+  border-right: 1px solid var(--line);
+  pointer-events: none;
+  transition: opacity 400ms var(--ease);
+}
+ml-scrollytelling .scrolly-chapter.align-left {
+  padding: 0 !important;
+  margin-top: 30vh;
+}
+ml-scrollytelling .scrolly-chapter.align-left + .scrolly-chapter.align-left { margin-top: 0 !important; }
+ml-scrollytelling .scrolly-chapter.align-left .chapter-content {
+  width: var(--col-w) !important;
+  max-width: calc(100vw - var(--rail-w)) !important;
+  margin: 0 !important;
+  padding: 0 24px 25vh !important;
+  background: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+/* Hairline between consecutive chapters. */
+ml-scrollytelling .scrolly-chapter.align-left + .scrolly-chapter.align-left .chapter-content::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 24px;
+  right: 24px;
+  height: 1px;
+  background: var(--line-strong);
+}
+/* The title stays at the top of the column while its chapter is read. */
+ml-scrollytelling .scrolly-chapter.align-left .chapter-title {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 0 -24px 12px !important;
+  padding: 28px 24px 12px !important;
+  background: var(--ink-1);
+}
+@media (max-width: 640px) {
+  ml-scrollytelling .story-column { display: none; }
+  ml-scrollytelling .scrolly-chapter.align-left .chapter-content { width: auto !important; background: var(--ink-1) !important; margin: 0 !important; }
+}
+ml-scrollytelling .scrolly-chapter.align-left + .scrolly-chapter.align-left .chapter-content::after { z-index: 3; }
+
+/* --- Risk page: one sheet (Dec 2026) -------------------------------------
+   The margin column and the long full-width pages read as one sheet: one
+   colour (ink-0) and one left text edge (rail + 24 px). The pages push the
+   map and the column up and away (story-motion.js). The column is a
+   full-width layer held back so only --col-w shows, which lets it slide
+   off to the left on map screens (--hide). */
+ml-scrollytelling { --grow: 0; }
+ml-scrollytelling .story-column {
+  width: calc(100vw - var(--rail-w));
+  background: var(--ink-0);
+  transform: translate3d(calc((var(--grow) - 1) * (100vw - var(--rail-w) - var(--col-w))), 0, 0);
+  will-change: transform;
+}
+ml-scrollytelling .scrolly-chapter.align-left .chapter-title { background: var(--ink-0); }
+
+/* Full pages: no screen of bare map before them, text on the
+   column's left edge, a 640 px measure; figures get the extra width. */
+ml-scrollytelling .scrolly-chapter.align-full:not([data-chapter-id="intro"]) { padding-top: 0 !important; }
+ml-scrollytelling .scrolly-chapter.align-full + .scrolly-chapter.align-full { margin-top: 0 !important; }
+ml-scrollytelling .scrolly-chapter.align-full:not([data-chapter-id="intro"]) .chapter-content {
+  background: var(--ink-0) !important;
+  align-items: flex-start !important;
+  padding: 20vh 48px 30vh 24px !important;
+}
+ml-scrollytelling .scrolly-chapter.align-full:not([data-chapter-id="intro"]) .chapter-content > * { max-width: 640px !important; }
+ml-scrollytelling .scrolly-chapter.align-full:not([data-chapter-id="intro"]) .chapter-description > * { max-width: 640px; }
+ml-scrollytelling .scrolly-chapter.align-full:not([data-chapter-id="intro"]) .chapter-description { max-width: none !important; width: 100%; }
+ml-scrollytelling .scrolly-chapter.align-full:not([data-chapter-id="intro"]) .chapter-description > :is(figure, .story-model, .story-equation) {
+  max-width: min(1040px, 100%);
+  margin-top: 32px;
+  margin-bottom: 32px;
+}
+ml-scrollytelling .scrolly-chapter.align-full .chapter-title { font-size: 36px !important; margin-bottom: 20px !important; }
+
+/* Side chapters: titles scroll with their text (no pinned title covering
+   the lines under it). */
+ml-scrollytelling .scrolly-chapter.align-left .chapter-title {
+  position: static;
+  margin: 0 0 12px !important;
+  padding: 32px 0 0 !important;
+  background: none !important;
+}
+
+/* Historic plans leave the column: a plate 640 px wide that runs out over
+   the edge of the map, framed in the sheet's colour. */
+ml-scrollytelling .scrolly-chapter.align-left .story-map {
+  position: relative;
+  z-index: 2;
+  width: min(640px, calc(100vw - var(--rail-w) - 48px));
+  margin: 16px 0 24px;
+  padding: 12px;
+  background: var(--ink-0);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+}
+ml-scrollytelling .story-map img {
+  max-height: 70vh !important;
+  border: 0;
+  border-radius: 4px;
+  background: var(--ink-1);
+}
+ml-scrollytelling .story-map figcaption {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-3);
+}
+ml-scrollytelling .story-maps-head {
+  margin: 32px 0 0 !important;
+  padding-top: 16px !important;
+  border-top: 1px solid var(--line) !important;
+  font: 500 12px var(--font-sans) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--text-3) !important;
+}
+
+/* Rail: Home, then Restart, then the progress line. */
+ml-scrollytelling .story-restart { margin: 4px 0 4px; background: none; cursor: pointer; }
+ml-scrollytelling .story-progress-line { top: 108px; }
+@media (max-width: 640px) {
+  ml-scrollytelling .scrolly-chapter.align-left .story-map { width: auto; }
+  ml-scrollytelling .scrolly-chapter.align-full:not([data-chapter-id="intro"]) .chapter-content { background: var(--ink-0) !important; padding: 16vh 20px 20vh !important; }
+}
+
+/* Map screens: one screen of map alone at the start of a chapter
+   (<div class="map-screen"> in its description, moved up by
+   story-motion.js). The column slides off to the left (--hide) while it
+   shows; a quiet caption sits at the bottom left. */
+ml-scrollytelling { --hide: 0; }
+ml-scrollytelling .story-column {
+  transform: translate3d(calc((var(--grow) - 1) * (100vw - var(--rail-w) - var(--col-w)) - var(--hide) * (var(--col-w) + 1px)), 0, 0);
+}
+ml-scrollytelling .chapter-content.has-map-screen { padding-top: 0 !important; }
+/* On a page, only the part below the map screen is solid. */
+ml-scrollytelling .scrolly-chapter.align-full .chapter-content.has-map-screen { background: linear-gradient(transparent 0 100vh, var(--ink-0) 100vh) !important; }
+ml-scrollytelling .chapter-content > .map-screen {
+  position: relative;
+  height: 100vh;
+  max-width: none !important;
+  width: 100%;
+  margin-bottom: 20vh;
+  pointer-events: none;
+}
+ml-scrollytelling .chapter-content > .map-screen p {
+  position: absolute;
+  left: 0;
+  bottom: 40px;
+  margin: 0;
+  max-width: 320px;
+  font: 500 13px/1.4 var(--font-sans);
+  color: var(--text-1);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+/* The caption holds near the bottom of the screen while the map shows. */
+ml-scrollytelling .chapter-content > .map-screen p {
+  position: sticky;
+  top: calc(100vh - 72px);
+  bottom: auto;
+}
+
+/* Size legend: only while hexagons are on the map (story-motion.js). */
+ml-scrollytelling > .story-panel-foot { transition: opacity 300ms var(--ease); }
+ml-scrollytelling.no-hex > .story-panel-foot { opacity: 0; pointer-events: none; }
+
+/* Period chapters: the column's edge takes the period's map colour. */
+ml-scrollytelling .story-column { border-right: 2px solid var(--period-color, var(--line)); transition: opacity 400ms var(--ease), border-color 400ms var(--ease); }
+
+/* Historic plans: click to open full screen. */
+ml-scrollytelling .story-map img { cursor: zoom-in; }
+ml-scrollytelling .story-map img:focus-visible { outline: 2px solid var(--text-2); outline-offset: 2px; }
+.story-lightbox {
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 32px 32px 24px;
+  border: 0;
+  background: transparent;
+  color: var(--text-2);
+  cursor: zoom-out;
+}
+.story-lightbox::backdrop { background: rgba(11, 9, 7, 0.94); }
+.story-lightbox figure { height: 100%; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+.story-lightbox img { max-width: 100%; max-height: calc(100% - 48px); object-fit: contain; border-radius: 4px; }
+.story-lightbox figcaption { max-width: 720px; font: 400 13px/1.45 var(--font-sans); color: var(--text-2); text-align: center; }
+.story-lightbox-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-ctl);
+  background: var(--ink-1);
+  color: var(--text-1);
+  font: 400 20px/1 var(--font-sans);
+  cursor: pointer;
+}
+.story-lightbox-close:hover { background: var(--ink-2); }
+@media (prefers-reduced-motion: no-preference) {
+  .story-lightbox[open] { animation: story-lb-in 200ms var(--ease); }
+  @keyframes story-lb-in { from { opacity: 0; } to { opacity: 1; } }
+}
+
+/* Scroll-linked moves (story-motion.js scrollAway): the long pages leave
+   45vh of sheet above and below their text, the time the map takes to
+   slide off to the left and back; map screens are taller, so the camera
+   flight to their chapter happens there and the map settles before the
+   text. */
+ml-scrollytelling .scrolly-chapter.align-full:not([data-chapter-id="intro"]) .chapter-content { padding-top: 45vh !important; padding-bottom: 45vh !important; }
+ml-scrollytelling .scrolly-chapter.align-full:not([data-chapter-id="intro"]) .chapter-content.has-map-screen { padding-top: 0 !important; background: linear-gradient(transparent 0 140vh, var(--ink-0) 140vh) !important; }
+ml-scrollytelling .chapter-content > .map-screen { height: 140vh; margin-bottom: 45vh; }
+ml-scrollytelling .scrolly-chapter.align-left .chapter-content > .map-screen { margin-bottom: 0; }
+ml-scrollytelling > .scrolly-map-container ml-map { will-change: transform; }
+ml-scrollytelling .story-column { transition: border-color 400ms var(--ease); }
+/* The pages are clear: the map leaves sideways, never covered from below;
+   behind it is the page's own colour (ink-0). */
+ml-scrollytelling .scrolly-chapter.align-full:not([data-chapter-id="intro"]) .chapter-content,
+ml-scrollytelling .scrolly-chapter.align-full:not([data-chapter-id="intro"]) .chapter-content.has-map-screen { background: none !important; }
+/* The map and the title slide off to the right: no sideways scrollbar. */
+body:has(ml-scrollytelling), ml-scrollytelling { overflow-x: clip; }

@@ -2,9 +2,11 @@
 // - Layers cross-fade when a chapter changes, instead of switching at once.
 //   The map has no 3D terrain here, so paint transitions really animate
 //   (over terrain, MapLibre keeps draped layers as cached textures).
-// - Long full-width chapters are solid pages that push the map off the
-//   screen as they scroll in, and let it back in from below as they leave.
-// - Cards fade in and rise a little the first time they come into view.
+// - Long full-width chapters slide the map (and the margin column on it)
+//   off to the right as they scroll in, and back as they leave; the title
+//   slides off right as the column slides in (see scrollAway).
+// - Side chapters scroll through a solid margin column on the left; their
+//   text fades in and rises a little the first time it comes into view.
 // - A thin progress line in the rail fills as the story is read.
 // All of it stands still under prefers-reduced-motion.
 
@@ -55,26 +57,77 @@ function crossFade(map) {
   };
 }
 
+// Scroll-linked moves, so the map always answers the text:
+// - Opening: as the first side chapter comes up, the title slides off to
+//   the right and fades, and the margin column slides in from the left.
+// - Map screens: a chapter can open on a screen of map alone, written in
+//   its description as <div class="map-screen"><p>caption</p></div>. It is
+//   moved above the chapter title; while it shows the column slides out.
+// - Long full-width chapters: the map, with the column on it, slides off to
+//   the right as the page comes up, leaving the page on the sheet's colour,
+//   and slides back in as it leaves.
+// - The map sits centred in the space the column leaves open, moving with
+//   the column as it comes and goes.
 function scrollAway(story) {
-  const mapBox = story.querySelector(":scope > .scrolly-map-container");
-  const pages = [...story.querySelectorAll('.scrolly-chapter.align-full:not([data-chapter-id="intro"]) .chapter-content')];
+  for (const ms of story.querySelectorAll(".chapter-description .map-screen")) {
+    const content = ms.closest(".chapter-content");
+    content.classList.add("has-map-screen");
+    content.prepend(ms);
+  }
+  const pages = [...story.querySelectorAll('.scrolly-chapter.align-full:not([data-chapter-id="intro"]) .chapter-content')]
+    .map((el) => ({ el, screen: el.querySelector(":scope > .map-screen") }));
+  // A screen at the top of a page keeps the column out until the map has
+  // left; elsewhere the column comes back as the screen ends.
+  const screens = [...story.querySelectorAll(".chapter-content > .map-screen")]
+    .map((el) => ({ el, onPage: !!el.closest(".scrolly-chapter.align-full") }));
+  const intro = story.querySelector('.scrolly-chapter[data-chapter-id="intro"] .chapter-content');
+  const firstSide = story.querySelector(".scrolly-chapter.align-left .chapter-content");
   const legend = () => story.querySelector(":scope > .story-panel-foot");
-  const fill = story.querySelector(".story-progress-fill");
+  const mapBox = story.querySelector(":scope > .scrolly-map-container");
+  const mapEl = mapBox?.querySelector("ml-map");
+  const wide = window.matchMedia("(min-width: 641px)");
+  const clamp = (v) => Math.max(0, Math.min(1, v));
+  const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+  const shape = (t) => (reduced() ? (t > 0.5 ? 1 : 0) : ease(t));
   let queued = false;
   const update = () => {
     queued = false;
     const vh = window.innerHeight;
-    let offset = 0;
-    for (const page of pages) {
-      const r = page.getBoundingClientRect();
-      if (r.bottom <= 0 || r.top >= vh) continue;
-      offset = r.top > 0 ? r.top - vh : r.bottom < vh ? r.bottom : -vh;
-      break;
+    const vw = window.innerWidth;
+    // Opening: column in, title out.
+    const colIn = firstSide ? shape(clamp((vh * 1.3 - firstSide.getBoundingClientRect().top) / (vh * 0.5))) : 1;
+    if (intro) {
+      intro.style.transform = colIn ? `translate3d(${(colIn * vw * 0.3).toFixed(1)}px, 0, 0)` : "";
+      intro.style.opacity = colIn ? String(1 - colIn) : "";
     }
-    const t = offset ? `translate3d(0, ${offset}px, 0)` : "";
-    if (mapBox) { mapBox.style.transform = t; mapBox.style.visibility = offset === -vh ? "hidden" : ""; }
+    // Pages: how far the map has slid off to the right.
+    let p = 0;
+    for (const { el, screen } of pages) {
+      const r = el.getBoundingClientRect();
+      const top = screen ? screen.getBoundingClientRect().bottom : r.top;
+      if (r.bottom <= 0 || top >= vh) continue;
+      p = Math.max(p, Math.min(clamp((vh - top) / (vh * 0.4)), clamp(r.bottom / (vh * 0.4))));
+    }
+    p = shape(p);
+    // Map screens: the column slides out.
+    let h = 0;
+    for (const { el, onPage } of screens) {
+      const r = el.getBoundingClientRect();
+      if (r.bottom <= 0 || r.top >= vh) continue;
+      const enter = clamp((vh - r.top) / (vh * 0.5));
+      h = Math.max(h, onPage ? enter : Math.min(enter, clamp(r.bottom / (vh * 0.5))));
+    }
+    const out = Math.max(shape(h), 1 - colIn); // 0: column in, 1: column out
+    story.style.setProperty("--hide", out.toFixed(4));
+    const t = p ? `translate3d(${(p * vw).toFixed(1)}px, 0, 0)` : "";
+    if (mapBox) { mapBox.style.transform = t; mapBox.style.visibility = p >= 1 ? "hidden" : ""; }
     const lg = legend();
     if (lg) lg.style.transform = t;
+    if (mapEl) {
+      const colW = parseFloat(getComputedStyle(story).getPropertyValue("--col-w")) || 0;
+      const shift = wide.matches ? (1 - out) * colW / 2 : 0;
+      mapEl.style.transform = shift ? `translate3d(${shift.toFixed(1)}px, 0, 0)` : "";
+    }
     const bar = story.querySelector(".story-progress-fill");
     if (bar) {
       const max = document.documentElement.scrollHeight - vh;
@@ -85,7 +138,6 @@ function scrollAway(story) {
   addEventListener("scroll", queue, { passive: true });
   addEventListener("resize", queue);
   update();
-  void fill;
 }
 
 function reveal(story) {
@@ -108,6 +160,69 @@ function progressLine(story) {
   return true;
 }
 
+// The margin column: a solid strip on the left that the side chapters
+// scroll through. It lives in the map layer, so the long solid pages push it
+// away with the map; it stays hidden on the opening screen.
+function marginColumn(story) {
+  const box = story.querySelector(":scope > .scrolly-map-container");
+  if (!box || box.querySelector(".story-column")) return;
+  const col = document.createElement("div");
+  col.className = "story-column";
+  col.setAttribute("aria-hidden", "true");
+  box.appendChild(col);
+  const sync = (id) => story.classList.toggle("on-intro", id === "intro");
+  sync(story.querySelector(".scrolly-chapter.is-active")?.dataset.chapterId || "intro");
+  story.addEventListener("ml-scrollytelling:chapter", (e) => sync(e.detail?.chapterId));
+}
+
+// Historic plans open full screen on click (Esc, a click or the button
+// closes them), large enough to read their street names.
+function lightbox(story) {
+  if (story.querySelector(".story-lightbox")) return;
+  const dlg = document.createElement("dialog");
+  dlg.className = "story-lightbox";
+  dlg.innerHTML = '<button type="button" class="story-lightbox-close" aria-label="Close">×</button><figure><img alt=""><figcaption></figcaption></figure>';
+  story.appendChild(dlg);
+  const img = dlg.querySelector("img");
+  const cap = dlg.querySelector("figcaption");
+  dlg.addEventListener("click", () => dlg.close());
+  for (const fig of story.querySelectorAll(".story-map")) {
+    const src = fig.querySelector("img");
+    if (!src) continue;
+    src.tabIndex = 0;
+    src.setAttribute("role", "button");
+    src.setAttribute("aria-label", `Enlarge: ${src.alt}`);
+    const open = () => {
+      img.src = src.currentSrc || src.src;
+      img.alt = src.alt;
+      cap.textContent = fig.querySelector("figcaption")?.textContent || "";
+      dlg.showModal();
+    };
+    src.addEventListener("click", open);
+    src.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+  }
+}
+
+// Chapter state for CSS: the size legend shows only while hexagons are on
+// the map (.no-hex), and period chapters colour the column's edge
+// (--period-color, the period's colour on the map).
+const PERIOD_COLORS = { "period-1": "#b54dff", "period-2": "#ff4dff", "period-3": "#ff4d94", "period-4": "#ffa31a", "period-5": "#ffff00" };
+const HEX = /^story-(growth|\d{4}-\d{4})$/;
+function chapterState(story, map) {
+  const sync = (id) => {
+    if (PERIOD_COLORS[id]) story.style.setProperty("--period-color", PERIOD_COLORS[id]);
+    else story.style.removeProperty("--period-color");
+    story.classList.toggle("is-period", !!PERIOD_COLORS[id]);
+    clearTimeout(story._hexTimer);
+    story._hexTimer = setTimeout(() => {
+      const on = map.getStyle().layers.some((l) => HEX.test(l.id) && map.getLayoutProperty(l.id, "visibility") !== "none");
+      story.classList.toggle("no-hex", !on && id !== "intro");
+    }, FADE + 100);
+  };
+  story.addEventListener("ml-scrollytelling:chapter", (e) => sync(e.detail?.chapterId));
+  sync(story.querySelector(".scrolly-chapter.is-active")?.dataset.chapterId || "intro");
+}
+
 function wire(story) {
   const map = story.querySelector("ml-map")?.getMap?.();
   if (!map || story.dataset.motion) return;
@@ -115,7 +230,10 @@ function wire(story) {
   map.setTerrain(null); // flat (relief stays as hillshade): fades and moves stay smooth
   if (map.getLayer("satellite")) map.setLayoutProperty("satellite", "visibility", "visible"); // the dark satellite image under the relief (off by default on Explore)
   crossFade(map);
+  marginColumn(story);
   reveal(story);
+  lightbox(story);
+  chapterState(story, map);
   const tryLine = () => (progressLine(story) ? scrollAway(story) : setTimeout(tryLine, 200));
   tryLine();
 }

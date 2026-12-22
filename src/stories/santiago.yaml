@@ -567,9 +567,9 @@ chapters:
     bearing: 0
     alignment: left
     speed: 0.45   # a slower, eased flight between chapters (about 2.5 s)
-    # Camera centred in the clear part right of the text panel, wide enough
-    # for both markers.
-    padding: { left: 700, top: 40, right: 60, bottom: 40 }
+    # The map itself shifts right of the margin column (story-motion.js), so
+    # no left padding; top and bottom keep both markers clear.
+    padding: { left: 0, top: 40, right: 0, bottom: 40 }
     layers:
       show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
       hide: [story-pc-density, story-growth, story-growth-line, story-highlight, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-comuna-names]
@@ -756,8 +756,8 @@ chapters:
     bearing: -10
     alignment: left
     speed: 0.45   # a slower, eased flight between chapters (about 2.5 s)
-    # Camera centred in the clear part right of the text panel.
-    padding: { left: 700, top: 40, right: 40, bottom: 40 }
+    # The map itself shifts right of the margin column (story-motion.js).
+    padding: { left: 0, top: 40, right: 0, bottom: 40 }
     layers:
       show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-comuna-names]
       hide: [story-pc-density, story-growth, story-growth-line, story-highlight, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-events-glow, story-events, story-events-label, story-events-label-left]
@@ -804,6 +804,7 @@ chapters:
   - id: scatter
     title: Fast growth, thin drainage
     description: >-
+      <div class="map-screen"><p>Santiago built over five periods, 1576–2024</p></div>
       <p class="story-kicker">Physical exposure</p>
       <p>Each dot is a comuna: how fast its land was urbanized (built hectares per
       year, averaged over its hexagons) against how much storm collector it has per
@@ -868,6 +869,7 @@ chapters:
   - id: period-1
     title: The colonial grid
     description: >-
+      <div class="map-screen"><p>The city built 1576–1751, beside the Mapocho</p></div>
       <p class="story-years">1576–1751</p>
       <p class="story-kicker">Growth period 1 of 5 · physical and social exposure</p>
       <p>Now the city itself, period by period: where it grew, and its risk today.
@@ -1111,6 +1113,7 @@ chapters:
   - id: risk-age
     title: Risk by the age of the city
     description: >-
+      <div class="map-screen"><p>The five periods of growth and the puntos críticos de invierno</p></div>
       <p class="story-kicker">The hazard, by the age of the city</p>
       <p>Put side by side, the five periods show the age of the city matters, but
       not as one might expect: risk peaks in the city built between 1930 and 1991,
@@ -1143,6 +1146,7 @@ chapters:
   - id: who
     title: Who lives with the risk
     description: >-
+      <div class="map-screen"><p>Where the puntos críticos de invierno concentrate</p></div>
       <p class="story-kicker">Vulnerability</p>
       <p>The last part of risk is vulnerability: what people can do when the water
       comes. The socio-material index (ISMT) measures it indirectly, from the
