@@ -78,7 +78,9 @@ function build(story) {
 
   // Keep the camera centred on the part of the map the panel leaves open.
   const map = story.querySelector("ml-map")?.getMap?.();
-  if (map) map.setPadding({ left: panel.offsetWidth, top: 0, right: 0, bottom: 0 }); // chapters set their own
+  // (On phones the rail is a bar across the top: no side offset.)
+  const side = panel.offsetWidth < window.innerWidth / 2 ? panel.offsetWidth : 0;
+  if (map) map.setPadding({ left: side, top: 0, right: 0, bottom: 0 }); // chapters set their own
   return true;
 }
 

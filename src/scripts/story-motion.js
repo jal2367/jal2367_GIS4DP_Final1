@@ -108,14 +108,25 @@ function scrollAway(story) {
       intro.style.visibility = held ? "" : "hidden";
     }
     // Pages: how far the map has slid off to the right.
+    // A page after a side chapter slides the map off to the right (p). A
+    // page that opens on a map screen pushes the map straight up with its
+    // top edge, and lets it back down from below as it leaves (dy), so a
+    // full map hands over to a full page along the scroll.
     let p = 0;
+    let dy = null;
     for (const { el, screen } of pages) {
       const r = el.getBoundingClientRect();
       const top = screen ? screen.getBoundingClientRect().bottom : r.top;
       if (r.bottom <= 0 || top >= vh) continue;
-      p = Math.max(p, Math.min(clamp((vh - top) / (vh * 0.4)), clamp(r.bottom / (vh * 0.4))));
+      if (screen) {
+        const o = top > 0 ? top - vh : r.bottom < vh ? r.bottom : -vh;
+        dy = dy === null ? o : Math.min(dy, o);
+      } else {
+        p = Math.max(p, Math.min(clamp((vh - top) / (vh * 0.4)), clamp(r.bottom / (vh * 0.4))));
+      }
     }
     p = shape(p);
+    dy = dy || 0;
     // Map screens: the column slides out.
     let h = 0;
     for (const { el, onPage } of screens) {
@@ -132,8 +143,8 @@ function scrollAway(story) {
     // off to the right with the map on long pages.
     const colW = parseFloat(getComputedStyle(story).getPropertyValue("--col-w")) || 0;
     story.style.setProperty("--col-x", wide.matches ? `${(p * vw - out * (colW + 2)).toFixed(1)}px` : "0px");
-    const t = p ? `translate3d(${(p * vw).toFixed(1)}px, 0, 0)` : "";
-    if (mapBox) { mapBox.style.transform = t; mapBox.style.visibility = p >= 1 ? "hidden" : ""; }
+    const t = p || dy ? `translate3d(${(p * vw).toFixed(1)}px, ${dy.toFixed(1)}px, 0)` : "";
+    if (mapBox) { mapBox.style.transform = t; mapBox.style.visibility = p >= 1 || dy <= -vh ? "hidden" : ""; }
     const lg = legend();
     if (lg) lg.style.transform = t;
     if (mapEl) {
@@ -143,7 +154,7 @@ function scrollAway(story) {
     const bar = story.querySelector(".story-progress-fill");
     if (bar) {
       const max = document.documentElement.scrollHeight - vh;
-      bar.style.transform = `scaleY(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
+      story.style.setProperty("--read", (max > 0 ? Math.min(1, scrollY / max) : 0).toFixed(4));
     }
   };
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
@@ -269,6 +280,7 @@ function periodLayout(story) {
     const box = document.createElement("details");
     box.className = "story-history";
     box.innerHTML = '<summary>The history</summary>';
+    if (desc.closest('[data-chapter-id="period-1"]')) box.open = true; // the first period sets up the story
     risk.after(box);
     box.append(...paras);
   }

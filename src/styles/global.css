@@ -5396,3 +5396,54 @@ ml-scrollytelling .chapter-description :is(figcaption, .story-refs) a:hover { co
     background: linear-gradient(180deg, rgba(21, 17, 13, 0.92) 0, rgba(21, 17, 13, 0.92) 70%, rgba(21, 17, 13, 0) 100%);
   }
 }
+
+/* Reading progress from --read (story-motion.js): down the rail, or across
+   the top bar on phones. */
+ml-scrollytelling .story-progress-fill { transform: scaleY(var(--read, 0)); }
+
+/* Phones: the rail becomes a slim bar across the top (Home, Restart, then
+   the progress line), so the text gets the full width. */
+@media (max-width: 640px) {
+  body:has(ml-scrollytelling) { --rail-w: 0px; }
+  ml-scrollytelling .story-panel {
+    right: 0 !important;
+    bottom: auto !important;
+    width: auto !important;
+    height: 48px;
+    flex-direction: row !important;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    border-right: 0 !important;
+    border-bottom: 1px solid var(--line) !important;
+  }
+  ml-scrollytelling .story-home,
+  ml-scrollytelling .story-restart { margin: 0 !important; width: 32px; height: 32px; }
+  ml-scrollytelling .story-progress-line {
+    top: 50%;
+    bottom: auto;
+    left: 104px;
+    right: 16px;
+    width: auto;
+    height: 2px;
+    margin: -1px 0 0;
+  }
+  ml-scrollytelling .story-progress-fill { transform: scaleX(var(--read, 0)); transform-origin: left; }
+  ml-scrollytelling.has-story-panel .scrolly-chapters { padding-left: 0; }
+  ml-scrollytelling .scrolly-chapter[data-chapter-id="intro"] .chapter-content { padding-top: 64px !important; }
+  ml-scrollytelling > .scrolly-map-container > #map-compass { left: 12px; }
+}
+
+/* Charts: no coloured glow on the dots. On phones the 720-unit charts are
+   drawn at under half size, so their type is set larger in chart units
+   (about 10 px on screen) and the comuna names give way to the dots. */
+ml-scrollytelling .story-scatter .sc-dot { filter: none; }
+@media (max-width: 640px) {
+  /* The scatter: larger type, comuna names hidden (the dots stay). */
+  ml-scrollytelling .story-scatter:not(.story-riskchart) text { font-size: 24px; }
+  ml-scrollytelling .story-scatter:not(.story-riskchart) .sc-label { display: none; }
+  /* Bar charts keep every label: drawn at 640 px and swiped sideways. */
+  ml-scrollytelling .story-riskchart { overflow-x: auto; overscroll-behavior-x: contain; }
+  ml-scrollytelling .story-riskchart svg { min-width: 640px; }
+  ml-scrollytelling .story-riskchart text { font-size: 13px; }
+}
