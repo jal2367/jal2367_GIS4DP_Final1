@@ -226,9 +226,9 @@ The second approach will use SENAPRED's critical points layer for the 2026 winte
 
 <div class="ov-refs">
 
-Biskupovic, Consuelo. 2019. “Desnaturalizar lo natural: el aluvión de la Quebrada de Macul como proceso social en Santiago de Chile.” Antropologías Del Sur. *Antropologías del Sur* 6 (12): 107–28.
+Biskupovic, Consuelo. 2019. “Desnaturalizar lo natural: el aluvión de la Quebrada de Macul como proceso social en Santiago de Chile.” *Antropologías del Sur* 6 (12): 107–28.
 
-Campos, Sofia. 2026. “Orrego Hace Balance Del Sistema Frontal En La Capital: ‘La Hemos Sacado Barata Esta Vez En La RM.’” Emol, Emol, July 20. <https://www.emol.com/noticias/Nacional/2026/07/20/1206108/orrego-sistema-frontal-region-metropolitana.html>.
+Campos, Sofia. 2026. “Orrego Hace Balance Del Sistema Frontal En La Capital: ‘La Hemos Sacado Barata Esta Vez En La RM.’” Emol, July 20. <https://www.emol.com/noticias/Nacional/2026/07/20/1206108/orrego-sistema-frontal-region-metropolitana.html>.
 
 Corporación Ciudades. 2026. “Población y Equipamiento Próximos a Puntos Críticos Por Lluvias En El Gran Santiago.” Corporación Ciudades, July 28. <https://corporacionciudades.cl/wp-content/uploads/2026/07/Poblacion-y-Equipamiento-proximos-a-Puntos.pdf>.
 
@@ -262,7 +262,7 @@ Müller, Annemarie. 2013. “Flood Risks in a Dynamic Urban Agglomeration: A Con
 
 Müller, Annemarie, J. Reiter, and U. Weiland. 2011. “Assessment of Urban Vulnerability towards Floods Using an Indicator-Based Approach – a Case Study for Santiago de Chile.” *Natural Hazards and Earth System Sciences* 11 (8): 2107–23. <https://doi.org/10.5194/nhess-11-2107-2011>.
 
-Munizaga, Gustavo. 1980. “Cronología sobre urbanismo y diseño urbano en Chile. 1870-1970.” *EURE. Revista Latinoamericana de Estudios Urbano Regionales* (Santiago, Chile, Chile) 6 (18): 69–90.
+Munizaga, Gustavo. 1980. “Cronología sobre urbanismo y diseño urbano en Chile. 1870-1970.” *EURE. Revista Latinoamericana de Estudios Urbano Regionales* (Santiago, Chile) 6 (18): 69–90.
 
 Mustafa, Daanish. 2005. “The Production of an Urban Hazardscape in Pakistan: Modernity, Vulnerability, and the Range of Choice.” *Annals of the Association of American Geographers* 95 (3): 566–86. <https://doi.org/10.1111/j.1467-8306.2005.00475.x>.
 
