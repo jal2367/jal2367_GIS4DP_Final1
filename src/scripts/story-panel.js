@@ -73,7 +73,8 @@ function build(story) {
   const mapBox = story.querySelector(":scope > .scrolly-map-container");
   if (compass && mapBox) mapBox.appendChild(compass);
 
-  story.appendChild(panel);
+  // First in the story, so Home and Restart are the first keyboard stops.
+  story.prepend(panel);
   story.classList.add("has-story-panel");
 
   // Keep the camera centred on the part of the map the panel leaves open.

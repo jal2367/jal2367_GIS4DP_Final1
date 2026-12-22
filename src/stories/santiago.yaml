@@ -502,8 +502,8 @@ layers:
     layout:
       visibility: none
     paint:
-      line-color: "#ffffff"
-      line-width: 3.5
+      line-color: "#ece2d6"
+      line-width: 3
 
 chapters:
   # The opening screen: the project title over today's city, its hexagons
@@ -511,9 +511,9 @@ chapters:
   - id: intro
     title: Santiago, 1541–2024
     description: >-
-      <div class="story-hero"><h1>The Production of Risk in Santiago, Chile</h1>
-      <p>A Comparative Analysis of Urban Growth Patterns and Vulnerability to
-      Extreme Rainstorm Events</p>
+      <div class="story-hero"><h1>The production of risk in Santiago, Chile</h1>
+      <p>A comparative analysis of urban growth patterns and vulnerability to
+      extreme rainstorm events</p>
       <div class="story-hero-legend"><span class="shl-head">Santiago today, by when it was built</span>
       <span><i style="background:#9b00e8"></i>1576–1751</span><span><i style="background:#ff00ff"></i>1752–1929</span><span><i style="background:#ff4d94"></i>1930–1964</span><span><i style="background:#ffa31a"></i>1965–1991</span><span><i style="background:#ffff00"></i>1992–2024</span></div></div>
     center: [-70.66, -33.47]
@@ -1322,7 +1322,7 @@ chapters:
       <li>Wang, Y., Li, Z., Tang, Z., and Zeng, G. 2011. "A GIS-Based Spatial Multi-Criteria Approach for Flood Risk Assessment in the Dongting Lake Region, Hunan, Central China." <i>Water Resources Management</i> 25 (13): 3465–3484. <a href="https://doi.org/10.1007/s11269-011-9866-2">doi:10.1007/s11269-011-9866-2</a></li>
       <li>Wisner, B., Blaikie, P., Cannon, T., and Davis, I. 2004. <i>At Risk: Natural Hazards, People's Vulnerability and Disasters</i>. 2nd ed. London: Routledge.</li>
       <li>WMO (World Meteorological Organization). 2026. "Record-breaking El Niño set to continue until at least March 2027." Press release, 2 December. <a href="https://wmo.int/media/news/record-breaking-el-nino-set-continue-until-least-march-2027">wmo.int</a></li>
-      <li>World Bank. 2025.</li>
+      <li>World Bank (Global Facility for Disaster Reduction and Recovery, GFDRR). 2025. "Handbook for Livable and Resilient Cities." 18 December. <a href="https://www.gfdrr.org/en/publication/handbook-livable-and-resilient-cities">gfdrr.org</a></li>
       </ul>
     center: [-70.70, -33.47]
     zoom: 10.3
@@ -1336,7 +1336,7 @@ chapters:
       hide: [story-growth, story-growth-line, story-highlight, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
 
 footer: >-
-  <p>Data: built area from MapBiomas Chile (2000–2024) and historic growth maps; puntos críticos de invierno, SENAPRED (2026); storm collectors, Dirección de Obras Hidráulicas; socio-material index, Observatorio de Ciudades UC (2017 Census). Sources and steps on the Methodology page. Comuna boundaries: caracena/chile-geojson.
+  <p>Data: built area from MapBiomas Chile (2000–2024) and historic growth maps; puntos críticos de invierno, SENAPRED (2026); storm collectors, Dirección de Obras Hidráulicas; socio-material index, Observatorio de Ciudades UC (2017 Census). Sources and steps on the <a href="/jal2367_GIS4DP_Final1/methodology">Methodology page</a>. Comuna boundaries: caracena/chile-geojson.
   Basemap and terrain: © MapTiler,
   © OpenStreetMap contributors. Satellite imagery: © Esri, Vantor, Earthstar
   Geographics, and the GIS User Community.</p>

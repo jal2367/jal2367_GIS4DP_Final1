@@ -17,6 +17,7 @@ const STEPS = [
   { size: 1.0, label: "1.80+" },
 ];
 const MAX_PX = 180; // wider than this and the legend is shrunk (and says so); fits the side panel
+const MIN_PX = 72; // narrower than this and it is enlarged (and says so), so the sizes stay readable
 const PAD = 8;
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -39,7 +40,7 @@ function render(map, box) {
   const accent = getComputedStyle(box).getPropertyValue("--map-accent").trim() || "#c2d96b";
 
   const trueW = HEX_W_M / metresPerPixel(map);
-  const k = trueW > MAX_PX ? MAX_PX / trueW : 1;
+  const k = trueW > MAX_PX ? MAX_PX / trueW : trueW < MIN_PX ? MIN_PX / trueW : 1;
   const W = trueW * k;
   const H = W * (HEX_H_M / HEX_W_M);
 
@@ -75,7 +76,7 @@ function render(map, box) {
     const isLast = step.size === 1;
     if (isLast || lastLabelX - x >= 26) {
       const text = el("text", {
-        x: isLast ? x + 2 : x, y: rulerY + 15, "font-size": 10, fill: accent,
+        x: isLast ? x + 2 : x, y: rulerY + 15, "font-size": 11, fill: accent,
         "text-anchor": isLast ? "start" : "middle", "font-family": "inherit",
       });
       text.textContent = step.label;
@@ -86,8 +87,10 @@ function render(map, box) {
 
   if (note) {
     note.textContent = k < 1
-      ? `Shown at 1:${(1 / k).toFixed(1)} of map scale (zoomed in too far to fit).`
-      : "True scale at the map centre.";
+      ? `Drawn at ×${k.toFixed(2)} of map scale (zoomed in too far to fit).`
+      : k > 1
+        ? `Drawn at ×${k.toFixed(1)} of map scale (zoomed out too far to read).`
+        : "True scale at the map centre.";
   }
 }
 

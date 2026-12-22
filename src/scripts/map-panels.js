@@ -47,8 +47,8 @@ const SECTIONS = [
   // Placeholders (no data yet): a pill and a note; wire up when data arrives.
   // Placeholder groups: a pill per sub-layer card in the rail.
   { key: "social", title: "Social" },
-  { key: "criticos", title: "Critical points", pills: true, note: "Placeholder: critical points to come." },
-  { key: "hash", title: "Critical points" },
+  { key: "criticos", title: "Puntos críticos (planned)", pills: true, note: "Placeholder: a layer still to come." },
+  { key: "hash", title: "Puntos críticos" },
   { key: "growth", title: "Growth periods" },
   { key: "hydro", title: "Hydrography" },
   { key: "base", title: "Base map", pills: true },
@@ -250,7 +250,7 @@ function home() {
   a.href = import.meta.env.BASE_URL;
   a.title = "Back to the main page";
   a.setAttribute("aria-label", "Home: back to the main page");
-  a.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg><span>Home</span>';
+  a.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>';
   return a;
 }
 
@@ -328,12 +328,12 @@ function pcVisual(name, counts, allTotal) {
     <div class="cp-pc">
       <div class="cp-pc-lead">
         <div class="cp-big" style="color:${RISK_COLOR.Alto}">${share >= 10 || share === 0 ? Math.round(share) : share.toFixed(1)}%</div>
-        <p>of the ${allTotal.toLocaleString("en-US")} critical points in the 32 comunas are in <b>${name}</b> (${total})</p>
+        <p>of the ${allTotal.toLocaleString("en-US")} puntos críticos in the 32 comunas are in <b>${name}</b> (${total})</p>
       </div>
-      <div class="cp-dots" role="img" aria-label="${total} of ${allTotal} critical points: ${RISK.map((r) => `${counts[r]} ${RISK_EN[r]}`).join(", ")}">${lit}${dim}</div>
+      <div class="cp-dots" role="img" aria-label="${total} of ${allTotal} puntos críticos: ${RISK.map((r) => `${counts[r]} ${RISK_EN[r]}`).join(", ")}">${lit}${dim}</div>
     </div>
     <div class="cp-legend">${RISK.map((r) => `<span><i style="--c:${RISK_COLOR[r]}"></i>${RISK_EN[r]} <b>${counts[r]}</b></span>`).join("")}<span><i class="is-off"></i>Other comunas</span></div>
-    <p class="cp-note">1 square ≈ ${PC_PER_DOT} critical points.</p>`;
+    <p class="cp-note">1 square ≈ ${PC_PER_DOT} puntos críticos.</p>`;
 }
 
 // The 32 comunas ranked: one dot each, lowest (or oldest, slowest,
@@ -434,7 +434,7 @@ function ismtVisual(p) {
 // The layer rail card each comuna-panel section switches.
 const RAIL_CARD = {
   "Socio-material (ISMT)": "Socio-material (ISMT)",
-  "Critical points, winter 2026": "Critical points, winter 2026",
+  "Puntos críticos, winter 2026": "Puntos críticos, winter 2026",
   "Urbanization": "Urbanization",
   "Urbanization rate": "Urbanization",
   "Collector network": "Collector density",
@@ -522,7 +522,7 @@ function comunaPanel(root) {
       ${/* Same order as the layer rail: purple group, Urbanization, Hydrography. */ ""}
       ${p.ISMT != null ? group("social", "Socio-material (ISMT)", ismtVisual(p) +
         rank("Socio-material index (ISMT)", (c) => c.props.ISMT, "", 3, "#d29bff", ["highest", "lowest"])) : ""}
-      ${me ? group("hash", "Critical points, winter 2026",
+      ${me ? group("hash", "Puntos críticos, winter 2026",
         pcVisual(p.COMUNA, me.counts, allTotal) +
         rank("Risk-weighted points per km² built", (c) => c.density, "/km²", 2, "#ff00ff")) : ""}
       ${group("growth", "Urbanization", timeline(p) +
@@ -554,7 +554,7 @@ function comunaPanel(root) {
     const anyOn = (test) => map.getLayersOrder().some((id) => test(id) && visible(id));
     const ACTIVE = {
       "Socio-material (ISMT)": () => anyOn((id) => id.startsWith("ismt-")),
-      "Critical points, winter 2026": () => anyOn((id) => /^pc-(bajo|medio|alto|muy-alto)$/.test(id)),
+      "Puntos críticos, winter 2026": () => anyOn((id) => /^pc-(bajo|medio|alto|muy-alto)$/.test(id)),
       "Urbanization": () => anyOn((id) => id.startsWith("hexa-")),
       "Urbanization rate": () => anyOn((id) => id.startsWith("hexa-")),
       "Collector network": () => visible("colector-density") || visible("sistema-colector"),
@@ -814,6 +814,13 @@ function mergePanel(root) {
     };
     window.matchMedia(PHONE).addEventListener("change", place);
     place();
+  }
+  // Phones: the layer panel is a closed sheet, so Home also sits on the map,
+  // top left, where the other pages keep it (global.css shows it on phones).
+  if (!root.querySelector(".map-home-phone")) {
+    const ph = home();
+    ph.classList.add("map-home-phone");
+    root.prepend(ph);
   }
   if (!root.querySelector(".layers-toggle")) {
     const btn = document.createElement("button");

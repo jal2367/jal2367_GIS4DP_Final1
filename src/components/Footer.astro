@@ -2,12 +2,26 @@
 import { SITE } from "@consts";
 import { url } from "@lib/utils";
 import BackToTop from "@components/BackToTop.astro";
+
+// The same footer on every page that has one (the main page and
+// Methodology): the thesis title, every page, and back to the top. The
+// current page is marked like in the side panels, with the accent.
+const pages = [
+  { href: url(), label: "Home" },
+  { href: url("scrollytelling"), label: "Risk" },
+  { href: url("full_page_map"), label: "Explore" },
+  { href: url("methodology"), label: "Methodology" },
+];
+const strip = (path: string) => path.replace(/\/+$/, "");
+const here = strip(Astro.url.pathname);
 ---
 
 <footer class="site-footer">
-  <p>{SITE.NAME} <span class="footer-years">1541–2024</span></p>
-  <nav aria-label="Footer">
-    <a href={url("methodology")}>Methodology</a>
+  <p>{SITE.NAME} <span class="footer-years years">1541–2024</span></p>
+  <nav aria-label="Pages">
+    {pages.map((page) => (
+      <a href={page.href} aria-current={strip(page.href) === here ? "page" : undefined}>{page.label}</a>
+    ))}
     <BackToTop />
   </nav>
 </footer>

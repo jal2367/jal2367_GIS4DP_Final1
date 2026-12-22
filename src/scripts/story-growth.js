@@ -204,7 +204,8 @@ function opening(story, map) {
   if (content && !content.querySelector(".story-scroll-cue")) {
     const cue = document.createElement("div");
     cue.className = "story-scroll-cue";
-    cue.textContent = "Scroll ↓";
+    // The same cue as the main page's: the word, then a down arrow.
+    cue.innerHTML = 'Scroll <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>';
     content.appendChild(cue);
   }
   const reveal = () => story.classList.add("map-ready");

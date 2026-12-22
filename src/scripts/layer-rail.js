@@ -68,7 +68,7 @@ const STACK = [
   // Puntos críticos de invierno (SENAPRED 2026), in the purple group: graduated
   // magenta by nivel de riesgo, a pill per level. Same colours as the map.
   {
-    label: "Critical points, winter 2026", swatch: ["#6e0073", "#ff7aff"], section: "hash",
+    label: "Puntos críticos, winter 2026", swatch: ["#6e0073", "#ff7aff"], section: "hash",
     parts: [
       { label: "Very high", color: "#ff7aff", layers: ["pc-muy-alto", "pc-muy-alto-glow"], drawLayer: "pc-muy-alto", where: (p) => p.nivel === "Muy Alto", width: 1.6 },
       { label: "High", color: "#ff00ff", layers: ["pc-alto"], drawLayer: "pc-alto", where: (p) => p.nivel === "Alto", width: 1.3 },
@@ -590,7 +590,9 @@ export function buildLayerRail(root, onLayout) {
   list.className = "layer-rail-list";
 
   rail.append(brand, list);
-  root.appendChild(rail);
+  // First in the map element, so Home and the layers come before the
+  // canvas and the map controls for the keyboard.
+  root.prepend(rail);
 
   const cards = [];
   // Every card's group, with isOn()/setOn() for the side panel's switches;

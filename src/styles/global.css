@@ -165,7 +165,7 @@ html ml-scrollytelling {
    column and the period checkboxes become pill buttons by
    src/scripts/map-panels.js. */
 :root {
-  --map-accent: #c6ff33; /* lime (Neon Pulse palette), as the Base map, on every page */
+  --map-accent: var(--text-2); /* neutral: every page draws its accents from the data */
   --map-glass: rgba(20, 21, 24, 0.72);
 }
 .map-glass,
@@ -494,15 +494,15 @@ ml-scrollytelling {
   --ml-marker-outline: rgba(20, 21, 24, 0.9);
 }
 
-/* Display font (Oxanium, in capitals) for the site header, page titles, the
-   titles in the map panels and the story's chapter titles. */
+/* Display font (Oxanium, in sentence case) for the site header, page
+   titles, the titles in the map panels and the story's chapter titles. */
 header,
 main :is(h1, h2, h3, h4, h5):not(ml-map *, ml-scrollytelling *),
 .map-title,
 ml-scrollytelling .chapter-title {
   font-family: var(--font-display);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  text-transform: none;
+  letter-spacing: 0;
 }
 header a {
   font-weight: 400;
@@ -788,7 +788,7 @@ body.bleed .layer-rail {
 /* The side panel and its tab start where the rail ends. */
 .has-layer-rail .ml-map-chrome-top-left.side-panel {
   left: var(--rail-x, 0px) !important;
-  transition: transform 0.25s ease, left 0.25s ease;
+  transition: transform 0.25s var(--ease), left 0.25s var(--ease);
 }
 .has-layer-rail .ml-map-chrome-top-left.side-panel.is-collapsed {
   transform: translateX(calc(-100% - var(--rail-x, 0px)));
@@ -1114,11 +1114,11 @@ body.bleed .side-panel-tab {
   white-space: nowrap;
 }
 
-/* Body text in JetBrains Mono Light. */
+/* Body text at Oxanium's regular weight, the same on every page. */
 body,
 .side-panel,
 .layer-rail {
-  font-weight: 300;
+  font-weight: 400;
 }
 /* Layer names in the title font: rail card labels, sub-layer pills
    and their group headings. */
@@ -1305,130 +1305,6 @@ body.bleed:has(.story-panel) header {
   display: none;
 }
 
-/* Overview page (the thesis proposal): a side panel like Explore's and
-   Findings', with the page links and a table of contents; the text sits to
-   its right. */
-.overview-panel {
-  position: fixed;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  z-index: 40;
-  width: min(var(--rail-w), 80vw);
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  background: var(--rail-glass);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  backdrop-filter: blur(14px) saturate(140%);
-  border-right: 1px solid rgba(255, 255, 255, 0.1);
-  color: var(--map-accent);
-}
-body:has(.overview-panel) header {
-  display: none;
-}
-body:has(.overview-panel) main,
-body:has(.overview-panel) footer {
-  padding-left: var(--rail-w);
-}
-body:has(.overview-panel) main {
-  padding-top: 3rem;
-}
-.overview-toc {
-  flex: 1;
-  overflow-y: auto;
-  padding: 14px 12px;
-}
-.overview-toc ol {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.overview-toc a {
-  display: flex;
-  gap: 10px;
-  padding: 6px 6px;
-  border-radius: 6px;
-  font-family: var(--font-display);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  font-size: 0.8rem;
-  color: #9aa0a6 !important;
-  text-decoration: none;
-  transition: color 0.2s ease, background-color 0.2s ease;
-}
-.overview-toc a:hover {
-  color: #e8e8e8 !important;
-  background: color-mix(in srgb, var(--map-accent) 8%, transparent);
-}
-.overview-toc a[aria-current="location"] {
-  color: var(--map-accent) !important;
-}
-.toc-num {
-  color: color-mix(in srgb, var(--map-accent) 70%, transparent);
-  font-family: var(--font-display);
-}
-.overview-body {
-  max-width: 46rem;
-  margin: 0 auto;
-  padding: 0 2rem 6rem;
-  color: #d4d7db;
-  font-family: var(--font-sans);
-  font-weight: 300;
-  line-height: 1.7;
-}
-.overview-kicker {
-  font-family: var(--font-display);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--map-accent);
-  margin: 0;
-}
-.overview-title {
-  font-family: var(--font-display) !important;
-  font-weight: 700 !important;
-  text-transform: uppercase;
-  font-size: 2.2rem !important;
-  color: #e8e8e8;
-  margin: 0.3em 0 1.5em !important;
-}
-.overview-section {
-  scroll-margin-top: 2rem;
-  padding: 1.5rem 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-.overview-section h2 {
-  font-family: var(--font-display) !important;
-  font-weight: 700 !important;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  font-size: 1.3rem !important;
-  color: #e8e8e8;
-  margin: 0 0 0.6em !important;
-}
-@media (max-width: 640px) {
-  .overview-panel {
-    position: static;
-    width: auto;
-  }
-  body:has(.overview-panel) main,
-  body:has(.overview-panel) footer {
-    padding-left: 0;
-  }
-}
-/* Room at the end so the last sections can scroll to the top. */
-.overview-body {
-  padding-bottom: 60vh;
-}
-body:has(.overview-panel) {
-  background: #0e0f11;
-}
-
 /* Findings: the current chapter's title in the accent, like the Overview
    table of contents. */
 .story-panel .chapter-marker.active .chapter-marker-label {
@@ -1477,14 +1353,14 @@ body:has(.accent-growth) ml-map::before {
    the layer rail, Findings and Overview panels and the Overview page in the
    site's yellow; the Explore side panel runs pink, aquamarine, yellow like
    its Growth Periods, Hydrography and Base map sections. */
-:is(.layer-rail-list, .story-progress, .overview-toc, .side-panel, html)::-webkit-scrollbar {
+:is(.layer-rail-list, .story-progress, .ov-panel, .side-panel, html)::-webkit-scrollbar {
   width: 4px;
   height: 4px;
 }
-:is(.layer-rail-list, .story-progress, .overview-toc, .side-panel, html)::-webkit-scrollbar-track {
+:is(.layer-rail-list, .story-progress, .ov-panel, .side-panel, html)::-webkit-scrollbar-track {
   background: transparent;
 }
-:is(.layer-rail-list, .story-progress, .overview-toc, html)::-webkit-scrollbar-thumb {
+:is(.layer-rail-list, .story-progress, .ov-panel, html)::-webkit-scrollbar-thumb {
   background: color-mix(in srgb, #ffee58 55%, transparent);
   border-radius: 2px;
 }
@@ -1493,12 +1369,12 @@ body:has(.accent-growth) ml-map::before {
   border-radius: 2px;
   opacity: 0.8;
 }
-:is(.layer-rail-list, .story-progress, .overview-toc, .side-panel, html)::-webkit-scrollbar-thumb:hover {
+:is(.layer-rail-list, .story-progress, .ov-panel, .side-panel, html)::-webkit-scrollbar-thumb:hover {
   filter: brightness(1.2);
 }
 /* Browsers without those (Firefox): thin, one colour. */
 @supports not selector(::-webkit-scrollbar) {
-  .layer-rail-list, .story-progress, .overview-toc, html {
+  .layer-rail-list, .story-progress, .ov-panel, html {
     scrollbar-width: thin;
     scrollbar-color: color-mix(in srgb, #ffee58 55%, transparent) transparent;
   }
@@ -1558,18 +1434,18 @@ body:has(.accent-growth) ml-map::before {
   opacity: 0.6;
 }
 
-/* All scroll bars: thin and a faint light gray (overrides the coloured
-   versions above). */
-:is(.layer-rail-list, .story-progress, .overview-toc, .side-panel, html)::-webkit-scrollbar-thumb {
-  background: rgba(212, 215, 219, 0.3) !important;
+/* All scroll bars: thin and a faint warm grey, from the text ramp
+   (overrides the coloured versions above). */
+:is(.layer-rail-list, .story-progress, .ov-panel, .side-panel, html)::-webkit-scrollbar-thumb {
+  background: rgba(255, 236, 214, 0.22) !important;
 }
-:is(.layer-rail-list, .story-progress, .overview-toc, .side-panel, html)::-webkit-scrollbar-thumb:hover {
-  background: rgba(212, 215, 219, 0.5) !important;
+:is(.layer-rail-list, .story-progress, .ov-panel, .side-panel, html)::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 236, 214, 0.4) !important;
   filter: none;
 }
 @supports not selector(::-webkit-scrollbar) {
-  .layer-rail-list, .story-progress, .overview-toc, .side-panel, html {
-    scrollbar-color: rgba(212, 215, 219, 0.3) transparent !important;
+  .layer-rail-list, .story-progress, .ov-panel, .side-panel, html {
+    scrollbar-color: rgba(255, 236, 214, 0.22) transparent !important;
   }
 }
 
@@ -1653,12 +1529,12 @@ ml-map .ml-map-params .period-pill,
 .has-layer-rail[data-active-section="base"] { --tab: #c6ff33; }
 .has-layer-rail .side-panel-tab {
   border-color: color-mix(in srgb, var(--tab, var(--map-accent)) 45%, transparent);
-  transition: border-color 0.25s ease;
+  transition: border-color 0.25s var(--ease);
 }
 .has-layer-rail .side-panel-tab::before {
   background: var(--tab, var(--map-accent));
   box-shadow: 0 0 6px var(--tab, var(--map-accent));
-  transition: background-color 0.25s ease;
+  transition: background-color 0.25s var(--ease);
 }
 /* Tab: neutral outline (only the centre line takes the section colour) and a
    shorter tab and line. */
@@ -1715,7 +1591,7 @@ ml-map .maplibregl-popup-content {
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
   color: #d4d7db !important;
   font-family: var(--font-sans) !important;
-  font-weight: 300;
+  font-weight: 400;
   font-size: 12px;
   line-height: 1.5;
   padding: 10px 14px 12px;
@@ -1784,7 +1660,7 @@ ml-map .maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color:
   box-shadow: 4px 0 20px rgba(0, 0, 0, 0.35);
   color: #d4d7db;
   font-family: var(--font-sans);
-  font-weight: 300;
+  font-weight: 400;
   font-size: 12px;
   --cp: #c6ff33;
 }
@@ -1955,39 +1831,6 @@ ml-map .maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color:
   padding: 6px 0 14px;
 }
 
-/* Overview: nested subsections (indented in the contents, smaller headings). */
-.overview-toc .toc-sub a {
-  padding-left: 22px;
-  font-size: 0.72rem;
-  letter-spacing: 0.02em;
-}
-.overview-subsection {
-  border-top: 0;
-  padding: 0.8rem 0 0.8rem 1.2rem;
-}
-.overview-subsection h3 {
-  font-family: var(--font-display) !important;
-  font-weight: 700 !important;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  font-size: 1rem !important;
-  color: #d4d7db;
-  margin: 0 0 0.5em !important;
-}
-/* Folded subsections in the Overview contents; a small marker on sections
-   that have them. */
-.overview-toc .toc-sub.is-folded {
-  display: none;
-}
-.overview-toc .toc-has-sub > a::after {
-  content: "+";
-  margin-left: auto;
-  color: color-mix(in srgb, var(--map-accent) 70%, transparent);
-}
-.overview-toc .toc-has-sub.is-open > a::after {
-  content: "−";
-}
-
 /* Comuna panel group signs drawn like the layer sections' × (same 22 px
    box, 16 px × 2 px strokes, glow); open ×, closed +. */
 .cp-sign {
@@ -2074,138 +1917,6 @@ ml-map .maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color:
   height: 42px;
 }
 
-/* Methodology page (src/pages/methodology.astro): flowchart, sources and the
-   TO FILL markers for what the author still has to complete. */
-.methodology .overview-section h2 {
-  color: var(--gc, #e8e8e8);
-}
-.overview-toc a[style*="--gc"]:hover,
-.overview-toc a[style*="--gc"][aria-current="location"] {
-  color: var(--gc) !important;
-}
-.methodology h3 {
-  font-family: var(--font-display);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  font-size: 0.95rem;
-  color: color-mix(in srgb, var(--gc, #e8e8e8) 75%, #d4d7db);
-  margin: 1.6em 0 0.5em;
-}
-.methodology code {
-  font-size: 0.9em;
-  color: #e8e8e8;
-  overflow-wrap: anywhere;
-}
-.todo-tag {
-  display: inline-block;
-  padding: 0 6px;
-  margin-right: 4px;
-  border: 1px dashed #ffee58;
-  border-radius: 3px;
-  color: #ffee58;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 0.72rem;
-  letter-spacing: 0.05em;
-  line-height: 1.5;
-  vertical-align: 1px;
-}
-.todo-legend,
-.todo-block {
-  color: #9aa0a6;
-}
-.method-diagram {
-  margin: 1.4rem 0;
-  padding: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 6px;
-  background: rgba(20, 21, 24, 0.6);
-}
-.method-diagram svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.method-diagram figcaption {
-  margin-top: 8px;
-  font-size: 11px;
-  color: #9aa0a6;
-}
-.m-box rect {
-  fill: rgba(255, 255, 255, 0.03);
-  stroke: rgba(255, 255, 255, 0.25);
-  stroke-width: 1;
-}
-.m-input rect {
-  fill: rgba(255, 0, 128, 0.12);
-  stroke: #ff0080;
-}
-.m-output rect {
-  fill: rgba(255, 0, 128, 0.22);
-  stroke: #ff0080;
-  stroke-width: 1.5;
-}
-.m-todo rect {
-  fill: rgba(255, 238, 88, 0.06);
-  stroke: #ffee58;
-  stroke-dasharray: 5 4;
-}
-.m-title {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 13px;
-  letter-spacing: 0.03em;
-  fill: #e8e8e8;
-  text-transform: uppercase;
-}
-.m-input .m-title,
-.m-output .m-title {
-  fill: #ff4d94;
-}
-.m-todo .m-title {
-  fill: #ffee58;
-}
-.m-line {
-  font-family: var(--font-sans);
-  font-size: 11.5px;
-  fill: #c3c7cb;
-}
-.m-arrow {
-  fill: none;
-  stroke: #9aa0a6;
-  stroke-width: 1.2;
-}
-.m-sources {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 12px;
-}
-.m-sources th {
-  text-align: left;
-  font-family: var(--font-display);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: #9aa0a6;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  padding: 6px 8px 6px 0;
-}
-.m-sources td {
-  vertical-align: top;
-  padding: 7px 8px 7px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-}
-.m-sources .todo-row td:first-child {
-  border-left: 2px dashed #ffee58;
-  padding-left: 8px;
-}
-.m-figures b {
-  color: #e8e8e8;
-}
-.m-pending h2 {
-  opacity: 0.85;
-}
 /* Methodology link at the bottom of each Explore side-panel section. */
 .panel-method-link {
   display: inline-block;
@@ -2276,42 +1987,6 @@ ml-map .maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color:
 }
 .side-panel-method {
   margin-bottom: 0;
-}
-
-/* Methodology page: Return button pinned to the bottom of its side panel,
-   in the same format as Explore's Methodology button. */
-.method-return-foot {
-  position: static;
-  flex: none;
-  margin: 0;
-  --mc: var(--map-accent);
-}
-
-/* Methodology: steps and decisions lists. */
-.m-steps,
-.m-decisions {
-  padding-left: 1.2rem;
-}
-.m-steps li,
-.m-decisions li {
-  margin: 0.45em 0;
-}
-.m-steps b,
-.m-decisions b {
-  color: #e8e8e8;
-  font-weight: 600;
-}
-.m-steps li::marker,
-.m-decisions li::marker {
-  color: var(--gc, #e8e8e8);
-}
-.methodology .m-steps {
-  list-style: decimal;
-}
-.methodology .m-decisions,
-.methodology .overview-section > ul {
-  list-style: disc;
-  padding-left: 1.2rem;
 }
 
 /* Historic maps in the Findings chapter cards. */
@@ -3208,7 +2883,7 @@ body.bleed .has-layer-rail .side-panel-tab {
   filter: drop-shadow(0 0 4px var(--tab, var(--map-accent)));
   opacity: 0.95;
   transform: none;
-  transition: transform 0.25s ease, background-color 0.25s ease;
+  transition: transform 0.25s var(--ease), background-color 0.25s var(--ease);
 }
 .has-layer-rail .side-panel-tab.is-collapsed::before {
   transform: scaleX(-1);
@@ -3538,21 +3213,23 @@ body:has(ml-scrollytelling:is([data-active-chapter="intro"], [data-active-chapte
 }
 
 /* ==========================================================================
-   Design system (redesign, Dec 2026). One slate ramp tinted toward the night
-   basin, three text roles, one accent (toned lime). Colour beyond this lives
-   only in the map data. Every page builds on these tokens.
+   Design system (Dec 2026). One warm earth ramp, like the basemap:
+   Santiago's dry hills at night. Three text roles, one accent (toned lime).
+   Colour beyond this lives only in the data: the five growth periods, water,
+   the collectors, the critical points. Every page builds on these tokens.
    ========================================================================== */
 :root {
-  --ink-0: #0d0f12;   /* page */
-  --ink-1: #14171b;   /* raised surface: cards, panels */
-  --ink-2: #1b1f24;   /* hover / selected surface */
-  --line: rgba(214, 224, 234, 0.09);        /* hairline */
-  --line-strong: rgba(214, 224, 234, 0.16);
-  --text-1: #e4e8ec;  /* primary */
-  --text-2: #a3acb5;  /* secondary */
-  --text-3: #7a838d;  /* muted (4.9:1 on ink-0) */
-  --accent: #b5e550;  /* lime, toned: focus ring, current page, the key number */
-  --accent-ink: #0d0f12;
+  --ink-0: #15110d;   /* page */
+  --ink-1: #1a1612;   /* raised surface: cards, panels */
+  --ink-2: #252019;   /* hover / selected surface */
+  --line: rgba(255, 236, 214, 0.09);        /* hairline */
+  --line-strong: rgba(255, 236, 214, 0.18);
+  --text-1: #ece2d6;  /* primary */
+  --text-2: #b5a998;  /* secondary */
+  --text-3: #928676;  /* muted: 5.3:1 on ink-0, 5.0 on ink-1, 4.5 on ink-2 */
+  --accent: #b5e550;  /* lime, toned: focus ring, current page, the main action */
+  --accent-ink: #15110d;
+  --todo: #d9a441;    /* the author's "to fill" marks (Methodology) */
   --ease: cubic-bezier(0.2, 0, 0, 1);
   --dur-1: 150ms;     /* feedback */
   --dur-2: 240ms;     /* entering */
@@ -3853,8 +3530,8 @@ html:has(.title-screen) { scroll-snap-type: y proximity; }
   text-decoration: none !important;
   transition: background-color 360ms var(--ease), border-color var(--dur-1) var(--ease);
 }
-/* A dark tone at the top and bottom so the number and the words read over
-   the map. */
+/* A dark tone at the top and bottom so the pill and the words read over
+   the map (deepened in the design-language block at the end). */
 .deck-card::before {
   content: "";
   position: absolute;
@@ -3875,15 +3552,6 @@ html:has(.title-screen) { scroll-snap-type: y proximity; }
   display: block;
 }
 .is-pending .deck-map { opacity: 0.75; }
-.deck-num {
-  top: 16px;
-  left: 24px;
-  font-size: clamp(3.5rem, 5vw, 4.75rem);
-  font-weight: 300;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  color: var(--c);
-}
 .deck-pill {
   top: 24px;
   right: 24px;
@@ -4015,7 +3683,6 @@ a.deck-card:hover .deck-go { transform: translateX(2px); }
   .deck-item[aria-hidden] .deck-card > *,
   .deck-item[aria-hidden] .deck-card::before { opacity: 1; }
   .deck-card { transition: filter 360ms var(--ease), border-color var(--dur-1) var(--ease); }
-  .deck-num { font-size: clamp(2.75rem, 3.6vw, 3.75rem); }
   .deck-pill { top: 20px; right: 20px; }
   .deck-text { left: 20px; right: 68px; bottom: 20px; }
   .hub .deck-title { font-size: clamp(1.25rem, 1.6vw, 1.5rem) !important; }
@@ -4249,14 +3916,14 @@ html #back-to-top { opacity: 1; pointer-events: auto; }
 .has-layer-rail {
   /* Warm dark earth, like the basemap (public/data/Basemap.Explore.json):
      Santiago's dry hills at night. Same roles as the main page's tokens. */
-  --ink-0: #110e0b;
+  --ink-0: #15110d;
   --ink-1: #1a1612;
   --ink-2: #252019;
   --line: rgba(255, 236, 214, 0.09);
   --line-strong: rgba(255, 236, 214, 0.18);
   --text-1: #ece2d6;
   --text-2: #b5a998;
-  --text-3: #877b6d;
+  --text-3: #928676;
   --map-accent: var(--text-2);
   --map-glass: var(--ink-1);
   --rail-glass: var(--ink-1);
@@ -4455,7 +4122,7 @@ body:has(.accent-growth) ml-map::before { background: var(--ink-1); border-right
   transition: background-color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
 }
 .has-layer-rail .rail-home:hover { background: var(--ink-2); border-color: var(--text-3); }
-.has-layer-rail .rail-home:focus-visible { outline: 2px solid var(--text-2); outline-offset: 2px; }
+.has-layer-rail .rail-home:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 
 /* Section heads and labels: sentence case, Oxanium, primary text. */
@@ -4658,7 +4325,7 @@ body:has(.accent-growth) ml-map::before { background: var(--ink-1); border-right
   transition: color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease);
 }
 .has-layer-rail .panel-hide:hover { color: var(--text-1); background: var(--ink-2); }
-.has-layer-rail .panel-hide:focus-visible { outline: 2px solid var(--text-2); outline-offset: 1px; }
+.has-layer-rail .panel-hide:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .has-layer-rail .side-panel.is-floating.is-collapsed { display: none !important; }
 .has-layer-rail .side-panel.is-merged .panel-hide { display: none; }
 
@@ -4695,20 +4362,8 @@ body:has(.accent-growth) ml-map { background: #15110d; }
 /* Each stack drawing fades in once it is drawn (layer-rail.js .is-drawn). */
 .has-layer-rail .rail-card:not(.is-drawn) .rail-card-main canvas { opacity: 0 !important; }
 
-/* Main page: the same warm earth as Explore. The page is the Explore menu
-   card's colour (#1a1612); cards sit one step lighter. */
-body:has(.title-screen) {
-  --ink-0: #1a1612;
-  --ink-1: #221d18;
-  --ink-2: #2c261f;
-  --line: rgba(255, 236, 214, 0.09);
-  --line-strong: rgba(255, 236, 214, 0.18);
-  --text-1: #ece2d6;
-  --text-2: #b5a998;
-  --text-3: #8f8375;
-  --accent-ink: #1a1612;
-  background: var(--ink-0);
-}
+/* Main page: the page colour, from the shared tokens. */
+body:has(.title-screen) { background: var(--ink-0); }
 
 /* Period toggles: one row each (no lone pill), swatch and years on the
    left, a check on the right that is filled when the period is on, like
@@ -4781,7 +4436,7 @@ body:has(ml-scrollytelling) {
   --line-strong: rgba(255, 236, 214, 0.18);
   --text-1: #ece2d6;
   --text-2: #b5a998;
-  --text-3: #877b6d;
+  --text-3: #928676;
   --map-accent: var(--text-2);
   --map-glass: var(--ink-1);
   --rail-glass: var(--ink-1);
@@ -4814,7 +4469,7 @@ ml-scrollytelling .story-home {
   transition: background-color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
 }
 ml-scrollytelling .story-home:hover { background: var(--ink-2); border-color: var(--text-3); }
-ml-scrollytelling .story-home:focus-visible { outline: 2px solid var(--text-2); outline-offset: 2px; }
+ml-scrollytelling .story-home:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 ml-scrollytelling .story-progress {
   position: relative;
   width: 100%;
@@ -4860,7 +4515,7 @@ ml-scrollytelling .story-panel .chapter-marker.active::before {
   border-color: var(--text-1) !important;
   transform: scale(1.3) !important;
 }
-ml-scrollytelling .story-panel .chapter-marker:focus-visible { outline: 2px solid var(--text-2); outline-offset: 0; border-radius: 6px !important; }
+ml-scrollytelling .story-panel .chapter-marker:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; border-radius: 6px !important; }
 /* Chapter name: a chip to the right of its dot, on hover or focus. */
 ml-scrollytelling .story-panel .chapter-marker-label {
   position: absolute;
@@ -5260,7 +4915,7 @@ ml-scrollytelling .story-column { border-right: 2px solid var(--period-color, va
 
 /* Historic plans: click to open full screen. */
 ml-scrollytelling .story-map img { cursor: zoom-in; }
-ml-scrollytelling .story-map img:focus-visible { outline: 2px solid var(--text-2); outline-offset: 2px; }
+ml-scrollytelling .story-map img:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .story-lightbox {
   width: 100vw;
   height: 100vh;
@@ -5503,3 +5158,578 @@ ml-scrollytelling .scrolly-footer {
   color: var(--text-3) !important;
 }
 ml-scrollytelling .scrolly-footer a { color: var(--text-2) !important; }
+/* Explore: Home is the arrow alone, a square control. */
+.has-layer-rail .rail-home { justify-content: center; width: 36px; padding: 0; }
+
+/* ==========================================================================
+   One design language for every page (Dec 2026)
+   The warm earth tokens; sentence-case Oxanium at 400 to 600; a hairline
+   rail or panel with the same 36 px back arrow; ink-1 cards with 12 px
+   corners; the accent only for the current page, focus and progress.
+   Colour comes from the data alone: a small swatch, a dot or a 2 px edge.
+   ========================================================================== */
+
+/* Site header: hidden on every page today, kept in the same materials. */
+header {
+  background: color-mix(in srgb, var(--ink-0) 88%, transparent);
+  border-bottom-color: var(--line);
+  color: var(--text-2);
+}
+
+/* Footer: the same on the main page and Methodology. */
+.site-footer nav { flex-wrap: wrap; gap: 8px 20px; }
+.site-footer .footer-years { margin-left: 8px; font-weight: 500; color: var(--text-3); }
+.site-footer a[aria-current="page"] {
+  color: var(--text-1) !important;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.site-footer #back-to-top { margin-left: 4px; padding-left: 20px; border-left: 1px solid var(--line); }
+
+/* --- Methodology and Not found: the Risk page's rail; Methodology reads
+   like the Overview ------------------------------------------------------ */
+body:has(.page-rail) { --rail-w: 56px; --header-site: 0px; }
+body:has(.page-rail) header { display: none; }
+body:has(.page-rail) main { padding: 0 0 0 var(--rail-w); }
+body:has(.page-rail) .site-footer { padding-left: calc(var(--rail-w) + 32px); }
+.page-rail {
+  position: fixed;
+  z-index: 40;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--rail-w);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--ink-1);
+  border-right: 1px solid var(--line);
+}
+.rail-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  margin: 12px 0 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-ctl);
+  color: var(--text-1) !important;
+  text-decoration: none;
+  transition: background-color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
+}
+.rail-btn:hover { background: var(--ink-2); border-color: var(--text-3); }
+.rail-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rail-progress {
+  position: absolute;
+  top: 64px;
+  bottom: 16px;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--line);
+  overflow: hidden;
+}
+.rail-progress > span {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform: scaleY(var(--read, 0));
+  transform-origin: top;
+}
+.overview.method-page { border-top: 0; padding-top: 88px; }
+
+/* Group swatches, as on the Explore map's layer cards. */
+.m-sw { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 2px; }
+.ov-toc .m-sw { align-self: flex-start; margin: 5px -4px 0 0; }
+
+/* Methodology text: the proposal's type scale. Groups open with a hairline
+   (h2, like the proposal's sections); their parts step down (h3). */
+.method-prose .m-section { scroll-margin-top: 24px; }
+.method-prose .m-section > * + * { margin-top: 16px; }
+.method-prose h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 56px 0 0 !important;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-sans) !important;
+  font-weight: 500 !important;
+  font-size: 1.5rem !important;
+  line-height: 1.3 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  color: var(--text-1);
+  text-wrap: balance;
+}
+.method-prose .m-section:first-child h2 { margin-top: 32px !important; }
+.method-prose h2 .toc-num { min-width: 0; font-size: 1rem; }
+.method-prose h2 .m-sw { width: 10px; height: 10px; align-self: center; }
+.method-prose h3 {
+  margin: 40px 0 0 !important;
+  padding-top: 0;
+  border-top: 0;
+  font-family: var(--font-sans) !important;
+  font-weight: 500 !important;
+  font-size: 1.125rem !important;
+  line-height: 1.3 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  color: var(--text-1);
+}
+.method-prose .m-section > h3 + * { margin-top: 12px; }
+.method-prose :is(ul, ol) { margin-bottom: 0; padding-left: 1.25em; }
+.method-prose ul { list-style: disc; }
+.method-prose ol { list-style: decimal; }
+.method-prose li + li { margin-top: 8px; }
+.method-prose li::marker { color: var(--text-3); }
+.method-prose b { font-weight: 600; color: var(--text-1); }
+.method-prose .m-figures b { font-variant-numeric: tabular-nums; }
+.method-prose code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--ink-1);
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.8125em;
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+
+/* Marks for what the author still has to fill in: dashed amber, quiet. */
+.todo-tag {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 0 6px;
+  border: 1px dashed color-mix(in srgb, var(--todo) 70%, transparent);
+  border-radius: 4px;
+  font: 500 0.75rem/1.5 var(--font-sans);
+  color: var(--todo);
+  white-space: nowrap;
+  vertical-align: 1px;
+}
+.ov-body .todo-legend { margin: 0 0 8px; font-size: 0.875rem; color: var(--text-3); }
+.method-prose .todo-block {
+  padding: 12px 16px;
+  border: 1px dashed color-mix(in srgb, var(--todo) 45%, transparent);
+  border-radius: var(--r-ctl);
+  color: var(--text-3);
+}
+.method-prose .m-pending h2 { color: var(--text-2); }
+
+/* The urbanization flow: three inputs, eight steps, the layer. Nodes are
+   the site's cards at a smaller size, joined by a hairline down the middle. */
+.method-prose .m-flow { display: grid; gap: 12px; margin: 24px 0 0; }
+.method-prose .m-flow :is(ul, ol) { margin: 0; padding: 0; list-style: none; }
+.method-prose .m-flow li + li { margin-top: 0; }
+.m-flow-inputs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.m-flow-steps { display: grid; gap: 12px; }
+.m-node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-ctl);
+  background: var(--ink-1);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.m-node.is-pending { border-style: dashed; border-color: color-mix(in srgb, var(--todo) 55%, transparent); }
+.m-node-kind { font-size: 0.75rem; color: var(--text-3); }
+.method-prose .m-node-title { font-size: 0.875rem; font-weight: 500; color: var(--text-1); }
+.m-node-text { color: var(--text-2); }
+.m-node-todo { margin-top: 4px; font-size: 0.75rem; color: var(--text-3); }
+.m-node.is-step { flex-direction: row; gap: 12px; }
+.m-step-num { flex: none; width: 12px; font-size: 0.875rem; font-variant-numeric: tabular-nums; color: var(--text-3); }
+.m-step-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.m-node-uses { margin-top: 2px; font-size: 0.75rem; color: var(--text-3); }
+.m-flow-steps > li::before,
+.m-flow > .is-output::before {
+  content: "";
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  width: 1px;
+  height: 12px;
+  background: var(--line-strong);
+}
+.m-node.is-output { border-color: var(--line-strong); background: var(--ink-2); }
+.m-ramp {
+  display: block;
+  width: 160px;
+  height: 4px;
+  margin-top: 8px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #9b00e8 0 20%, #ff00ff 20% 40%, #ff4d94 40% 60%, #ffa31a 60% 80%, #ffff00 80%);
+}
+.method-prose .m-flow figcaption { font-size: 0.8125rem; color: var(--text-3); }
+
+/* Sources: a quiet table; on phones each row becomes a short block. */
+.method-prose .m-sources { width: 100%; border-collapse: collapse; font-size: 0.8125rem; line-height: 1.55; }
+.method-prose .m-sources th {
+  padding: 0 16px 8px 0;
+  border-bottom: 1px solid var(--line-strong);
+  font: 500 0.8125rem/1.4 var(--font-sans);
+  text-align: left;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text-3);
+}
+.method-prose .m-sources td { padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--text-2); }
+.method-prose .m-sources td:first-child { width: 26%; color: var(--text-1); }
+.method-prose .m-sources :is(th, td):last-child { padding-right: 0; }
+
+@media (max-width: 640px) {
+  body:has(.page-rail) { --rail-w: 0px; }
+  body:has(.page-rail) main { padding: 48px 0 0; }
+  body:has(.page-rail) .site-footer { padding-left: 16px; }
+  .page-rail {
+    right: 0;
+    bottom: auto;
+    width: auto;
+    height: 48px;
+    flex-direction: row;
+    gap: 8px;
+    padding: 0 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .rail-btn { width: 32px; height: 32px; margin: 0; }
+  .rail-progress { top: 50%; bottom: auto; left: 56px; right: 16px; width: auto; height: 2px; margin: -1px 0 0; }
+  .rail-progress > span { transform: scaleX(var(--read, 0)); transform-origin: left; }
+  .overview.method-page { padding-top: 32px; }
+  .m-flow-inputs { grid-template-columns: minmax(0, 1fr); }
+  .method-prose .m-sources,
+  .method-prose .m-sources :is(tbody, tr, td) { display: block; width: auto; }
+  .method-prose .m-sources thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .method-prose .m-sources tr { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .method-prose .m-sources td { padding: 0; border: 0; }
+  .method-prose .m-sources td:first-child { width: auto; font-weight: 500; }
+  .method-prose .m-sources td + td { margin-top: 6px; }
+  .method-prose .m-sources td:empty { display: none; }
+  .method-prose .m-sources td:nth-child(2)::before { content: "Source · "; color: var(--text-3); }
+  .method-prose .m-sources td:nth-child(3)::before { content: "Notes · "; color: var(--text-3); }
+}
+
+/* --- Main page: the title screen and the deck --------------------------- */
+.title-h1 .t-a { color: var(--text-1); }
+.title-year { text-shadow: none; }
+.title-cue:hover { color: var(--text-1) !important; }
+.research .research-label { font-weight: 600 !important; color: var(--text-1); }
+/* Words on the cards: a warm, deeper shade under the text so it reads over
+   any map. */
+.deck-card::before {
+  background:
+    linear-gradient(to bottom, rgba(21, 17, 13, 0.7) 0, rgba(21, 17, 13, 0) 22%),
+    linear-gradient(to top, rgba(21, 17, 13, 0.97) 0, rgba(21, 17, 13, 0.92) 38%, rgba(21, 17, 13, 0) 68%);
+}
+/* The pill: years or "In progress", with a dot in the card's data colour. */
+.deck-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-color: var(--line-strong);
+  background: rgba(21, 17, 13, 0.72);
+}
+.deck-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
+/* One action colour: an off-white circle on every card. */
+.deck-go { background: var(--text-1); color: var(--ink-0); }
+a.deck-card:hover { border-color: var(--text-3); }
+.deck-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* Phones: the cards behind show a quiet strip of their colour. */
+.deck-item[aria-hidden] .deck-card { background-color: color-mix(in srgb, var(--c) 45%, var(--ink-1)); }
+/* Wide screens: the cards behind show their map alone, dimmed (their words
+   would be cut by the cards over them); the front card has the words. */
+@media (min-width: 901px) {
+  .deck-item[aria-hidden] .deck-card { background-color: var(--ink-1); }
+  .deck-item[aria-hidden] .deck-card > :not(.deck-map),
+  .deck-item[aria-hidden] .deck-card::before { opacity: 0; }
+}
+
+/* --- Risk page: the last heavy weights and cold greys ------------------- */
+ml-scrollytelling .story-scroll-cue { font-weight: 500 !important; }
+ml-scrollytelling > .story-panel-foot .map-title { font-weight: 500 !important; }
+.growth-ui .gu-legend { color: var(--text-2); }
+
+/* --- Not found (src/pages/404.astro): every page, as cards ------------- */
+.lost { max-width: 640px; margin: 0 auto; padding: 18vh 32px 12vh; }
+.lost h1 {
+  margin: 8px 0 16px !important;
+  font-family: var(--font-display) !important;
+  font-weight: 600 !important;
+  font-size: 2.5rem !important;
+  line-height: 1.15 !important;
+  color: var(--text-1);
+  text-wrap: balance;
+}
+.lost-lead { margin: 0 0 32px; font-size: 0.9375rem; line-height: 1.7; color: var(--text-2); }
+.lost-pages { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.lost-pages a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--ink-1);
+  color: var(--text-2) !important;
+  text-decoration: none;
+  transition: background-color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
+}
+.lost-pages a:hover { background: var(--ink-2); border-color: var(--line-strong); }
+.lost-pages b { font-weight: 500; color: var(--text-1); }
+.lost-pages span { grid-column: 1; font-size: 0.875rem; line-height: 1.5; }
+.lost-pages svg { grid-column: 2; grid-row: 1 / span 2; color: var(--text-3); transition: transform var(--dur-1) var(--ease); }
+.lost-pages a:hover svg { transform: translateX(2px); color: var(--text-1); }
+@media (max-width: 640px) { .lost { padding: 12vh 16px 8vh; } .lost h1 { font-size: 2rem !important; } }
+@media (prefers-reduced-motion: reduce) { .lost-pages a, .lost-pages svg { transition: none; } }
+
+/* ==========================================================================
+   Review pass (Dec 2026): what the design-language block missed, found by
+   checking every page in the browser.
+   ========================================================================== */
+
+/* One prose rhythm on every page: 15 px on 1.6 lines, as the Risk cards. */
+.ov-body { line-height: 1.6; padding-bottom: 96px; }
+
+/* Reading pages: the kicker and title first, so on phones they come before
+   the contents; on wide screens they sit beside it, as before. */
+@media (min-width: 901px) {
+  .overview { row-gap: 0; }
+  .overview > .ov-head { grid-column: 2; grid-row: 1; }
+  .overview > .ov-panel { grid-column: 1; grid-row: 1 / span 2; }
+  .overview > .ov-body { grid-column: 2; grid-row: 2; }
+}
+.ov-head { max-width: 68ch; }
+.ov-head .ov-title {
+  margin: 8px 0 32px !important;
+  font-family: var(--font-display) !important;
+  font-weight: 600 !important;
+  font-size: 2.5rem !important;
+  line-height: 1.15 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  color: var(--text-1) !important;
+}
+.ov-head .todo-legend { margin: -16px 0 0; font-size: 0.875rem; color: var(--text-3); }
+@media (max-width: 900px) { .ov-head .ov-title { margin-bottom: 16px !important; } }
+
+/* Links in the proposal read as links: underlined, as on the Risk page. */
+.ov-prose a { text-decoration-line: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+/* One corner for every card. */
+.deck-card,
+.m-node,
+ml-scrollytelling .story-model .sm-card { border-radius: var(--r-card) !important; }
+
+/* The risk equation: one box on the Overview and on the Risk page. */
+.ov-formula,
+ml-scrollytelling .story-equation {
+  padding: 16px !important;
+  border: 1px solid var(--line-strong) !important;
+  border-radius: var(--r-card) !important;
+  background: var(--ink-1) !important;
+  font: 500 0.9375rem/1.5 var(--font-sans) !important;
+  letter-spacing: 0 !important;
+  text-align: center;
+  color: var(--text-1) !important;
+}
+.ov-formula strong { font-weight: 500; }
+
+/* Scroll cues: one form on Home and Risk, the word and then the arrow. */
+.title-cue,
+.hub-cue { color: var(--text-2) !important; }
+:is(.title-cue, .hub-cue):hover { color: var(--text-1) !important; }
+ml-scrollytelling .story-scroll-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  animation: none !important;
+  font: 500 13px/1 var(--font-sans) !important;
+  color: var(--text-2) !important;
+}
+
+/* Main page: the Explore card's top level with the front research card. */
+.hub-grid { align-items: start; }
+
+/* Methodology: code reads as a chip, not as stray spaces. */
+.method-prose code { background: var(--ink-2); }
+
+/* One focus ring everywhere: the accent. */
+:is(.rail-btn, .story-home, .rail-home, .panel-hide, .panel-switch, .side-panel-method a, .panel-method-link, .comuna-panel button, .title-cue, .hub-cue, .site-footer a, .ov-toc a, .lost-pages a):focus-visible {
+  outline: 2px solid var(--accent) !important;
+  outline-offset: 2px !important;
+}
+ml-map .maplibregl-ctrl :is(button, summary):focus-visible {
+  box-shadow: none !important;
+  outline: 2px solid var(--accent) !important;
+  outline-offset: 2px !important;
+}
+
+/* The map credits in the site's materials, not MapLibre's white pill. */
+ml-map .maplibregl-ctrl-attrib {
+  background: color-mix(in srgb, var(--ink-1) 88%, transparent) !important;
+  color: var(--text-3) !important;
+  font: 400 11px/1.5 var(--font-sans) !important;
+}
+ml-map .maplibregl-ctrl-attrib.maplibregl-compact { border: 1px solid var(--line); }
+ml-map .maplibregl-ctrl-attrib a { color: var(--text-2) !important; }
+ml-map .maplibregl-ctrl-attrib a:hover { color: var(--text-1) !important; }
+ml-map .maplibregl-ctrl-attrib-button { filter: invert(0.85); }
+
+/* Explore: the settings card's on/off control is a small switch (it read
+   as "close"); checks in the text colour, not the accent. */
+.has-layer-rail .panel-section .panel-switch {
+  width: 30px;
+  height: 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
+}
+.has-layer-rail .panel-section .panel-switch::before { display: none; }
+.has-layer-rail .panel-section .panel-switch::after {
+  left: 3px;
+  width: 10px;
+  height: 10px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--text-3) !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+  transition: transform var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease);
+}
+.has-layer-rail .panel-section .panel-switch[aria-checked="true"] { background: var(--ink-2); border-color: var(--text-3); }
+.has-layer-rail .panel-section .panel-switch[aria-checked="true"]::after { transform: translateX(12px) !important; background: var(--text-1) !important; }
+.has-layer-rail .panel-section .panel-switch:hover { background: var(--ink-2); border-color: var(--text-3); }
+.has-layer-rail .ml-map-params input[type="checkbox"] { accent-color: var(--text-1); }
+
+/* Explore, phones: Home on the map, top left, as on the other pages. */
+.has-layer-rail > .map-home-phone { display: none; }
+@media (max-width: 640px) {
+  .has-layer-rail > .map-home-phone {
+    display: inline-flex;
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 5;
+    background: var(--ink-1);
+  }
+}
+
+/* Explore: the comuna panel in the site's materials. Its sections keep the
+   colour of the data they come from as a 2 px edge; controls are neutral. */
+.comuna-panel { --cp: var(--text-1); }
+.comuna-panel .cp-group[data-section="growth"] { --gc: #ff4d94; }
+.comuna-panel .cp-group[data-section="hash"] { --gc: #ff7aff; }
+.comuna-panel .cp-group[data-section="hydro"] { --gc: #4fa39a; }
+.comuna-panel .cp-group[data-section="base"] { --gc: #9aa4ac; }
+.comuna-panel .cp-group[data-section="social"] { --gc: #b05cf0; }
+.comuna-panel .cp-head { border-bottom-color: var(--line); }
+.comuna-panel h2 {
+  font-family: var(--font-display) !important;
+  font-weight: 600 !important;
+  font-size: 1.5rem !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  color: var(--text-1) !important;
+}
+.comuna-panel h3 { font-weight: 500 !important; text-transform: none !important; letter-spacing: 0 !important; color: var(--text-2) !important; }
+.comuna-panel .cp-group-head {
+  font-family: var(--font-sans) !important;
+  font-weight: 500 !important;
+  font-size: 0.875rem !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  color: var(--text-1) !important;
+}
+.comuna-panel .cp-grid .cp-group {
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--gc);
+  border-radius: var(--r-card);
+  background: var(--ink-1);
+}
+.comuna-panel .cp-closed > .cp-group {
+  border: 1px solid var(--line-strong);
+  border-left: 2px solid var(--gc);
+  border-radius: var(--r-ctl);
+  background: var(--ink-1);
+}
+.comuna-panel .cp-closed .cp-group-head:hover,
+.comuna-panel .cp-close:hover .cp-sign,
+.comuna-panel .cp-layer:is(:hover, :focus-visible) { background: var(--ink-2); }
+.comuna-panel .cp-sign::before,
+.comuna-panel .cp-sign::after { background: var(--text-2) !important; box-shadow: none !important; }
+.comuna-panel :is(.cp-group-head, .cp-close):hover .cp-sign::before,
+.comuna-panel :is(.cp-group-head, .cp-close):hover .cp-sign::after { background: var(--text-1) !important; }
+.comuna-panel .cp-layer::before { box-shadow: none !important; }
+.comuna-panel .cp-layer[aria-pressed="true"]::before { border: 2px solid var(--text-2) !important; }
+.comuna-panel .cp-layer[aria-pressed="false"]::before { background: var(--text-3) !important; }
+.comuna-panel .cp-big { font-weight: 600 !important; }
+.comuna-panel :is(.cp-time-mean, .cp-dot, .cp-rank-dots button) { box-shadow: none !important; }
+.comuna-panel .cp-row b { color: var(--text-1); }
+.comuna-panel :is(.cp-note, .cp-legend, .cp-rank-foot, .cp-rank-head, .cp-time-axis, .cp-gse-key) { font-size: 12px !important; color: var(--text-3) !important; }
+
+/* Muted labels on cards: never under 12 px. */
+ml-scrollytelling .story-kicker,
+ml-scrollytelling .chapter-description figcaption { font-size: 12px; }
+.growth-ui :is(.gu-note, .gu-legend) { font-size: 12px; }
+
+/* Risk: the last cold greys and heavy weights. */
+ml-scrollytelling .story-model .sm-eg { color: var(--text-2) !important; }
+ml-scrollytelling .story-model .sm-eg b { font-size: 12px !important; text-transform: none !important; letter-spacing: 0 !important; color: var(--text-3) !important; }
+ml-scrollytelling .story-scatter figcaption { color: var(--text-3) !important; }
+ml-scrollytelling .story-scatter .sc-stat { font-weight: 600 !important; }
+
+/* Risk: a map screen's caption is a small label on its own ground, centred,
+   clear of the scale bar and readable over any hexagons. */
+ml-scrollytelling .chapter-content > .map-screen p,
+ml-scrollytelling .scrolly-chapter.align-left > .map-screen p {
+  width: max-content;
+  max-width: min(420px, calc(100% - 32px));
+  margin-inline: auto;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-ctl);
+  background: color-mix(in srgb, var(--ink-0) 84%, transparent);
+  text-align: center;
+  text-shadow: none;
+}
+
+/* Risk, phones: wide charts scroll in their own frame (story-motion.js),
+   fading at the edge that has more to show. */
+@media (max-width: 640px) {
+  ml-scrollytelling .story-riskchart { overflow: visible !important; }
+  ml-scrollytelling .story-riskchart .rc-scroll {
+    --fade-l: transparent;
+    --fade-r: transparent;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-mask-image: linear-gradient(90deg, var(--fade-l), #000 40px, #000 calc(100% - 40px), var(--fade-r));
+    mask-image: linear-gradient(90deg, var(--fade-l), #000 40px, #000 calc(100% - 40px), var(--fade-r));
+  }
+  ml-scrollytelling .story-riskchart .rc-scroll.is-start { --fade-l: #000; }
+  ml-scrollytelling .story-riskchart .rc-scroll.is-end { --fade-r: #000; }
+  ml-scrollytelling .story-riskchart .rc-scroll svg { display: block; min-width: 640px; }
+}
+/* The front research card sits 4 px below the Explore card's place (the
+   deck's 48 px padding, less the front card's 12 px lift, against the label
+   above Explore); the Explore card moves down to meet it. A margin here
+   would collapse into the label's, so it is shifted in place. */
+@media (min-width: 901px) { .explore-card { top: 4px; } }
+/* The north arrow lines up with the cards' left edge, so a card covers it
+   whole instead of leaving a sliver of the circle beside it. */
+ml-scrollytelling > .scrolly-map-container > #map-compass { left: calc(var(--rail-w) + 24px); }
+@media (max-width: 640px) { ml-scrollytelling > .scrolly-map-container > #map-compass { left: 12px; } }

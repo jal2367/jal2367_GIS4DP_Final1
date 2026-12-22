@@ -294,8 +294,38 @@ function earlyMapScreens(story) {
       const rising = ch?.classList.contains("align-full") && prev?.classList.contains("align-full") && prev.dataset.chapterId !== "intro";
       if (r.top <= vh * (rising ? 0.9 : 0.6) && r.bottom > vh * 0.4) return el.closest(".scrolly-chapter")?.dataset.chapterId ?? own();
     }
+    // A side chapter right after a page takes over as the page's text ends
+    // and the map comes up from below, so the camera flies while the map
+    // rises instead of after it is already in view with the page's layers.
+    for (const ch of story.querySelectorAll(".scrolly-chapter.align-left")) {
+      const prev = ch.previousElementSibling;
+      if (!prev?.classList.contains("align-full") || prev.dataset.chapterId === "intro") continue;
+      const top = ch.getBoundingClientRect().top;
+      if (top <= vh * 1.1 && top > -vh * 0.5) return ch.dataset.chapterId;
+    }
     return own();
   };
+}
+
+// Phones: the wide bar charts scroll sideways inside a frame of their own,
+// with a fade at the edge that still has more to show; the caption under
+// them stays put at the column's width.
+function chartScrollers(story) {
+  for (const fig of story.querySelectorAll(".story-riskchart")) {
+    const svg = fig.querySelector(":scope > svg");
+    if (!svg) continue;
+    const box = document.createElement("div");
+    box.className = "rc-scroll";
+    svg.before(box);
+    box.appendChild(svg);
+    const edge = () => {
+      box.classList.toggle("is-start", box.scrollLeft <= 2);
+      box.classList.toggle("is-end", box.scrollLeft + box.clientWidth >= box.scrollWidth - 2);
+    };
+    box.addEventListener("scroll", edge, { passive: true });
+    window.addEventListener("resize", edge);
+    edge();
+  }
 }
 
 // Period chapters lead with their finding: the "Risk today" line moves up
@@ -333,6 +363,7 @@ function prepare(story) {
   placeMapScreens(story);
   periodLayout(story);
   lightbox(story);
+  chartScrollers(story);
   return true;
 }
 function watchChapters(story) {

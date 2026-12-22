@@ -14,8 +14,10 @@ import { Content as Proposal, getHeadings } from "../data/proposal.md";
 // Research cards: `href` makes a card a link; a card without one shows
 // "In progress". `image` is the card's map in public/img/preview/, drawn by
 // tools/capture-previews.mjs in one frame and at the title screen's angle.
-// `years` goes in the pill. `color` is the card's colour: its number, its
-// pill and the strip it shows when it sits behind another card.
+// `years` goes in the pill. `color` is the colour of the card's data on
+// the maps (the 1930–1964 period, the collectors, the middle ISMT fifth,
+// the rivers): the dot in its pill and, on phones, the strip it shows when
+// it sits behind another card.
 const research = [
   {
     title: "Risk",
@@ -24,21 +26,21 @@ const research = [
     href: url("scrollytelling"),
     image: url("img/preview/deck-risk.png"),
     alt: "Santiago's hexagons coloured by the period each area was built, oldest in purple at the centre, newest in yellow at the edges",
-    color: "#ff0080",
+    color: "#ff4d94",
   },
   {
     title: "The storm collector network",
     line: "Where the drains are, and where they never arrived",
     image: url("img/preview/deck-collectors.png"),
     alt: "Santiago's storm collector network as violet lines, dense in the centre and thinning out at the edges",
-    color: "#00ffff",
+    color: "#c77dff",
   },
   {
     title: "Who lives with the risk",
     line: "Social vulnerability across the 32 comunas",
     image: url("img/preview/deck-social.png"),
     alt: "Santiago's hexagons shaded in purples by socio-material index, poorest fifth lightest",
-    color: "#b44cff",
+    color: "#b05cf0",
   },
   {
     title: "2026, a preview",
@@ -46,18 +48,18 @@ const research = [
     line: "The El Niño winter as a test of the city",
     image: url("img/preview/deck-trigger.png"),
     alt: "The rivers, streams and ravines of the Santiago basin in aquamarine",
-    color: "#ffa31a",
+    color: "#4fa39a",
   },
 ];
 
 // Explore stack, bottom to top: hazard, infrastructure, exposure,
 // vulnerability, and where it failed in 2026.
 const stack = [
-  { id: "basin", label: "Basin: terrain and rivers" },
+  { id: "basin", label: "Terrain and natural features" },
   { id: "collectors", label: "Collector network" },
   { id: "urban", label: "Urbanization by period" },
-  { id: "social", label: "Social vulnerability" },
-  { id: "points", label: "Winter critical points" },
+  { id: "social", label: "Socio-material index (ISMT)" },
+  { id: "points", label: "Puntos críticos, winter 2026" },
 ];
 
 // Overview: the thesis proposal, word for word, from src/data/proposal.md.
@@ -100,10 +102,10 @@ const sections = (() => {
       <p class="title-sub">A comparative analysis of urban growth patterns and vulnerability to extreme rainstorm events</p>
     </div>
     <p class="title-year years">1541–2024</p>
-    <p class="title-key"><span class="title-key-ramp" aria-hidden="true"></span>Under the cursor: winter 2026 critical points, weighted by risk</p>
+    <p class="title-key"><span class="title-key-ramp" aria-hidden="true"></span>Under the cursor: puntos críticos, winter 2026, weighted by risk</p>
     <a class="title-cue" href="#research">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7" /></svg>
       Research
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7" /></svg>
     </a>
   </section>
 
@@ -115,12 +117,10 @@ const sections = (() => {
           <ol class="deck-cards">
             {research.map((r, i) => {
               const Tag = r.href ? "a" : "div";
-              const num = String(i + 1).padStart(2, "0");
               return (
                 <li class="deck-item" style={`--i: ${i}; --c: ${r.color}`} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${research.length}: ${r.title}`}>
                   <Tag class:list={["deck-card", { "is-pending": !r.href }]} href={r.href}>
                     <img class="deck-map" src={r.image} alt={r.alt} width="840" height="1050" loading={i ? "lazy" : undefined} />
-                    <span class="deck-num" aria-hidden="true">{num}</span>
                     <span class="deck-pill">{r.href ? r.years : "In progress"}</span>
                     <div class="deck-text">
                       <h3 class="deck-title">{r.title}</h3>
@@ -155,8 +155,8 @@ const sections = (() => {
 
       <div class="explore">
         <h2 class="research-label explore-label"><span class="sr-only">Map</span></h2>
-        <a class="deck-card explore-card" href={url("full_page_map")} style="--c: #c6ff33">
-          <div class="stack" role="img" aria-label="Five map layers stacked from the ground up: basin terrain and rivers, collector network, urbanization by period, social vulnerability and winter critical points">
+        <a class="deck-card explore-card" href={url("full_page_map")}>
+          <div class="stack" role="img" aria-label="Five map layers stacked from the ground up: terrain and natural features, the collector network, urbanization by period, the socio-material index (ISMT) and the puntos críticos of winter 2026">
             {stack.map((layer, i) => (
               <div class="plane" style={`--i: ${i}`}>
                 <img src={url(`img/preview/stack-${layer.id}.png`)} alt="" width="720" height="260" />
@@ -181,6 +181,10 @@ const sections = (() => {
   </section>
 
   <section id="overview" class="overview" aria-labelledby="ov-title">
+    <div class="ov-head">
+      <p class="ov-kicker">Thesis project proposal</p>
+      <h2 id="ov-title" class="ov-title">Overview</h2>
+    </div>
     <aside class="ov-panel" aria-label="Contents">
       <nav class="ov-toc" aria-label="Table of contents">
         <ol>
@@ -197,8 +201,6 @@ const sections = (() => {
     </aside>
 
     <div class="ov-body">
-      <p class="ov-kicker">Thesis project proposal</p>
-      <h2 id="ov-title" class="ov-title">Overview</h2>
       <div class="ov-prose">
         <Proposal />
       </div>
@@ -221,6 +223,8 @@ const sections = (() => {
     const line = 120; // px: just below where a jump lands
     let current = sections[0];
     for (const s of sections) if (s.getBoundingClientRect().top <= line) current = s;
+    // At the end of the page the last section is the one being read.
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) current = sections[sections.length - 1];
     for (const a of links) {
       if (a.dataset.toc === current?.id) a.setAttribute("aria-current", "location");
       else a.removeAttribute("aria-current");
