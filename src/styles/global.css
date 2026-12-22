@@ -4709,3 +4709,362 @@ body:has(.title-screen) {
   --accent-ink: #1a1612;
   background: var(--ink-0);
 }
+
+/* Period toggles: one row each (no lone pill), swatch and years on the
+   left, a check on the right that is filled when the period is on, like
+   the checkboxes under them. */
+/* All toggles (periods and sub-layers): two equal columns, 32 px rows. */
+.has-layer-rail :is(.period-pills, .rail-pills:not(.rail-pills-list)) { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 6px !important; }
+.has-layer-rail .rail-pills.rail-pills-list { display: grid !important; grid-template-columns: 1fr !important; gap: 6px !important; }
+.has-layer-rail :is(.ml-map-params .period-pill, .rail-pill) {
+  min-width: 0;
+  min-height: 32px;
+  padding: 4px 8px 4px 10px !important;
+  gap: 8px !important;
+  background: var(--ink-1) !important;
+  justify-self: stretch !important;
+  white-space: nowrap;
+}
+.has-layer-rail .rail-pill { width: 100%; box-sizing: border-box; text-align: left; }
+.has-layer-rail :is(.ml-map-params .period-pill, .rail-pill)::after {
+  content: "";
+  width: 14px;
+  height: 14px;
+  margin-left: auto;
+  box-sizing: border-box;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: transparent center / 10px no-repeat;
+  transition: background-color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
+}
+.has-layer-rail :is(.ml-map-params .period-pill:has(input:checked), .rail-pill[aria-pressed="true"])::after {
+  border-color: var(--text-1);
+  background-color: var(--text-1);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a1612' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E");
+}
+.has-layer-rail :is(.period-pill:has(input:checked), .rail-pill[aria-pressed="true"]) { background: var(--ink-2) !important; border-color: var(--line-strong) !important; }
+.has-layer-rail :is(.period-pill:not(:has(input:checked)), .rail-pill[aria-pressed="false"]) { border-color: var(--line) !important; }
+.has-layer-rail :is(.ml-map-params .period-pill, .rail-pill):hover { border-color: var(--text-3) !important; }
+/* Wide enough for two toggle columns (swatch, years, check: 132 px each). */
+.has-layer-rail .ml-map-chrome-top-left.side-panel.is-floating { width: 304px; }
+
+/* Layer chips on the stack: the same look as the period toggles (hairline,
+   8 px corners, swatch, 12 px), laid over the left of each plane. */
+.has-layer-rail .rail-card-label {
+  min-height: 24px;
+  padding: 2px 8px !important;
+  gap: 8px;
+  border: 1px solid var(--line-strong) !important;
+  border-radius: var(--r-ctl) !important;
+  background: var(--ink-2) !important;
+  font: 500 12px/1.2 var(--font-sans) !important;
+  color: var(--text-1) !important;
+  box-sizing: border-box;
+}
+.has-layer-rail .rail-card-label i { width: 10px; height: 10px; border-radius: 2px; }
+.has-layer-rail .rail-card-main[aria-pressed="false"] .rail-card-label { background: var(--ink-1) !important; border-color: var(--line) !important; color: var(--text-3) !important; }
+.has-layer-rail .rail-card.is-active .rail-card-label { border-color: var(--text-2) !important; }
+.has-layer-rail .rail-card-main:hover .rail-card-label { border-color: var(--text-1) !important; }
+.has-layer-rail .rail-pill, .has-layer-rail .rail-pill * { font-weight: 500 !important; }
+
+/* --- Risk page: matched to Explore and the main page (Dec 2026) ---------
+   Warm earth tokens; a thin rail with Home and chapter dots (names on hover,
+   src/scripts/story-panel.js); side chapters as solid warm cards over the
+   map; long full-width chapters as a reading pause (map dimmed, a centred
+   column); kickers in their chapter's data colour; the legend in a small
+   card at the bottom right. */
+body:has(ml-scrollytelling) {
+  --ink-0: #15110d;
+  --ink-1: #1a1612;
+  --ink-2: #252019;
+  --line: rgba(255, 236, 214, 0.09);
+  --line-strong: rgba(255, 236, 214, 0.18);
+  --text-1: #ece2d6;
+  --text-2: #b5a998;
+  --text-3: #877b6d;
+  --map-accent: var(--text-2);
+  --map-glass: var(--ink-1);
+  --rail-glass: var(--ink-1);
+  --rail-w: 56px;
+  background: var(--ink-0);
+}
+body:has(ml-scrollytelling) ml-scrollytelling { --map-accent: var(--text-2); }
+ml-scrollytelling .story-glass { display: none !important; }
+
+/* Rail */
+ml-scrollytelling .story-panel {
+  width: var(--rail-w) !important;
+  align-items: center;
+  background: var(--ink-1) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+  border-right: 1px solid var(--line) !important;
+  overflow: visible;
+}
+ml-scrollytelling .story-home {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: 12px 0 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-ctl);
+  color: var(--text-1);
+  transition: background-color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
+}
+ml-scrollytelling .story-home:hover { background: var(--ink-2); border-color: var(--text-3); }
+ml-scrollytelling .story-home:focus-visible { outline: 2px solid var(--text-2); outline-offset: 2px; }
+ml-scrollytelling .story-progress {
+  position: relative;
+  width: 100%;
+  padding: 12px 0 !important;
+  overflow: visible !important;
+  display: flex;
+  justify-content: center;
+}
+/* The line the dots sit on. */
+ml-scrollytelling .story-progress::before {
+  content: "";
+  position: absolute;
+  top: 20px;
+  bottom: 20px;
+  left: 50%;
+  width: 1px;
+  background: var(--line-strong);
+}
+ml-scrollytelling .story-panel .chapter-markers { gap: 0 !important; align-items: center; }
+ml-scrollytelling .story-panel .chapter-marker {
+  position: relative;
+  width: 32px !important;
+  height: 24px !important;
+  padding: 0 !important;
+  justify-content: center;
+  background: none !important;
+  border: 0 !important;
+}
+ml-scrollytelling .story-panel .chapter-marker::before {
+  width: 7px !important;
+  height: 7px !important;
+  margin: 0 !important;
+  border-radius: 50% !important;
+  background: var(--ink-1) !important;
+  border: 1px solid var(--text-3) !important;
+  box-shadow: none !important;
+  transform: none !important;
+  transition: background-color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease), transform var(--dur-1) var(--ease);
+}
+ml-scrollytelling .story-panel .chapter-marker:hover::before { border-color: var(--text-1) !important; }
+ml-scrollytelling .story-panel .chapter-marker.active::before {
+  background: var(--text-1) !important;
+  border-color: var(--text-1) !important;
+  transform: scale(1.3) !important;
+}
+ml-scrollytelling .story-panel .chapter-marker:focus-visible { outline: 2px solid var(--text-2); outline-offset: 0; border-radius: 6px !important; }
+/* Chapter name: a chip to the right of its dot, on hover or focus. */
+ml-scrollytelling .story-panel .chapter-marker-label {
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  transform: translate(-4px, -50%);
+  padding: 4px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-ctl);
+  background: var(--ink-2);
+  color: var(--text-1) !important;
+  font: 500 12px var(--font-sans) !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-1) var(--ease), transform var(--dur-1) var(--ease);
+}
+ml-scrollytelling .story-panel .chapter-marker:is(:hover, :focus-visible) .chapter-marker-label {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+/* Legend card, bottom right above the attribution. */
+ml-scrollytelling > .story-panel-foot {
+  position: fixed;
+  right: 12px;
+  bottom: 40px;
+  z-index: 20;
+  width: 220px;
+  padding: 12px 14px !important;
+  background: var(--ink-1);
+  border: 1px solid var(--line) !important;
+  border-radius: var(--r-card);
+  color: var(--text-2);
+}
+ml-scrollytelling > .story-panel-foot .map-title { font: 500 12px var(--font-sans); color: var(--text-1); text-transform: none; letter-spacing: 0; }
+
+/* Side chapters: solid warm cards beside the rail. */
+ml-scrollytelling .scrolly-chapter.align-left .chapter-content {
+  width: 420px !important;
+  max-width: calc(100vw - var(--rail-w) - 48px) !important;
+  min-height: 0 !important;
+  margin: 50vh 0 50vh 24px;
+  padding: 28px 28px 24px !important;
+  background: var(--ink-1) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--r-card) !important;
+  box-shadow: none !important;
+}
+ml-scrollytelling .scrolly-chapter.align-left .chapter-content > * { width: auto !important; max-width: none !important; }
+ml-scrollytelling .scrolly-chapter.align-left .chapter-content::before { content: none !important; }
+ml-scrollytelling .scrolly-chapter.align-left + .scrolly-chapter.align-left { margin-top: 0 !important; }
+
+/* Reading pause: long full-width chapters. Map alone first, then a solid
+   warm sheet (map dimmed behind) with a centred column. */
+ml-scrollytelling .scrolly-chapter.align-full:not([data-chapter-id="intro"]) .chapter-content::before {
+  background: rgba(21, 17, 13, 0.94) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+ml-scrollytelling .scrolly-chapter.align-full:not([data-chapter-id="intro"]) .chapter-content > * { max-width: 720px !important; }
+
+/* Type: Oxanium, sentence case, the three text roles. */
+ml-scrollytelling .chapter-title {
+  font: 600 28px/1.15 var(--font-sans) !important;
+  text-transform: none !important;
+  letter-spacing: -0.01em !important;
+  color: var(--text-1) !important;
+  text-shadow: none !important;
+  margin: 0 0 12px !important;
+}
+ml-scrollytelling .chapter-description { color: var(--text-2) !important; font: 400 15px/1.6 var(--font-sans) !important; }
+ml-scrollytelling .chapter-description :is(p, li) { color: var(--text-2); text-shadow: none !important; }
+ml-scrollytelling .chapter-description b, ml-scrollytelling .chapter-description strong { color: var(--text-1); font-weight: 600; }
+ml-scrollytelling .chapter-description a { color: var(--text-1); text-decoration-color: var(--text-3); }
+ml-scrollytelling .story-kicker {
+  font: 500 12px var(--font-sans) !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  color: var(--text-3) !important;
+  text-shadow: none !important;
+}
+ml-scrollytelling .story-years {
+  font: 600 14px var(--font-sans) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  font-variant-numeric: tabular-nums;
+  text-shadow: none !important;
+  color: var(--text-1);
+}
+ml-scrollytelling [data-chapter-id="period-1"] .story-years { color: #b54dff !important; }
+ml-scrollytelling [data-chapter-id="period-2"] .story-years { color: #ff4dff !important; }
+ml-scrollytelling [data-chapter-id="period-3"] .story-years { color: #ff4d94 !important; }
+ml-scrollytelling [data-chapter-id="period-4"] .story-years { color: #ffa31a !important; }
+ml-scrollytelling [data-chapter-id="period-5"] .story-years { color: #ffff00 !important; }
+ml-scrollytelling .story-question {
+  border-left: 2px solid var(--text-3) !important;
+  background: none !important;
+  color: var(--text-1) !important;
+  font-style: normal !important;
+  text-shadow: none !important;
+}
+ml-scrollytelling .story-note { color: var(--text-3) !important; }
+/* Big figures: the one bright element in their card. */
+ml-scrollytelling .growth-ui .gu-year {
+  font: 600 56px/1 var(--font-sans) !important;
+  letter-spacing: -0.02em !important;
+  color: var(--text-1) !important;
+  text-shadow: none !important;
+  font-variant-numeric: tabular-nums;
+}
+ml-scrollytelling .growth-ui :is(.gu-area, .gu-note, .gu-ticks) { color: var(--text-3) !important; text-shadow: none !important; }
+ml-scrollytelling .growth-ui .gu-play {
+  border: 1px solid var(--line-strong) !important;
+  border-radius: var(--r-ctl) !important;
+  background: var(--ink-2) !important;
+  color: var(--text-1) !important;
+  box-shadow: none !important;
+}
+ml-scrollytelling .growth-ui .gu-range { accent-color: var(--text-1); }
+ml-scrollytelling :is(.growth-ui .gu-legend, .story-hero-legend) i { box-shadow: none !important; border-radius: 2px !important; }
+
+/* Opening screen: the title in Oxanium, sentence case. */
+ml-scrollytelling .story-hero h1 {
+  font: 600 clamp(36px, 4.4vw, 64px)/1.05 var(--font-sans) !important;
+  text-transform: none !important;
+  letter-spacing: -0.02em !important;
+  color: var(--text-1) !important;
+  text-shadow: none !important;
+}
+ml-scrollytelling .story-hero p { color: var(--text-2) !important; text-shadow: none !important; }
+ml-scrollytelling .story-hero-legend { color: var(--text-2) !important; }
+ml-scrollytelling .story-hero-legend .shl-head { color: var(--text-3) !important; text-transform: none !important; letter-spacing: 0 !important; }
+ml-scrollytelling .story-scroll-cue { color: var(--text-3) !important; text-transform: none !important; letter-spacing: 0 !important; }
+
+@media (max-width: 640px) {
+  ml-scrollytelling .scrolly-chapter.align-left .chapter-content { width: auto !important; margin: 50vh 12px; }
+  ml-scrollytelling > .story-panel-foot { display: none; }
+}
+/* Sentence case for the headings inside chapters (framework cards, h3s). */
+ml-scrollytelling .chapter-description :is(h3, h4, .sm-name, .sm-eg b, .story-maps-head, .sc-title, figcaption b) {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  text-shadow: none !important;
+}
+ml-scrollytelling .chapter-description h3 { font: 600 18px/1.3 var(--font-sans) !important; color: var(--text-1) !important; }
+ml-scrollytelling .chapter-description .sm-name { font: 600 13px var(--font-sans) !important; color: var(--text-1) !important; }
+ml-scrollytelling .chapter-description :is(.sm-card, .story-equation) { background: var(--ink-1) !important; border-color: var(--line-strong) !important; box-shadow: none !important; }
+/* The dot line ends at the first and last dot. */
+ml-scrollytelling .story-progress::before { content: none; }
+ml-scrollytelling .story-panel .chapter-markers { position: relative; }
+ml-scrollytelling .story-panel .chapter-markers::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 50%;
+  width: 1px;
+  background: var(--line-strong);
+}
+
+/* Risk page motion (src/scripts/story-motion.js). */
+/* Rail: Home and a thin line that fills as you read; no dots, no names. */
+ml-scrollytelling .story-panel .story-progress { display: none !important; }
+ml-scrollytelling .story-progress-line {
+  position: absolute;
+  top: 64px;
+  bottom: 16px;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--line);
+  overflow: hidden;
+}
+ml-scrollytelling .story-progress-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--text-2);
+  transform: scaleY(0);
+  transform-origin: top;
+}
+/* Long full-width chapters: a solid page (no see-through sheet); the map
+   is pushed off and comes back as it leaves. */
+ml-scrollytelling > .scrolly-map-container { will-change: transform; }
+ml-scrollytelling .scrolly-chapter.align-full:not([data-chapter-id="intro"]) .chapter-content {
+  min-height: 100vh !important;
+  padding: 16vh 6vw 20vh !important;
+  background: var(--ink-0) !important;
+}
+ml-scrollytelling .scrolly-chapter.align-full:not([data-chapter-id="intro"]) .chapter-content::before { content: none !important; }
+/* No dimming of inactive chapters; cards fade in and rise 8 px once. */
+ml-scrollytelling .scrolly-chapter:not(.is-active) .chapter-content,
+ml-scrollytelling .scrolly-chapter.is-active .chapter-content { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: no-preference) {
+  ml-scrollytelling .scrolly-chapter.align-left .chapter-content {
+    transition: opacity 400ms var(--ease), transform 400ms var(--ease) !important;
+  }
+  ml-scrollytelling .scrolly-chapter.align-left .chapter-content:not(.is-seen) { opacity: 0 !important; transform: translateY(8px) !important; }
+}
+ml-scrollytelling .story-risk b { text-transform: none !important; letter-spacing: 0 !important; }
+/* Each full-width chapter opens on one screen of its own map, then its
+   page arrives and pushes the map away. */
+ml-scrollytelling .scrolly-chapter.align-full:not([data-chapter-id="intro"]) { padding-top: 90vh !important; }
+ml-scrollytelling .story-progress-fill { background: var(--accent); } /* the site's accent (toned lime) */

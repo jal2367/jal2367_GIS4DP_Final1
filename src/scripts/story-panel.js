@@ -1,7 +1,7 @@
-// Findings page (the story): a dark side panel on the far left like the
-// Explore page's layer rail, with the page links on top, the chapter
-// progress (the story's chapter dots, labelled with each chapter's title)
-// and, at the bottom, the size legend, north arrow and scale bar. Styled in
+// Risk page (the story): a thin rail on the far left with a Home button and
+// the chapter progress (the story's chapter dots; each chapter's title shows
+// on hover or focus). The size legend, north arrow and scale bar sit in a
+// small card at the bottom right. Styled in
 // src/styles/global.css (.story-panel).
 //
 // The panel lives inside <ml-scrollytelling> so the story keeps updating the
@@ -26,16 +26,14 @@ function build(story) {
   panel.className = "story-panel";
   panel.setAttribute("aria-label", "Story");
 
-  // Page links from the (hidden) site header.
-  const links = document.querySelector("header .site-nav");
-  if (links) {
-    const top = document.createElement("div");
-    top.className = "rail-brand";
-    const nav = links.cloneNode(true);
-    nav.classList.add("rail-site-nav");
-    top.appendChild(nav);
-    panel.appendChild(top);
-  }
+  // Home: back to the main page (the site header is hidden here).
+  const home = document.createElement("a");
+  home.className = "story-home";
+  home.href = import.meta.env.BASE_URL;
+  home.title = "Back to the main page";
+  home.setAttribute("aria-label", "Home: back to the main page");
+  home.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>';
+  panel.appendChild(home);
 
   // Chapter progress: the story's own dots, each with its chapter's title.
   const progress = document.createElement("div");
@@ -51,18 +49,18 @@ function build(story) {
   progress.appendChild(markers);
   panel.appendChild(progress);
 
-  // Size legend, north arrow and scale bar at the bottom.
+  // Size legend, north arrow and scale bar: a small card at the bottom right.
   const foot = document.createElement("div");
   foot.className = "story-panel-foot";
   foot.appendChild(legend);
-  panel.appendChild(foot);
+  story.appendChild(foot);
 
   story.appendChild(panel);
   story.classList.add("has-story-panel");
 
   // Keep the camera centred on the part of the map the panel leaves open.
   const map = story.querySelector("ml-map")?.getMap?.();
-  if (map) map.setPadding({ left: panel.offsetWidth, top: 0, right: 0, bottom: 0 });
+  if (map) map.setPadding({ left: panel.offsetWidth, top: 0, right: 0, bottom: 0 }); // chapters set their own
   return true;
 }
 

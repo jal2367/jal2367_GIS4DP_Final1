@@ -15,7 +15,7 @@ markerColor: "#ff0080"     # chapter dots (in the side panel), the page's pink a
 # The map when the page opens: the 32 comunas of Santiago, tilted, with terrain
 # (the terrain and hillshade come from the basemap file).
 config:
-  mapStyle: "/data/Basemap.GIS4DP.json"
+  mapStyle: "/data/Basemap.Explore.json"   # the warm basemap shared with Explore
   center: [-70.70, -33.47]
   zoom: 10.2
   pitch: 45
@@ -282,7 +282,7 @@ layers:
     layout:
       visibility: none
     paint:
-      line-color: "#c9fff0"
+      line-color: "#a8c8c1"
       line-width: ["interpolate", ["linear"], ["zoom"], 9, 0.3, 14, 1]
       line-opacity: 0.4
       line-dasharray: [3, 2]
@@ -294,7 +294,7 @@ layers:
     layout:
       visibility: none
     paint:
-      line-color: "#7fffd4"
+      line-color: "#7fb5ad"
       line-width: ["interpolate", ["linear"], ["zoom"], 9, 3, 14, 9]
       line-opacity: 0.3
       line-blur: ["interpolate", ["linear"], ["zoom"], 9, 2.4, 14, 7.2]
@@ -306,7 +306,7 @@ layers:
     layout:
       visibility: none
     paint:
-      line-color: "#7fffd4"
+      line-color: "#7fb5ad"
       line-width: ["interpolate", ["linear"], ["zoom"], 9, 0.9, 14, 2.8]
       line-opacity: 0.9
 
@@ -317,7 +317,7 @@ layers:
     layout:
       visibility: none
     paint:
-      line-color: "#00d6a8"
+      line-color: "#4fa39a"
       line-width: ["interpolate", ["linear"], ["zoom"], 9, 8, 14, 24]
       line-opacity: 0.55
       line-blur: ["interpolate", ["linear"], ["zoom"], 9, 6.4, 14, 19.2]
@@ -329,7 +329,7 @@ layers:
     layout:
       visibility: none
     paint:
-      line-color: "#00d6a8"
+      line-color: "#4fa39a"
       line-width: ["interpolate", ["linear"], ["zoom"], 9, 2.4, 14, 8]
       line-opacity: 1
 
@@ -406,7 +406,7 @@ layers:
       type: geojson
       url: "/data/comunas.geojson"
     paint:
-      line-color: "#9aa4ac"
+      line-color: "#a8998a"
       line-width: 1.2
       line-opacity: 0.85
 
@@ -417,14 +417,14 @@ layers:
       url: "/data/comunas_labels.geojson"
     layout:
       text-field: ["get", "COMUNA"]
-      # JetBrains Mono (the body font): declared under "font-faces" in public/data/Basemap.GIS4DP.json
-      # (files in public/fonts/), so it matches the site's body text.
-      text-font: ["JetBrains Mono", "Noto Sans Regular"]
+      # Oxanium (the site's font): declared under "font-faces" in the basemap
+      # (files in public/fonts/), as on Explore.
+      text-font: ["Oxanium", "Noto Sans Regular"]
       text-size: ["interpolate", ["linear"], ["zoom"], 10, 10, 13, 14]
       text-max-width: 7
     paint:
-      text-color: "#e8e8e8"       # very light gray, as on Explore
-      text-halo-color: "#0a0a0a"  # onyx outline, as on Explore
+      text-color: "#ece2d6"       # very light gray, as on Explore
+      text-halo-color: "#15110d"  # warm outline, as on Explore
       text-halo-width: 1.5
 
   # Event markers ("elnino" chapter): a glowing alert-red ring with the place,
@@ -460,7 +460,7 @@ layers:
     layout:
       visibility: none
       text-field: ["format", ["get", "name"], { "font-scale": 1.05 }, "\n", {}, ["get", "date"], { "text-color": "#ff4a3d" }, "\n", {}, ["get", "what"], { "font-scale": 0.9 }]
-      text-font: ["JetBrains Mono", "Noto Sans Regular"]
+      text-font: ["Oxanium", "Noto Sans Regular"]
       text-size: 14
       text-anchor: left
       text-offset: [1.4, 0]
@@ -468,8 +468,8 @@ layers:
       text-max-width: 20
       text-allow-overlap: true
     paint:
-      text-color: "#e8e8e8"
-      text-halo-color: "#0a0a0a"
+      text-color: "#ece2d6"
+      text-halo-color: "#15110d"
       text-halo-width: 2
 
   - id: story-events-label-left
@@ -479,7 +479,7 @@ layers:
     layout:
       visibility: none
       text-field: ["format", ["get", "name"], { "font-scale": 1.05 }, "\n", {}, ["get", "date"], { "text-color": "#ff4a3d" }, "\n", {}, ["get", "what"], { "font-scale": 0.9 }]
-      text-font: ["JetBrains Mono", "Noto Sans Regular"]
+      text-font: ["Oxanium", "Noto Sans Regular"]
       text-size: 14
       text-anchor: right
       text-offset: [-1.4, 0]
@@ -487,8 +487,8 @@ layers:
       text-max-width: 20
       text-allow-overlap: true
     paint:
-      text-color: "#e8e8e8"
-      text-halo-color: "#0a0a0a"
+      text-color: "#ece2d6"
+      text-halo-color: "#15110d"
       text-halo-width: 2
 
   # Santiago and Recoleta, where the oldest hexagons are: a thick white
@@ -521,6 +521,7 @@ chapters:
     pitch: 45
     bearing: -20
     alignment: full
+    speed: 0.45   # a slower, eased flight between chapters (about 2.5 s)
     # Camera centred in the clear part right of the text column.
     padding: { left: 640, top: 40, right: 20, bottom: 0 }
     layers:
@@ -565,6 +566,7 @@ chapters:
     pitch: 45
     bearing: 0
     alignment: left
+    speed: 0.45   # a slower, eased flight between chapters (about 2.5 s)
     # Camera centred in the clear part right of the text panel, wide enough
     # for both markers.
     padding: { left: 700, top: 40, right: 60, bottom: 40 }
@@ -612,6 +614,7 @@ chapters:
     pitch: 55
     bearing: 10
     alignment: left
+    speed: 0.45   # a slower, eased flight between chapters (about 2.5 s)
     # Camera fitted to the whole city beside the text panel (at 1536 px
     # wide), with zero padding.
     padding: { left: 0, top: 0, right: 0, bottom: 0 }
@@ -723,6 +726,7 @@ chapters:
     pitch: 55
     bearing: 10
     alignment: full
+    speed: 0.45   # a slower, eased flight between chapters (about 2.5 s)
     padding: 0   # full page: no camera offset for the card
     layers:
       show: [story-growth, story-growth-line, story-comuna-names]
@@ -751,6 +755,7 @@ chapters:
     pitch: 55
     bearing: -10
     alignment: left
+    speed: 0.45   # a slower, eased flight between chapters (about 2.5 s)
     # Camera centred in the clear part right of the text panel.
     padding: { left: 700, top: 40, right: 40, bottom: 40 }
     layers:
@@ -783,6 +788,7 @@ chapters:
     pitch: 35
     bearing: 0
     alignment: left
+    speed: 0.45   # a slower, eased flight between chapters (about 2.5 s)
     # Camera fitted to the whole city beside the text panel (at 1536 px
     # wide), with zero padding.
     padding: { left: 0, top: 0, right: 0, bottom: 0 }
@@ -819,6 +825,7 @@ chapters:
     pitch: 35
     bearing: 0
     alignment: full
+    speed: 0.45   # a slower, eased flight between chapters (about 2.5 s)
     padding: 0   # full page: no camera offset for the card
     layers:
       show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-colector-density-glow, story-colector-density, story-comuna-names]
@@ -850,6 +857,7 @@ chapters:
     pitch: 35
     bearing: 0
     alignment: left
+    speed: 0.45   # a slower, eased flight between chapters (about 2.5 s)
     # Camera fitted to the whole city beside the text panel (at 1536 px
     # wide), with zero padding.
     padding: { left: 0, top: 0, right: 0, bottom: 0 }
@@ -914,6 +922,7 @@ chapters:
     pitch: 60
     bearing: -20
     alignment: left
+    speed: 0.45   # a slower, eased flight between chapters (about 2.5 s)
     # Explicit zero padding: the map keeps the padding of the previous chapter
     # otherwise. Camera fitted to the hexagons shown (beside the text panel, at 1536 px wide).
     padding: { left: 0, top: 0, right: 0, bottom: 0 }
@@ -986,6 +995,7 @@ chapters:
     pitch: 60
     bearing: -10
     alignment: left
+    speed: 0.45   # a slower, eased flight between chapters (about 2.5 s)
     # Explicit zero padding: the map keeps the padding of the previous chapter
     # otherwise. Camera fitted to the hexagons shown (beside the text panel, at 1536 px wide).
     padding: { left: 0, top: 0, right: 0, bottom: 0 }
@@ -1017,6 +1027,7 @@ chapters:
     pitch: 55
     bearing: 0
     alignment: left
+    speed: 0.45   # a slower, eased flight between chapters (about 2.5 s)
     # Explicit zero padding: the map keeps the padding of the previous chapter
     # otherwise. Camera fitted to the hexagons shown (beside the text panel, at 1536 px wide).
     padding: { left: 0, top: 0, right: 0, bottom: 0 }
@@ -1051,6 +1062,7 @@ chapters:
     pitch: 50
     bearing: 15
     alignment: left
+    speed: 0.45   # a slower, eased flight between chapters (about 2.5 s)
     # Explicit zero padding: the map keeps the padding of the previous chapter
     # otherwise. Camera fitted to the hexagons shown (beside the text panel, at 1536 px wide).
     padding: { left: 0, top: 0, right: 0, bottom: 0 }
@@ -1085,6 +1097,7 @@ chapters:
     pitch: 50
     bearing: -15
     alignment: left
+    speed: 0.45   # a slower, eased flight between chapters (about 2.5 s)
     # Explicit zero padding: the map keeps the padding of the previous chapter
     # otherwise. Camera fitted to the hexagons shown (beside the text panel, at 1536 px wide).
     padding: { left: 0, top: 0, right: 0, bottom: 0 }
@@ -1108,7 +1121,7 @@ chapters:
       and underpasses. In the newest city, river overflow appears (23% of the
       points), and beyond the hexagons, in the ravines and on the slopes, debris
       flows and slides make up most of them.</p>
-      <figure class="story-scatter story-riskchart"><svg viewBox="0 0 720 322" role="img" aria-label="Stacked bars: causes of the puntos críticos by period. Collector collapse and flooded roads make up about 90% before 1992; river overflow and slopes grow in the newest city and beyond it."><rect x="196" y="5" width="11" height="11" rx="2" fill="#9400d3"/><text x="213" y="14" class="sc-label">Collector collapse</text><rect x="360.2" y="5" width="11" height="11" rx="2" fill="#c77dff"/><text x="377.2" y="14" class="sc-label">Flooded roads and underpasses</text><rect x="196" y="25" width="11" height="11" rx="2" fill="#00d6a8"/><text x="213" y="34" class="sc-label">River overflow</text><rect x="332.6" y="25" width="11" height="11" rx="2" fill="#c9fff0"/><text x="349.6" y="34" class="sc-label">Slopes: quebradas, debris flows, slides</text><rect x="196" y="45" width="11" height="11" rx="2" fill="#5f6670"/><text x="213" y="54" class="sc-label">Other</text><rect x="10" y="80" width="4" height="14" rx="1" fill="#9b00e8"/><text x="22" y="91" class="sc-label">1576–1751</text><text x="186" y="91" text-anchor="end">5</text><rect x="197" y="74" width="99.2" height="26" rx="2" fill="#9400d3"><title>1576–1751: Collector collapse, 1 of 5 points (20%)</title></rect><text x="246.6" y="91" text-anchor="middle" class="rc-in" style="fill:#f2f2f2">20%</text><rect x="298.2" y="74" width="301.59999999999997" height="26" rx="2" fill="#c77dff"><title>1576–1751: Flooded roads and underpasses, 3 of 5 points (60%)</title></rect><text x="449" y="91" text-anchor="middle" class="rc-in">60%</text><rect x="601.8" y="74" width="99.2" height="26" rx="2" fill="#5f6670"><title>1576–1751: Other, 1 of 5 points (20%)</title></rect><text x="651.4" y="91" text-anchor="middle" class="rc-in">20%</text><rect x="10" y="120" width="4" height="14" rx="1" fill="#ff00ff"/><text x="22" y="131" class="sc-label">1752–1929</text><text x="186" y="131" text-anchor="end">68</text><rect x="197" y="114" width="243.55882352941177" height="26" rx="2" fill="#9400d3"><title>1752–1929: Collector collapse, 33 of 68 points (49%)</title></rect><text x="318.77941176470586" y="131" text-anchor="middle" class="rc-in" style="fill:#f2f2f2">49%</text><rect x="442.55882352941177" y="114" width="213.7941176470588" height="26" rx="2" fill="#c77dff"><title>1752–1929: Flooded roads and underpasses, 29 of 68 points (43%)</title></rect><text x="549.4558823529412" y="131" text-anchor="middle" class="rc-in">43%</text><rect x="658.3529411764706" y="114" width="12.882352941176471" height="26" rx="2" fill="#00d6a8"><title>1752–1929: River overflow, 2 of 68 points (3%)</title></rect><rect x="673.2352941176471" y="114" width="27.764705882352942" height="26" rx="2" fill="#5f6670"><title>1752–1929: Other, 4 of 68 points (6%)</title></rect><rect x="10" y="160" width="4" height="14" rx="1" fill="#ff4d94"/><text x="22" y="171" class="sc-label">1930–1964</text><text x="186" y="171" text-anchor="end">342</text><rect x="197" y="154" width="225.84795321637426" height="26" rx="2" fill="#9400d3"><title>1930–1964: Collector collapse, 154 of 342 points (45%)</title></rect><text x="309.9239766081871" y="171" text-anchor="middle" class="rc-in" style="fill:#f2f2f2">45%</text><rect x="424.84795321637426" y="154" width="218.45029239766083" height="26" rx="2" fill="#c77dff"><title>1930–1964: Flooded roads and underpasses, 149 of 342 points (44%)</title></rect><text x="534.0730994152046" y="171" text-anchor="middle" class="rc-in">44%</text><rect x="645.2982456140351" y="154" width="23.152046783625728" height="26" rx="2" fill="#00d6a8"><title>1930–1964: River overflow, 17 of 342 points (5%)</title></rect><rect x="670.4502923976607" y="154" width="3.9181286549707597" height="26" rx="2" fill="#c9fff0"><title>1930–1964: Slopes: quebradas, debris flows, slides, 4 of 342 points (1%)</title></rect><rect x="676.3684210526316" y="154" width="24.63157894736842" height="26" rx="2" fill="#5f6670"><title>1930–1964: Other, 18 of 342 points (5%)</title></rect><rect x="10" y="200" width="4" height="14" rx="1" fill="#ffa31a"/><text x="22" y="211" class="sc-label">1965–1991</text><text x="186" y="211" text-anchor="end">491</text><rect x="197" y="194" width="223.69042769857433" height="26" rx="2" fill="#9400d3"><title>1965–1991: Collector collapse, 219 of 491 points (45%)</title></rect><text x="308.8452138492872" y="211" text-anchor="middle" class="rc-in" style="fill:#f2f2f2">45%</text><rect x="422.69042769857435" y="194" width="218.5376782077393" height="26" rx="2" fill="#c77dff"><title>1965–1991: Flooded roads and underpasses, 214 of 491 points (44%)</title></rect><text x="531.9592668024441" y="211" text-anchor="middle" class="rc-in">44%</text><rect x="643.2281059063137" y="194" width="16.54989816700611" height="26" rx="2" fill="#00d6a8"><title>1965–1991: River overflow, 18 of 491 points (4%)</title></rect><rect x="661.7780040733197" y="194" width="16.54989816700611" height="26" rx="2" fill="#c9fff0"><title>1965–1991: Slopes: quebradas, debris flows, slides, 18 of 491 points (4%)</title></rect><rect x="680.3279022403258" y="194" width="20.672097759674134" height="26" rx="2" fill="#5f6670"><title>1965–1991: Other, 22 of 491 points (4%)</title></rect><rect x="10" y="240" width="4" height="14" rx="1" fill="#ffff00"/><text x="22" y="251" class="sc-label">1992–2024</text><text x="186" y="251" text-anchor="end">519</text><rect x="197" y="234" width="125.71868978805396" height="26" rx="2" fill="#9400d3"><title>1992–2024: Collector collapse, 131 of 519 points (25%)</title></rect><text x="259.859344894027" y="251" text-anchor="middle" class="rc-in" style="fill:#f2f2f2">25%</text><rect x="324.71868978805395" y="234" width="181.2909441233141" height="26" rx="2" fill="#c77dff"><title>1992–2024: Flooded roads and underpasses, 188 of 519 points (36%)</title></rect><text x="415.36416184971097" y="251" text-anchor="middle" class="rc-in">36%</text><rect x="508.00963391136804" y="234" width="114.99421965317919" height="26" rx="2" fill="#00d6a8"><title>1992–2024: River overflow, 120 of 519 points (23%)</title></rect><text x="565.5067437379577" y="251" text-anchor="middle" class="rc-in">23%</text><rect x="625.0038535645472" y="234" width="41.872832369942195" height="26" rx="2" fill="#c9fff0"><title>1992–2024: Slopes: quebradas, debris flows, slides, 45 of 519 points (9%)</title></rect><text x="645.9402697495183" y="251" text-anchor="middle" class="rc-in">9%</text><rect x="668.8766859344894" y="234" width="32.1233140655106" height="26" rx="2" fill="#5f6670"><title>1992–2024: Other, 35 of 519 points (7%)</title></rect><rect x="10" y="280" width="4" height="14" rx="1" fill="#9aa0a6"/><text x="22" y="291" class="sc-label">Outside the hexagons</text><text x="186" y="291" text-anchor="end">72</text><rect x="197" y="274" width="5.027777777777778" height="26" rx="2" fill="#9400d3"><title>Outside the hexagons: Collector collapse, 1 of 72 points (1%)</title></rect><rect x="204.02777777777777" y="274" width="47.19444444444444" height="26" rx="2" fill="#c77dff"><title>Outside the hexagons: Flooded roads and underpasses, 7 of 72 points (10%)</title></rect><text x="227.625" y="291" text-anchor="middle" class="rc-in">10%</text><rect x="253.22222222222223" y="274" width="54.22222222222222" height="26" rx="2" fill="#00d6a8"><title>Outside the hexagons: River overflow, 8 of 72 points (11%)</title></rect><text x="280.3333333333333" y="291" text-anchor="middle" class="rc-in">11%</text><rect x="309.44444444444446" y="274" width="321.27777777777777" height="26" rx="2" fill="#c9fff0"><title>Outside the hexagons: Slopes: quebradas, debris flows, slides, 46 of 72 points (64%)</title></rect><text x="470.08333333333337" y="291" text-anchor="middle" class="rc-in">64%</text><rect x="632.7222222222222" y="274" width="68.27777777777779" height="26" rx="2" fill="#5f6670"><title>Outside the hexagons: Other, 10 of 72 points (14%)</title></rect><text x="666.8611111111111" y="291" text-anchor="middle" class="rc-in">14%</text></svg><figcaption>Share of each cause among the puntos críticos in the hexagons of each period (number of points on the right of the name), and among those in the 32 comunas that fall outside the hexagons (ravines, the piedmont). Colours follow the Explore layers: violets for the engineered network (collectors), aquamarines for natural water (rivers, ravines).</figcaption></figure>
+      <figure class="story-scatter story-riskchart"><svg viewBox="0 0 720 322" role="img" aria-label="Stacked bars: causes of the puntos críticos by period. Collector collapse and flooded roads make up about 90% before 1992; river overflow and slopes grow in the newest city and beyond it."><rect x="196" y="5" width="11" height="11" rx="2" fill="#9400d3"/><text x="213" y="14" class="sc-label">Collector collapse</text><rect x="360.2" y="5" width="11" height="11" rx="2" fill="#c77dff"/><text x="377.2" y="14" class="sc-label">Flooded roads and underpasses</text><rect x="196" y="25" width="11" height="11" rx="2" fill="#4fa39a"/><text x="213" y="34" class="sc-label">River overflow</text><rect x="332.6" y="25" width="11" height="11" rx="2" fill="#a8c8c1"/><text x="349.6" y="34" class="sc-label">Slopes: quebradas, debris flows, slides</text><rect x="196" y="45" width="11" height="11" rx="2" fill="#5f6670"/><text x="213" y="54" class="sc-label">Other</text><rect x="10" y="80" width="4" height="14" rx="1" fill="#9b00e8"/><text x="22" y="91" class="sc-label">1576–1751</text><text x="186" y="91" text-anchor="end">5</text><rect x="197" y="74" width="99.2" height="26" rx="2" fill="#9400d3"><title>1576–1751: Collector collapse, 1 of 5 points (20%)</title></rect><text x="246.6" y="91" text-anchor="middle" class="rc-in" style="fill:#f2f2f2">20%</text><rect x="298.2" y="74" width="301.59999999999997" height="26" rx="2" fill="#c77dff"><title>1576–1751: Flooded roads and underpasses, 3 of 5 points (60%)</title></rect><text x="449" y="91" text-anchor="middle" class="rc-in">60%</text><rect x="601.8" y="74" width="99.2" height="26" rx="2" fill="#5f6670"><title>1576–1751: Other, 1 of 5 points (20%)</title></rect><text x="651.4" y="91" text-anchor="middle" class="rc-in">20%</text><rect x="10" y="120" width="4" height="14" rx="1" fill="#ff00ff"/><text x="22" y="131" class="sc-label">1752–1929</text><text x="186" y="131" text-anchor="end">68</text><rect x="197" y="114" width="243.55882352941177" height="26" rx="2" fill="#9400d3"><title>1752–1929: Collector collapse, 33 of 68 points (49%)</title></rect><text x="318.77941176470586" y="131" text-anchor="middle" class="rc-in" style="fill:#f2f2f2">49%</text><rect x="442.55882352941177" y="114" width="213.7941176470588" height="26" rx="2" fill="#c77dff"><title>1752–1929: Flooded roads and underpasses, 29 of 68 points (43%)</title></rect><text x="549.4558823529412" y="131" text-anchor="middle" class="rc-in">43%</text><rect x="658.3529411764706" y="114" width="12.882352941176471" height="26" rx="2" fill="#4fa39a"><title>1752–1929: River overflow, 2 of 68 points (3%)</title></rect><rect x="673.2352941176471" y="114" width="27.764705882352942" height="26" rx="2" fill="#5f6670"><title>1752–1929: Other, 4 of 68 points (6%)</title></rect><rect x="10" y="160" width="4" height="14" rx="1" fill="#ff4d94"/><text x="22" y="171" class="sc-label">1930–1964</text><text x="186" y="171" text-anchor="end">342</text><rect x="197" y="154" width="225.84795321637426" height="26" rx="2" fill="#9400d3"><title>1930–1964: Collector collapse, 154 of 342 points (45%)</title></rect><text x="309.9239766081871" y="171" text-anchor="middle" class="rc-in" style="fill:#f2f2f2">45%</text><rect x="424.84795321637426" y="154" width="218.45029239766083" height="26" rx="2" fill="#c77dff"><title>1930–1964: Flooded roads and underpasses, 149 of 342 points (44%)</title></rect><text x="534.0730994152046" y="171" text-anchor="middle" class="rc-in">44%</text><rect x="645.2982456140351" y="154" width="23.152046783625728" height="26" rx="2" fill="#4fa39a"><title>1930–1964: River overflow, 17 of 342 points (5%)</title></rect><rect x="670.4502923976607" y="154" width="3.9181286549707597" height="26" rx="2" fill="#a8c8c1"><title>1930–1964: Slopes: quebradas, debris flows, slides, 4 of 342 points (1%)</title></rect><rect x="676.3684210526316" y="154" width="24.63157894736842" height="26" rx="2" fill="#5f6670"><title>1930–1964: Other, 18 of 342 points (5%)</title></rect><rect x="10" y="200" width="4" height="14" rx="1" fill="#ffa31a"/><text x="22" y="211" class="sc-label">1965–1991</text><text x="186" y="211" text-anchor="end">491</text><rect x="197" y="194" width="223.69042769857433" height="26" rx="2" fill="#9400d3"><title>1965–1991: Collector collapse, 219 of 491 points (45%)</title></rect><text x="308.8452138492872" y="211" text-anchor="middle" class="rc-in" style="fill:#f2f2f2">45%</text><rect x="422.69042769857435" y="194" width="218.5376782077393" height="26" rx="2" fill="#c77dff"><title>1965–1991: Flooded roads and underpasses, 214 of 491 points (44%)</title></rect><text x="531.9592668024441" y="211" text-anchor="middle" class="rc-in">44%</text><rect x="643.2281059063137" y="194" width="16.54989816700611" height="26" rx="2" fill="#4fa39a"><title>1965–1991: River overflow, 18 of 491 points (4%)</title></rect><rect x="661.7780040733197" y="194" width="16.54989816700611" height="26" rx="2" fill="#a8c8c1"><title>1965–1991: Slopes: quebradas, debris flows, slides, 18 of 491 points (4%)</title></rect><rect x="680.3279022403258" y="194" width="20.672097759674134" height="26" rx="2" fill="#5f6670"><title>1965–1991: Other, 22 of 491 points (4%)</title></rect><rect x="10" y="240" width="4" height="14" rx="1" fill="#ffff00"/><text x="22" y="251" class="sc-label">1992–2024</text><text x="186" y="251" text-anchor="end">519</text><rect x="197" y="234" width="125.71868978805396" height="26" rx="2" fill="#9400d3"><title>1992–2024: Collector collapse, 131 of 519 points (25%)</title></rect><text x="259.859344894027" y="251" text-anchor="middle" class="rc-in" style="fill:#f2f2f2">25%</text><rect x="324.71868978805395" y="234" width="181.2909441233141" height="26" rx="2" fill="#c77dff"><title>1992–2024: Flooded roads and underpasses, 188 of 519 points (36%)</title></rect><text x="415.36416184971097" y="251" text-anchor="middle" class="rc-in">36%</text><rect x="508.00963391136804" y="234" width="114.99421965317919" height="26" rx="2" fill="#4fa39a"><title>1992–2024: River overflow, 120 of 519 points (23%)</title></rect><text x="565.5067437379577" y="251" text-anchor="middle" class="rc-in">23%</text><rect x="625.0038535645472" y="234" width="41.872832369942195" height="26" rx="2" fill="#a8c8c1"><title>1992–2024: Slopes: quebradas, debris flows, slides, 45 of 519 points (9%)</title></rect><text x="645.9402697495183" y="251" text-anchor="middle" class="rc-in">9%</text><rect x="668.8766859344894" y="234" width="32.1233140655106" height="26" rx="2" fill="#5f6670"><title>1992–2024: Other, 35 of 519 points (7%)</title></rect><rect x="10" y="280" width="4" height="14" rx="1" fill="#9aa0a6"/><text x="22" y="291" class="sc-label">Outside the hexagons</text><text x="186" y="291" text-anchor="end">72</text><rect x="197" y="274" width="5.027777777777778" height="26" rx="2" fill="#9400d3"><title>Outside the hexagons: Collector collapse, 1 of 72 points (1%)</title></rect><rect x="204.02777777777777" y="274" width="47.19444444444444" height="26" rx="2" fill="#c77dff"><title>Outside the hexagons: Flooded roads and underpasses, 7 of 72 points (10%)</title></rect><text x="227.625" y="291" text-anchor="middle" class="rc-in">10%</text><rect x="253.22222222222223" y="274" width="54.22222222222222" height="26" rx="2" fill="#4fa39a"><title>Outside the hexagons: River overflow, 8 of 72 points (11%)</title></rect><text x="280.3333333333333" y="291" text-anchor="middle" class="rc-in">11%</text><rect x="309.44444444444446" y="274" width="321.27777777777777" height="26" rx="2" fill="#a8c8c1"><title>Outside the hexagons: Slopes: quebradas, debris flows, slides, 46 of 72 points (64%)</title></rect><text x="470.08333333333337" y="291" text-anchor="middle" class="rc-in">64%</text><rect x="632.7222222222222" y="274" width="68.27777777777779" height="26" rx="2" fill="#5f6670"><title>Outside the hexagons: Other, 10 of 72 points (14%)</title></rect><text x="666.8611111111111" y="291" text-anchor="middle" class="rc-in">14%</text></svg><figcaption>Share of each cause among the puntos críticos in the hexagons of each period (number of points on the right of the name), and among those in the 32 comunas that fall outside the hexagons (ravines, the piedmont). Colours follow the Explore layers: violets for the engineered network (collectors), aquamarines for natural water (rivers, ravines).</figcaption></figure>
       <p>Hexagon by hexagon, the later a hexagon was built, the fewer puntos
       críticos it tends to have (Spearman ρ = −0.21, n = 5,159), mostly because
       the newest city has so few; the pace of urbanization says nothing (ρ = 0.01).</p>
@@ -1117,6 +1130,7 @@ chapters:
     pitch: 35
     bearing: 0
     alignment: full
+    speed: 0.45   # a slower, eased flight between chapters (about 2.5 s)
     padding: 0   # full page: no camera offset for the card
     layers:
       show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-pc-density, story-comuna-names]
@@ -1158,6 +1172,7 @@ chapters:
     pitch: 35
     bearing: 0
     alignment: full
+    speed: 0.45   # a slower, eased flight between chapters (about 2.5 s)
     padding: 0   # full page: no camera offset for the card
     layers:
       show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-pc-density, story-comuna-names]
@@ -1293,6 +1308,7 @@ chapters:
     pitch: 55
     rotateAnimation: true
     alignment: full
+    speed: 0.45   # a slower, eased flight between chapters (about 2.5 s)
     padding: 0   # full page: no camera offset for the card
     layers:
       show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-pc-density, story-comuna-names]

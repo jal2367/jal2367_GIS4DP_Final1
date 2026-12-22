@@ -12,7 +12,7 @@ const SQUASH = 0.42; // vertical squash of the tilted plane
 const CARD_H = 104; // CSS px per card (drawn size; collapsed cards show the middle 74 px)
 // Every card draws the province at the same scale: the plane fits this height
 // (inside the 74 px a collapsed card shows), whatever the card's state.
-const PLANE_H = 66;
+const PLANE_H = 72;
 
 // Period colours of the hexagons, as in src/maps/full-page.yaml.
 const PERIODS = [

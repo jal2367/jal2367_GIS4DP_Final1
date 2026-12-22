@@ -172,6 +172,9 @@
           0.4
         ],
         "raster-contrast": 0.15
+      },
+      "layout": {
+        "visibility": "none"
       }
     },
     {
