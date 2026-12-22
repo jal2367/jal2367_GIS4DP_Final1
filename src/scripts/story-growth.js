@@ -20,7 +20,6 @@ const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 const STEP_MS = 36; // playback speed: average time per year (whole replay ~17 s)
 const EASE = 0.25; // 0 = every year the same time; 1 = the city grows at a steady pace
 const FIRST = 1541, LAST = 2024;
-const HEX_KM2 = ((3 * Math.sqrt(3)) / 2) * Math.pow(500 / Math.sqrt(3), 2) / 1e6;
 
 const fmt = (v) => Math.round(v).toLocaleString("en-US");
 

@@ -318,6 +318,7 @@ function chartScrollers(story) {
     box.className = "rc-scroll";
     svg.before(box);
     box.appendChild(svg);
+    phoneLegend(svg, box);
     const edge = () => {
       box.classList.toggle("is-start", box.scrollLeft <= 2);
       box.classList.toggle("is-end", box.scrollLeft + box.clientWidth >= box.scrollWidth - 2);
@@ -326,6 +327,53 @@ function chartScrollers(story) {
     window.addEventListener("resize", edge);
     edge();
   }
+}
+
+// Phones: a chart's key (its 11-unit swatches, each followed by its label)
+// becomes a row of text above the scrolling frame, so every series shows
+// without scrolling; the chart then starts just above its highest grid
+// line, label or bar instead of keeping an empty band where the key was.
+// Wider screens keep the key inside the chart, as drawn.
+const PHONE = window.matchMedia("(max-width: 640px)");
+function phoneLegend(svg, box) {
+  const keys = [...svg.querySelectorAll(':scope > rect[width="11"][height="11"]')];
+  if (!keys.length) return;
+  const legend = document.createElement("div");
+  legend.className = "rc-legend";
+  legend.setAttribute("aria-hidden", "true"); // the chart's own label describes it
+  for (const rect of keys) {
+    const label = rect.nextElementSibling;
+    const named = label && label.tagName.toLowerCase() === "text";
+    rect.classList.add("rc-key");
+    if (named) label.classList.add("rc-key");
+    const item = document.createElement("span");
+    const swatch = document.createElement("i");
+    swatch.style.background = rect.getAttribute("fill") || "currentColor";
+    item.append(swatch, named ? label.textContent : "");
+    legend.append(item);
+  }
+  box.before(legend);
+  const vb = svg.viewBox.baseVal;
+  if (!vb || !vb.width) return;
+  let top = Infinity;
+  for (const el of svg.children) {
+    if (el.classList.contains("rc-key") || el.hasAttribute("transform")) continue;
+    const at = (name) => parseFloat(el.getAttribute(name) || "");
+    const tag = el.tagName.toLowerCase();
+    const y = tag === "rect" ? at("y")
+      : tag === "line" ? Math.min(at("y1"), at("y2"))
+      : tag === "circle" ? at("cy") - at("r")
+      : tag === "text" ? at("y") - 10 // baseline, less the labels' cap height
+      : NaN;
+    if (Number.isFinite(y)) top = Math.min(top, y);
+  }
+  const y0 = top - 12;
+  if (!Number.isFinite(y0) || y0 <= vb.y) return;
+  const full = `${vb.x} ${vb.y} ${vb.width} ${vb.height}`;
+  const cropped = `${vb.x} ${y0} ${vb.width} ${vb.height - (y0 - vb.y)}`;
+  const fit = () => svg.setAttribute("viewBox", PHONE.matches ? cropped : full);
+  PHONE.addEventListener("change", fit);
+  fit();
 }
 
 // Period chapters lead with their finding: the "Risk today" line moves up

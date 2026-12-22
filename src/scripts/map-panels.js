@@ -303,7 +303,7 @@ const PERIODS = [
   [1541, 1751.45, "#9b00e8"], [1751.45, 1929.15, "#ff00ff"], [1929.15, 1964.15, "#ff4d94"],
   [1964.15, 1991.15, "#ffa31a"], [1991.15, 2024, "#ffff00"],
 ];
-const periodColor = (y) => (PERIODS.find(([a, b]) => y < b) || PERIODS[PERIODS.length - 1])[2];
+const periodColor = (y) => (PERIODS.find(([, b]) => y < b) || PERIODS[PERIODS.length - 1])[2];
 const T0 = 1541, T1 = 2024;
 const atYear = (y) => `${(100 * (Math.min(T1, Math.max(T0, y)) - T0)) / (T1 - T0)}%`;
 

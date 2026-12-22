@@ -43,7 +43,9 @@ const TERRAIN = { label: "Terrain", swatch: "#8fb0c8", section: "base", layers: 
 // reservoirs). Cards with `parts` get a pill per part (in the side panel).
 // `section` ties a card to a side-panel section (growth, hydro or base):
 // its on/off switch and its colour.
-function placeholderGroup(section, count, swatch, color) {
+// No card uses it today; it is exported so it stays at hand for the planned
+// layer (see the note in STACK).
+export function placeholderGroup(section, count, swatch, color) {
   return Array.from({ length: count }, (_, i) => ({
     label: `Layer ${i + 1}`, swatch, section, placeholder: true, layers: [],
     draw: { kind: "placeholder", color },
@@ -131,7 +133,6 @@ const mercY = (lat) => {
 };
 const X0 = mercX(BBOX[0]), X1 = mercX(BBOX[2]);
 const Y0 = mercY(BBOX[3]), Y1 = mercY(BBOX[1]);
-const SPAN = Math.max(X1 - X0, Y1 - Y0);
 const THETA = (-BEARING * Math.PI) / 180; // clockwise on screen
 
 // Every plane is the same rectangle as the Explore preview on the main page
@@ -604,7 +605,9 @@ export function buildLayerRail(root, onLayout) {
   pillSection.className = "rail-pill-section";
   rail.pillSection = pillSection;
   const isOn = (ids) => !ids.length || ids.some((id) => map.getLayoutProperty(id, "visibility") !== "none");
-  for (const group of stack) {
+  for (const entry of stack) {
+    // The group gains isOn(), reset() and setOn() below, for the side panel.
+    const group = /** @type {typeof entry & { isOn: () => boolean, reset: () => void, setOn: (on: boolean) => void }} */ (entry);
     // A card: the drawing (a button that switches the whole group), and for
     // groups with parts, a row of pills that switch each part on its own.
     const card = document.createElement("div");

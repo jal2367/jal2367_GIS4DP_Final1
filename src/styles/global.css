@@ -5724,6 +5724,24 @@ ml-scrollytelling .scrolly-chapter.align-left > .map-screen p {
   ml-scrollytelling .story-riskchart .rc-scroll.is-end { --fade-r: #000; }
   ml-scrollytelling .story-riskchart .rc-scroll svg { display: block; min-width: 640px; }
 }
+/* Risk, phones: a chart's key as a row of text above its scrolling frame
+   (story-motion.js), so every series shows at once; the key drawn inside
+   the chart is hidden there. Wider screens keep the drawn key. */
+ml-scrollytelling .story-riskchart .rc-legend { display: none; }
+@media (max-width: 640px) {
+  ml-scrollytelling .story-riskchart .rc-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin: 0 0 12px;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--text-2);
+  }
+  ml-scrollytelling .story-riskchart .rc-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  ml-scrollytelling .story-riskchart .rc-legend i { flex: none; width: 10px; height: 10px; border-radius: 2px; }
+  ml-scrollytelling .story-riskchart .rc-key { display: none; }
+}
 /* The front research card sits 4 px below the Explore card's place (the
    deck's 48 px padding, less the front card's 12 px lift, against the label
    above Explore); the Explore card moves down to meet it. A margin here
