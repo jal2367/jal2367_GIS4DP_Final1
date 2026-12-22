@@ -87,7 +87,9 @@ function scrollAway(story) {
       title: el.querySelector(".chapter-title"),
       body: el.querySelector(".chapter-description"),
       prevPage: isPage(ch.previousElementSibling),
-      nextPage: isPage(ch.nextElementSibling),
+      // The last page counts as followed by a page: the map stays away.
+      // (the credits footer that follows the last chapter is not a chapter).
+      nextPage: !ch.nextElementSibling?.classList.contains("scrolly-chapter") || isPage(ch.nextElementSibling),
     };
   });
   // A screen on a page that follows another page rises with the map, so the
@@ -113,22 +115,20 @@ function scrollAway(story) {
   const update = () => {
     queued = false;
     const vh = window.innerHeight;
-    const vw = window.innerWidth;
     // Opening: the map recentres beside the cards as the first one comes up.
     const colIn = firstSide ? shape(clamp((vh * 1.3 - firstSide.getBoundingClientRect().top) / (vh * 0.5))) : 1;
-    // Pages. A page after a side chapter slides the map off to the right
-    // (p). A page that opens on a map screen moves the map vertically (dy):
-    // up with the screen's top edge after another page, pushed up by the
-    // text below the screen, back up from below as the text ends. Every
+    // Pages move the map vertically only (dy), never sideways: pushed up
+    // by the page's top edge (or by the text below its map screen), up
+    // with a screen's top edge after another page, back up from below as
+    // the text ends; after the last page it stays away. Every
     // move is tied to the text, never to the page's empty margins, so no
     // screen is left blank: the map starts to go as the title comes up and
     // starts to return as the last line leaves. A later page in view
     // overrides an earlier one, so two pages hand over without a jump.
-    let p = 0;
     let dy = null;
     for (const pg of pages) {
       const r = pg.el.getBoundingClientRect();
-      if (r.bottom <= 0 || r.top >= vh * 1.5) continue; // the slide starts before the page arrives
+      if (r.bottom <= 0 || r.top >= vh * 1.5) continue;
       const end = (pg.body || pg.el).getBoundingClientRect().bottom;
       if (pg.screen) {
         const s = pg.screen.getBoundingClientRect();
@@ -144,16 +144,17 @@ function scrollAway(story) {
         else o = -vh; // away while the page is read
         dy = o;
       } else {
-        const t = (pg.title || pg.el).getBoundingClientRect().top;
-        // Nearly gone by the time the title is on screen, so the text
-        // never runs over the moving map.
-        const inP = pg.prevPage ? 1 : clamp((vh * 1.35 - t) / (vh * 0.5));
-        const outP = pg.nextPage ? 1 : clamp(end / (vh * 0.5));
-        p = Math.max(p, Math.min(inP, outP));
+        // Vertical only: the page's top edge (a little above its title)
+        // pushes the map up; as the text ends the map comes back up from
+        // below, behind the last line.
+        const t = (pg.title || pg.el).getBoundingClientRect().top - vh * 0.1;
+        let o;
+        if (pg.prevPage || t <= 0) o = -vh;
+        else o = Math.max(-vh, Math.min(0, t - vh));
+        if (end < vh && !pg.nextPage) o = Math.max(0, end);
+        dy = o;
       }
     }
-    if (dy !== null) p = 0;
-    p = shape(p);
     dy = dy || 0;
     // Map screens: the map is centred on the whole window while they show.
     let h = 0;
@@ -168,8 +169,8 @@ function scrollAway(story) {
     }
     const out = Math.max(shape(h), 1 - colIn); // 0: map centred right of the cards, 1: on the window
     story.style.setProperty("--hide", out.toFixed(4));
-    const t = p || dy ? `translate3d(${(p * vw).toFixed(1)}px, ${dy.toFixed(1)}px, 0)` : "";
-    if (mapBox) { mapBox.style.transform = t; mapBox.style.visibility = p >= 1 || Math.abs(dy) >= vh ? "hidden" : ""; }
+    const t = dy ? `translate3d(0, ${dy.toFixed(1)}px, 0)` : "";
+    if (mapBox) { mapBox.style.transform = t; mapBox.style.visibility = Math.abs(dy) >= vh ? "hidden" : ""; }
     const lg = legend();
     if (lg) lg.style.transform = t;
     if (mapEl) {

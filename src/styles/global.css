@@ -5496,3 +5496,10 @@ ml-scrollytelling > .scrolly-map-container > #map-compass { left: calc(var(--rai
 }
 /* Titles break into even lines, no single-word last line. */
 ml-scrollytelling .chapter-title { text-wrap: balance; }
+/* The credits under the last page: on the page's colour, quiet text. */
+ml-scrollytelling .scrolly-footer {
+  background: var(--ink-0) !important;
+  border-top: 1px solid var(--line);
+  color: var(--text-3) !important;
+}
+ml-scrollytelling .scrolly-footer a { color: var(--text-2) !important; }
