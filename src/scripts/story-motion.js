@@ -77,12 +77,27 @@ function placeMapScreens(story) {
 }
 
 function scrollAway(story) {
-  const pages = [...story.querySelectorAll('.scrolly-chapter.align-full:not([data-chapter-id="intro"]) .chapter-content')]
-    .map((el) => ({ el, screen: el.querySelector(":scope > .map-screen") }));
-  // A screen at the top of a page keeps the column out until the map has
-  // left; elsewhere the column comes back as the screen ends.
-  const screens = [...story.querySelectorAll(".chapter-content > .map-screen")]
-    .map((el) => ({ el, onPage: !!el.closest(".scrolly-chapter.align-full") }));
+  const isPage = (ch) => !!ch && ch.classList.contains("align-full") && ch.dataset.chapterId !== "intro";
+  // Each long page knows its neighbours: page to page, the map stays away
+  // or moves vertically; side chapter to page, it slides sideways.
+  const pages = [...story.querySelectorAll('.scrolly-chapter.align-full:not([data-chapter-id="intro"])')].map((ch) => {
+    const el = ch.querySelector(".chapter-content");
+    return {
+      el,
+      screen: el.querySelector(":scope > .map-screen"),
+      title: el.querySelector(".chapter-title"),
+      body: el.querySelector(".chapter-description"),
+      prevPage: isPage(ch.previousElementSibling),
+      nextPage: isPage(ch.nextElementSibling),
+    };
+  });
+  // A screen on a page that follows another page rises with the map, so the
+  // column is already out; after a side chapter it slides out as the screen
+  // takes over; in a side chapter it comes back as the screen ends.
+  const screens = [...story.querySelectorAll(".chapter-content > .map-screen")].map((el) => {
+    const ch = el.closest(".scrolly-chapter");
+    return { el, onPage: isPage(ch), afterPage: isPage(ch) && isPage(ch.previousElementSibling) };
+  });
   const intro = story.querySelector('.scrolly-chapter[data-chapter-id="intro"] .chapter-content');
   const firstSide = story.querySelector(".scrolly-chapter.align-left .chapter-content");
   const legend = () => story.querySelector(":scope > .story-panel-foot");
@@ -107,31 +122,51 @@ function scrollAway(story) {
       intro.style.opacity = colIn ? String(1 - colIn) : "";
       intro.style.visibility = held ? "" : "hidden";
     }
-    // Pages: how far the map has slid off to the right.
-    // A page after a side chapter slides the map off to the right (p). A
-    // page that opens on a map screen pushes the map straight up with its
-    // top edge, and lets it back down from below as it leaves (dy), so a
-    // full map hands over to a full page along the scroll.
+    // Pages. A page after a side chapter slides the map off to the right
+    // (p). A page that opens on a map screen moves the map vertically (dy):
+    // up with the screen's top edge after another page, pushed up by the
+    // text below the screen, back up from below as the text ends. Every
+    // move is tied to the text, never to the page's empty margins, so no
+    // screen is left blank: the map starts to go as the title comes up and
+    // starts to return as the last line leaves. A later page in view
+    // overrides an earlier one, so two pages hand over without a jump.
     let p = 0;
     let dy = null;
-    for (const { el, screen } of pages) {
-      const r = el.getBoundingClientRect();
-      const top = screen ? screen.getBoundingClientRect().bottom : r.top;
-      if (r.bottom <= 0 || top >= vh) continue;
-      if (screen) {
-        const o = top > 0 ? top - vh : r.bottom < vh ? r.bottom : -vh;
-        dy = dy === null ? o : Math.min(dy, o);
+    for (const pg of pages) {
+      const r = pg.el.getBoundingClientRect();
+      if (r.bottom <= 0 || r.top >= vh * 1.5) continue; // the slide starts before the page arrives
+      const end = (pg.body || pg.el).getBoundingClientRect().bottom;
+      if (pg.screen) {
+        const s = pg.screen.getBoundingClientRect();
+        let o;
+        if (s.top > 0) {
+          // Before the screen: after a page the map rises with the screen's
+          // top edge; after a side chapter it is already there.
+          if (!pg.prevPage) continue;
+          o = s.top;
+        } else if (s.bottom > vh) o = 0; // the full map, held
+        else if (s.bottom > 0) o = s.bottom - vh; // pushed up by the page
+        else if (end < vh && !pg.nextPage) o = Math.max(0, end); // back from below as the text ends
+        else o = -vh; // away while the page is read
+        dy = o;
       } else {
-        p = Math.max(p, Math.min(clamp((vh - top) / (vh * 0.4)), clamp(r.bottom / (vh * 0.4))));
+        const t = (pg.title || pg.el).getBoundingClientRect().top;
+        // Nearly gone by the time the title is on screen, so the text
+        // never runs over the moving map.
+        const inP = pg.prevPage ? 1 : clamp((vh * 1.35 - t) / (vh * 0.5));
+        const outP = pg.nextPage ? 1 : clamp(end / (vh * 0.5));
+        p = Math.max(p, Math.min(inP, outP));
       }
     }
+    if (dy !== null) p = 0;
     p = shape(p);
     dy = dy || 0;
     // Map screens: the column slides out.
     let h = 0;
-    for (const { el, onPage } of screens) {
+    for (const { el, onPage, afterPage } of screens) {
       const r = el.getBoundingClientRect();
       if (r.bottom <= 0 || r.top >= vh) continue;
+      if (afterPage) { h = 1; continue; }
       // Out only once the previous chapter's text has left the top of the
       // screen; back just before the next title comes up from the bottom.
       const enter = clamp((vh * 0.25 - r.top) / (vh * 0.4));
@@ -144,7 +179,7 @@ function scrollAway(story) {
     const colW = parseFloat(getComputedStyle(story).getPropertyValue("--col-w")) || 0;
     story.style.setProperty("--col-x", wide.matches ? `${(p * vw - out * (colW + 2)).toFixed(1)}px` : "0px");
     const t = p || dy ? `translate3d(${(p * vw).toFixed(1)}px, ${dy.toFixed(1)}px, 0)` : "";
-    if (mapBox) { mapBox.style.transform = t; mapBox.style.visibility = p >= 1 || dy <= -vh ? "hidden" : ""; }
+    if (mapBox) { mapBox.style.transform = t; mapBox.style.visibility = p >= 1 || Math.abs(dy) >= vh ? "hidden" : ""; }
     const lg = legend();
     if (lg) lg.style.transform = t;
     if (mapEl) {
@@ -160,6 +195,10 @@ function scrollAway(story) {
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
   addEventListener("scroll", queue, { passive: true });
   addEventListener("resize", queue);
+  // Charts, plans and folded histories change the page's height without a
+  // scroll: place the map again then too, so it never shows behind a page.
+  const chapters = story.querySelector(".scrolly-chapters");
+  if (chapters && "ResizeObserver" in window) new ResizeObserver(queue).observe(chapters);
   update();
 }
 
@@ -259,7 +298,11 @@ function earlyMapScreens(story) {
     const vh = window.innerHeight;
     for (const el of story.querySelectorAll(".chapter-content > .map-screen")) {
       const r = el.getBoundingClientRect();
-      if (r.top <= vh * 0.6 && r.bottom > vh * 0.4) return el.closest(".scrolly-chapter")?.dataset.chapterId ?? own();
+      // A screen rising after a page flies the camera as it comes up.
+      const ch = el.closest(".scrolly-chapter");
+      const prev = ch?.previousElementSibling;
+      const rising = ch?.classList.contains("align-full") && prev?.classList.contains("align-full") && prev.dataset.chapterId !== "intro";
+      if (r.top <= vh * (rising ? 0.9 : 0.6) && r.bottom > vh * 0.4) return el.closest(".scrolly-chapter")?.dataset.chapterId ?? own();
     }
     return own();
   };

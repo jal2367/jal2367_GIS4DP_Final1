@@ -400,6 +400,22 @@ layers:
       heatmap-color: ["interpolate", ["linear"], ["heatmap-density"], 0, "rgba(110, 0, 115, 0)", 0.15, "rgba(110, 0, 115, 0.45)", 0.4, "#b000b3", 0.7, "#ff00ff", 1, "#ff7aff"]
       heatmap-opacity: 0.01   # set by src/scripts/story-shift.js (never 0)
 
+  # The puntos críticos as plain dots, for the two risk charts at the end
+  # ("risk-age", "who"): sized and shaded by risk level, no glow, so the
+  # hexagons stay readable under them.
+  - id: story-pc-points
+    type: circle
+    source: puntos_criticos
+    layout:
+      visibility: none
+    paint:
+      circle-color: ["match", ["get", "nivel"], "Muy Alto", "#ff7aff", "Alto", "#ff00ff", "Medio", "#c400c7", "#8a2a8c"]
+      circle-radius: ["interpolate", ["linear"], ["zoom"], 9, ["match", ["get", "nivel"], "Muy Alto", 3.5, "Alto", 2.5, 1.8], 13, ["match", ["get", "nivel"], "Muy Alto", 7, "Alto", 5, 3.5]]
+      circle-stroke-color: "#15110d"
+      circle-stroke-width: 0.75
+      circle-opacity: 0.95
+      circle-stroke-opacity: 0.95
+
   - id: story-comunas
     type: line
     source:
@@ -526,7 +542,7 @@ chapters:
     padding: { left: 640, top: 40, right: 20, bottom: 0 }
     layers:
       show: [story-growth, story-growth-line, story-comuna-names]
-      hide: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
+      hide: [story-pc-points, story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
 
   # The storms of 2026 (the trigger), marked on the basin's rivers over the
   # dimmed city (src/scripts/story-shift.js).
@@ -572,7 +588,7 @@ chapters:
     padding: { left: 0, top: 40, right: 0, bottom: 40 }
     layers:
       show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
-      hide: [story-pc-density, story-growth, story-growth-line, story-highlight, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-comuna-names]
+      hide: [story-pc-points, story-pc-density, story-growth, story-growth-line, story-highlight, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-comuna-names]
 
   # The argument: the storms' pattern follows how the city grew (the city
   # coloured by period beside the text).
@@ -620,7 +636,7 @@ chapters:
     padding: { left: 0, top: 0, right: 0, bottom: 0 }
     layers:
       show: [story-growth, story-growth-line, story-comuna-names]
-      hide: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
+      hide: [story-pc-points, story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
 
   # Full page: what risk is, and its four parts in this project
   # (styled in src/styles/global.css: .story-equation, .story-model).
@@ -665,7 +681,7 @@ chapters:
     padding: 0   # full page: no camera offset for the card
     layers:
       show: [story-growth, story-growth-line, story-comuna-names]
-      hide: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
+      hide: [story-pc-points, story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
 
 
   # Second half of the framework (split from "risk"): one screen of map,
@@ -747,7 +763,7 @@ chapters:
     padding: 0   # full page: no camera offset for the card
     layers:
       show: [story-growth, story-growth-line, story-comuna-names]
-      hide: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
+      hide: [story-pc-points, story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
 
   # The setting: the natural hydrography of the Maipo basin over today's city,
   # its hexagons dimmed to a trace (src/scripts/story-shift.js).
@@ -777,7 +793,7 @@ chapters:
     padding: { left: 0, top: 40, right: 0, bottom: 40 }
     layers:
       show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-comuna-names]
-      hide: [story-pc-density, story-growth, story-growth-line, story-highlight, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-events-glow, story-events, story-events-label, story-events-label-left]
+      hide: [story-pc-points, story-pc-density, story-growth, story-growth-line, story-highlight, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-events-glow, story-events, story-events-label, story-events-label-left]
 
   # The storm collector network over today's city; scrolling through the
   # chapter it fades into the collector density per comuna
@@ -811,7 +827,7 @@ chapters:
     padding: { left: 0, top: 0, right: 0, bottom: 0 }
     layers:
       show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-comuna-names]
-      hide: [story-growth, story-growth-line, story-highlight, story-pc-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
+      hide: [story-pc-points, story-growth, story-growth-line, story-highlight, story-pc-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
 
   # Full page: every comuna by the mean urbanization rate of its hexagons and
   # its km of storm collector per km² built, with Pearson r and a
@@ -847,7 +863,7 @@ chapters:
     padding: 0   # full page: no camera offset for the card
     layers:
       show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-colector-density-glow, story-colector-density, story-comuna-names]
-      hide: [story-growth, story-growth-line, story-highlight, story-colector-glow, story-colector, story-pc-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
+      hide: [story-pc-points, story-growth, story-growth-line, story-highlight, story-colector-glow, story-colector, story-pc-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
 
   # Full extent: the puntos críticos density comes up over the hexagons. As
   # the reader scrolls through this chapter the hexagons fade back and the
@@ -881,7 +897,7 @@ chapters:
     padding: { left: 0, top: 0, right: 0, bottom: 0 }
     layers:
       show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-pc-density, story-comuna-names]
-      hide: [story-growth, story-growth-line, story-highlight, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
+      hide: [story-pc-points, story-growth, story-growth-line, story-highlight, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
 
   - id: period-1
     title: The colonial grid
@@ -947,7 +963,7 @@ chapters:
     padding: { left: 0, top: 0, right: 0, bottom: 0 }
     layers:
       show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-highlight, story-comuna-names, story-hydro-rivers-glow, story-hydro-rivers]
-      hide: [story-growth, story-growth-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-events-glow, story-events, story-events-label, story-events-label-left]
+      hide: [story-pc-points, story-growth, story-growth-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-events-glow, story-events, story-events-label, story-events-label-left]
 
   - id: period-2
     title: Capital of the republic
@@ -1020,7 +1036,7 @@ chapters:
     padding: { left: 0, top: 0, right: 0, bottom: 0 }
     layers:
       show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-comuna-names, story-hydro-rivers-glow, story-hydro-rivers]
-      hide: [story-growth, story-growth-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-events-glow, story-events, story-events-label, story-events-label-left]
+      hide: [story-pc-points, story-growth, story-growth-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-events-glow, story-events, story-events-label, story-events-label-left]
 
   - id: period-3
     title: The city of migrants
@@ -1052,7 +1068,7 @@ chapters:
     padding: { left: 0, top: 0, right: 0, bottom: 0 }
     layers:
       show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-comuna-names]
-      hide: [story-growth, story-growth-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
+      hide: [story-pc-points, story-growth, story-growth-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
 
   - id: period-4
     title: Reform, then the market
@@ -1087,7 +1103,7 @@ chapters:
     padding: { left: 0, top: 0, right: 0, bottom: 0 }
     layers:
       show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-comuna-names]
-      hide: [story-growth, story-growth-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
+      hide: [story-pc-points, story-growth, story-growth-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
 
   - id: period-5
     title: The subsidy city
@@ -1122,7 +1138,7 @@ chapters:
     padding: { left: 0, top: 0, right: 0, bottom: 0 }
     layers:
       show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-comuna-names]
-      hide: [story-growth, story-growth-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
+      hide: [story-pc-points, story-growth, story-growth-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
 
   # Full page: the puntos críticos counted per hexagon, by the hexagon's mean
   # year built and by cause (charts generated from Hexa_wgs84 and
@@ -1153,8 +1169,8 @@ chapters:
     speed: 0.45   # a slower, eased flight between chapters (about 2.5 s)
     padding: 0   # full page: no camera offset for the card
     layers:
-      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-pc-density, story-comuna-names]
-      hide: [story-growth, story-growth-line, story-highlight, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
+      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-pc-points, story-comuna-names]
+      hide: [story-pc-density, story-growth, story-growth-line, story-highlight, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
 
   # Full page: risk by period and by the socio-material index (ISMT, 2017
   # Census) of the households in each hexagon (chart generated from
@@ -1196,8 +1212,8 @@ chapters:
     speed: 0.45   # a slower, eased flight between chapters (about 2.5 s)
     padding: 0   # full page: no camera offset for the card
     layers:
-      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-pc-density, story-comuna-names]
-      hide: [story-growth, story-growth-line, story-highlight, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
+      show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-pc-points, story-comuna-names]
+      hide: [story-pc-density, story-growth, story-growth-line, story-highlight, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
 
   # Full page of text: what links growth and risk.
   - id: correlation
@@ -1333,7 +1349,7 @@ chapters:
     padding: 0   # full page: no camera offset for the card
     layers:
       show: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-pc-density, story-comuna-names]
-      hide: [story-growth, story-growth-line, story-highlight, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
+      hide: [story-pc-points, story-growth, story-growth-line, story-highlight, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
 
 footer: >-
   <p>Data: built area from MapBiomas Chile (2000–2024) and historic growth maps; puntos críticos de invierno, SENAPRED (2026); storm collectors, Dirección de Obras Hidráulicas; socio-material index, Observatorio de Ciudades UC (2017 Census). Sources and steps on the Methodology page. Comuna boundaries: caracena/chile-geojson.

@@ -5141,20 +5141,26 @@ ml-scrollytelling .story-column {
 }
 ml-scrollytelling .scrolly-chapter.align-left .chapter-title { background: var(--ink-0); }
 
-/* Full pages: no screen of bare map before them, text on the
-   column's left edge, a 640 px measure; figures get the extra width. */
+/* Full pages: one reading column, 680 px, centred in the space right of
+   the rail; figures, the model and the charts widen to 1040 px around the
+   same centre, so text and figures share one axis. */
 ml-scrollytelling .scrolly-chapter.align-full:not([data-chapter-id="intro"]) { padding-top: 0 !important; }
 ml-scrollytelling .scrolly-chapter.align-full + .scrolly-chapter.align-full { margin-top: 0 !important; }
 ml-scrollytelling .scrolly-chapter.align-full:not([data-chapter-id="intro"]) .chapter-content {
-  background: var(--ink-0) !important;
-  align-items: flex-start !important;
-  padding: 20vh 48px 30vh 24px !important;
+  align-items: stretch !important;
+  padding: 20vh 48px 24vh !important;
+  background: none !important;
 }
-ml-scrollytelling .scrolly-chapter.align-full:not([data-chapter-id="intro"]) .chapter-content > * { max-width: 640px !important; }
-ml-scrollytelling .scrolly-chapter.align-full:not([data-chapter-id="intro"]) .chapter-description > * { max-width: 640px; }
-ml-scrollytelling .scrolly-chapter.align-full:not([data-chapter-id="intro"]) .chapter-description { max-width: none !important; width: 100%; }
+ml-scrollytelling .scrolly-chapter.align-full:not([data-chapter-id="intro"]) .chapter-content > :not(.map-screen, .chapter-description),
+ml-scrollytelling .scrolly-chapter.align-full:not([data-chapter-id="intro"]) .chapter-description > * {
+  width: 100%;
+  max-width: 680px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+ml-scrollytelling .scrolly-chapter.align-full:not([data-chapter-id="intro"]) .chapter-description { width: 100%; max-width: none !important; }
 ml-scrollytelling .scrolly-chapter.align-full:not([data-chapter-id="intro"]) .chapter-description > :is(figure, .story-model, .story-equation) {
-  max-width: min(1040px, 100%);
+  max-width: 1040px !important;
   margin-top: 32px;
   margin-bottom: 32px;
 }
@@ -5169,17 +5175,15 @@ ml-scrollytelling .scrolly-chapter.align-left .chapter-title {
   background: none !important;
 }
 
-/* Historic plans leave the column: a plate 640 px wide that runs out over
-   the edge of the map, framed in the sheet's colour. */
+/* Historic plans stay inside the column, at its full 440 px; a click opens
+   them full screen (story-motion.js lightbox). */
 ml-scrollytelling .scrolly-chapter.align-left .story-map {
   position: relative;
-  z-index: 2;
-  width: min(640px, calc(100vw - var(--rail-w) - 48px));
+  width: 100%;
   margin: 16px 0 24px;
-  padding: 12px;
-  background: var(--ink-0);
-  border: 1px solid var(--line);
-  border-radius: var(--r-card);
+  padding: 0;
+  background: none;
+  border: 0;
 }
 ml-scrollytelling .story-map img {
   max-height: 70vh !important;
@@ -5292,14 +5296,12 @@ ml-scrollytelling .story-map img:focus-visible { outline: 2px solid var(--text-2
   @keyframes story-lb-in { from { opacity: 0; } to { opacity: 1; } }
 }
 
-/* Scroll-linked moves (story-motion.js scrollAway): the long pages leave
-   45vh of sheet above and below their text, the time the map takes to
-   slide off to the left and back; map screens are taller, so the camera
-   flight to their chapter happens there and the map settles before the
-   text. */
-ml-scrollytelling .scrolly-chapter.align-full:not([data-chapter-id="intro"]) .chapter-content { padding-top: 45vh !important; padding-bottom: 45vh !important; }
-ml-scrollytelling .scrolly-chapter.align-full:not([data-chapter-id="intro"]) .chapter-content.has-map-screen { padding-top: 0 !important; background: linear-gradient(transparent 0 140vh, var(--ink-0) 140vh) !important; }
-ml-scrollytelling .chapter-content > .map-screen { height: 140vh; margin-bottom: 45vh; }
+/* Scroll-linked moves (story-motion.js scrollAway) follow the text, so the
+   pages keep only a short margin above and below it. Map screens are taller
+   than the window: the map holds still for 40vh, long enough for the
+   camera to settle, before the page pushes it up. */
+ml-scrollytelling .scrolly-chapter.align-full:not([data-chapter-id="intro"]) .chapter-content.has-map-screen { padding-top: 0 !important; }
+ml-scrollytelling .chapter-content > .map-screen { height: 140vh; margin-bottom: 24vh; }
 ml-scrollytelling .scrolly-chapter.align-left .chapter-content > .map-screen { margin-bottom: 0; }
 ml-scrollytelling > .scrolly-map-container ml-map { will-change: transform; }
 ml-scrollytelling .story-column { transition: border-color 400ms var(--ease); }
@@ -5447,3 +5449,7 @@ ml-scrollytelling .story-scatter .sc-dot { filter: none; }
   ml-scrollytelling .story-riskchart svg { min-width: 640px; }
   ml-scrollytelling .story-riskchart text { font-size: 13px; }
 }
+
+/* The growth slider arrives with its data (story-growth.js); its space is
+   kept from the start so the chapters below never jump. */
+ml-scrollytelling .growth-slot { min-height: 203px; }

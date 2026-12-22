@@ -172,7 +172,9 @@ function build(story, map, data) {
     was = now;
     if (active()) { pos = 0; draw(); start(); return; }
     stop();
-    const want = now === "intro" ? LAST_POS : 0;
+    // Off the slider chapter the map shows the finished city (the "Santiago
+    // today" map screen after the framework uses it).
+    const want = LAST_POS;
     if (pos !== want) { pos = want; request(); }
   }).observe(story, { attributes: true, attributeFilter: ["data-active-chapter"] });
   // Opened straight on HOST (a link or a reload part-way down)?
