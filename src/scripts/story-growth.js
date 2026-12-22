@@ -107,7 +107,7 @@ function build(story, map, data) {
     </div>
     <div class="gu-ticks"><span>1541</span><span>1700</span><span>1800</span><span>1900</span><span>2024</span></div>
     <div class="gu-legend">${[["#9b00e8", "1576–1751"], ["#ff00ff", "1752–1929"], ["#ff4d94", "1930–1964"], ["#ffa31a", "1965–1991"], ["#ffff00", "1992–2024"]]
-      .map(([c, l]) => `<span><i style="background:${c};box-shadow:0 0 6px ${c}"></i>${l}</span>`).join("")}</div>
+      .map(([c, l]) => `<span><i style="background:${c}"></i>${l}</span>`).join("")}</div>
     <div class="gu-note">Hexagon area = built area at that date · colour = mean year built</div>`;
   // Into the chapter's placeholder if it has one, else at the end.
   (desc.querySelector(".growth-slot") || desc).appendChild(ui);

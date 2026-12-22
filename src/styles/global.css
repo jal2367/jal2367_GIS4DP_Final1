@@ -5336,37 +5336,6 @@ ml-scrollytelling .scrolly-chapter.align-left .chapter-content { transform: none
   ml-scrollytelling .scrolly-chapter.align-left .chapter-content:not(.is-seen) { translate: 0 8px; }
 }
 
-/* Period chapters: the finding first, the history folded (story-motion.js
-   periodLayout). */
-ml-scrollytelling .story-history { margin: 16px 0 8px; }
-ml-scrollytelling .story-history > summary {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 32px;
-  padding: 0 12px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-ctl);
-  font: 500 13px var(--font-sans);
-  color: var(--text-1);
-  cursor: pointer;
-  list-style: none;
-  transition: background-color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
-}
-ml-scrollytelling .story-history > summary::-webkit-details-marker { display: none; }
-ml-scrollytelling .story-history > summary::after {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: translateY(-2px) rotate(45deg);
-  transition: transform var(--dur-1) var(--ease);
-}
-ml-scrollytelling .story-history[open] > summary::after { transform: translateY(1px) rotate(-135deg); }
-ml-scrollytelling .story-history > summary:hover { background: var(--ink-2); border-color: var(--text-3); }
-ml-scrollytelling .story-history > summary:focus-visible { outline: 2px solid var(--text-2); outline-offset: 2px; }
-ml-scrollytelling .story-history[open] > summary { margin-bottom: 12px; }
 
 /* North arrow and scale bar: on the map, bottom left of its open part; the
    legend card holds only the legend, and only when it applies. */
@@ -5453,3 +5422,77 @@ ml-scrollytelling .story-scatter .sc-dot { filter: none; }
 /* The growth slider arrives with its data (story-growth.js); its space is
    kept from the start so the chapters below never jump. */
 ml-scrollytelling .growth-slot { min-height: 203px; }
+
+/* --- Risk page: floating cards (Dec 2026) ---------------------------------
+   Side chapters are solid warm cards floating over the map on the left,
+   with a screen of map between them; the full pages keep their sheet and
+   their up-and-down moves (story-motion.js). The margin column is gone. */
+ml-scrollytelling .story-column { display: none !important; }
+ml-scrollytelling .scrolly-chapter.align-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start !important;
+  margin-top: 0 !important;
+  padding: 0 !important;
+}
+ml-scrollytelling .scrolly-chapter.align-left .chapter-content {
+  width: 440px !important;
+  max-width: calc(100vw - var(--rail-w) - 48px) !important;
+  margin: 50vh 0 50vh 24px !important;
+  padding: 28px 28px 24px !important;
+  background: var(--ink-1) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--r-card) !important;
+}
+ml-scrollytelling .scrolly-chapter.align-left .chapter-content::after { content: none !important; }
+ml-scrollytelling .scrolly-chapter.align-left .chapter-content > * { transform: none !important; }
+ml-scrollytelling .scrolly-chapter.align-left .chapter-title { padding: 0 !important; margin: 0 0 12px !important; }
+ml-scrollytelling .scrolly-chapter.align-left .chapter-description { width: 100% !important; max-width: none !important; }
+ml-scrollytelling .scrolly-chapter.align-left .story-map { margin: 16px 0 20px; }
+/* Period cards: the left edge in the period's map colour. */
+ml-scrollytelling .scrolly-chapter[data-chapter-id^="period-"] .chapter-content { border-left: 2px solid var(--pc, var(--line)) !important; }
+ml-scrollytelling .scrolly-chapter[data-chapter-id="period-1"] { --pc: #9b00e8; }
+ml-scrollytelling .scrolly-chapter[data-chapter-id="period-2"] { --pc: #ff00ff; }
+ml-scrollytelling .scrolly-chapter[data-chapter-id="period-3"] { --pc: #ff4d94; }
+ml-scrollytelling .scrolly-chapter[data-chapter-id="period-4"] { --pc: #ffa31a; }
+ml-scrollytelling .scrolly-chapter[data-chapter-id="period-5"] { --pc: #ffff00; }
+/* A map screen beside a side chapter stands before its card. */
+ml-scrollytelling .scrolly-chapter.align-left > .map-screen {
+  position: relative;
+  width: 100%;
+  height: 120vh;
+  padding-left: 24px;
+  pointer-events: none;
+}
+ml-scrollytelling .scrolly-chapter.align-left > .map-screen p {
+  position: sticky;
+  top: calc(100vh - 72px);
+  margin: 0;
+  max-width: 320px;
+  font: 500 13px/1.4 var(--font-sans);
+  color: var(--text-1);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  opacity: var(--hide);
+}
+ml-scrollytelling .scrolly-chapter.align-left > .map-screen + .chapter-content { margin-top: 10vh !important; }
+/* North arrow and scale: bottom left of the map. */
+ml-scrollytelling > .scrolly-map-container > #map-compass { left: calc(var(--rail-w) + 16px); }
+@media (max-width: 640px) {
+  ml-scrollytelling .scrolly-chapter.align-left .chapter-content { width: auto !important; max-width: none !important; margin: 50vh 12px !important; align-self: stretch; }
+  ml-scrollytelling .scrolly-chapter.align-left > .map-screen { padding-left: 12px; }
+}
+/* The map is drawn wider than the window, out to the left, so the shift
+   that centres it beside the cards never opens a gap (story-motion.js);
+   the attribution is moved back into view by the same amount. */
+@media (min-width: 641px) {
+  ml-scrollytelling > .scrolly-map-container ml-map {
+    display: block;
+    width: calc(100% + var(--col-w)) !important;
+    margin-left: calc(-1 * var(--col-w));
+  }
+  ml-scrollytelling > .scrolly-map-container .maplibregl-ctrl-bottom-right {
+    transform: translate3d(calc(-1 * var(--map-x, 0px)), 0, 0);
+  }
+}
+/* Titles break into even lines, no single-word last line. */
+ml-scrollytelling .chapter-title { text-wrap: balance; }

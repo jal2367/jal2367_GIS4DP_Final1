@@ -2,11 +2,10 @@
 // - Layers cross-fade when a chapter changes, instead of switching at once.
 //   The map has no 3D terrain here, so paint transitions really animate
 //   (over terrain, MapLibre keeps draped layers as cached textures).
-// - Long full-width chapters slide the map (and the margin column on it)
-//   off to the right as they scroll in, and back as they leave; the title
-//   slides off right as the column slides in (see scrollAway).
-// - Side chapters scroll through a solid margin column on the left; their
-//   text fades in and rises a little the first time it comes into view.
+// - Long full-width pages move the map out of the way and back as they
+//   scroll (see scrollAway).
+// - Side chapters are solid cards floating over the map on the left; they
+//   fade in and rise a little the first time they come into view.
 // - A thin progress line in the rail fills as the story is read.
 // All of it stands still under prefers-reduced-motion.
 
@@ -58,21 +57,21 @@ function crossFade(map) {
 }
 
 // Scroll-linked moves, so the map always answers the text:
-// - Opening: as the first side chapter comes up, the title slides off to
-//   the right and fades, and the margin column slides in from the left.
 // - Map screens: a chapter can open on a screen of map alone, written in
 //   its description as <div class="map-screen"><p>caption</p></div>. It is
-//   moved above the chapter title; while it shows the column slides out.
-// - Long full-width chapters: the map, with the column on it, slides off to
-//   the right as the page comes up, leaving the page on the sheet's colour,
-//   and slides back in as it leaves.
-// - The map sits centred in the space the column leaves open, moving with
-//   the column as it comes and goes.
+//   moved above the chapter text; while it shows the map is centred on the
+//   whole window.
+// - Long full-width pages: after a side chapter the map slides off to the
+//   right; between pages, and around map screens, it moves up and down
+//   with the scroll.
+// - Beside the cards the map sits centred in the space right of them.
 function placeMapScreens(story) {
   for (const ms of story.querySelectorAll(".chapter-description .map-screen")) {
     const content = ms.closest(".chapter-content");
-    content.classList.add("has-map-screen");
-    content.prepend(ms);
+    // On a page the screen opens the page; beside a side chapter it stands
+    // before the floating card, so the map shows clear.
+    if (content.closest(".scrolly-chapter.align-full")) { content.classList.add("has-map-screen"); content.prepend(ms); }
+    else content.before(ms);
   }
 }
 
@@ -94,11 +93,10 @@ function scrollAway(story) {
   // A screen on a page that follows another page rises with the map, so the
   // column is already out; after a side chapter it slides out as the screen
   // takes over; in a side chapter it comes back as the screen ends.
-  const screens = [...story.querySelectorAll(".chapter-content > .map-screen")].map((el) => {
+  const screens = [...story.querySelectorAll(".scrolly-chapter .map-screen")].map((el) => {
     const ch = el.closest(".scrolly-chapter");
     return { el, onPage: isPage(ch), afterPage: isPage(ch) && isPage(ch.previousElementSibling) };
   });
-  const intro = story.querySelector('.scrolly-chapter[data-chapter-id="intro"] .chapter-content');
   const firstSide = story.querySelector(".scrolly-chapter.align-left .chapter-content");
   const legend = () => story.querySelector(":scope > .story-panel-foot");
   const mapBox = story.querySelector(":scope > .scrolly-map-container");
@@ -108,20 +106,16 @@ function scrollAway(story) {
   const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
   const shape = (t) => (reduced() ? (t > 0.5 ? 1 : 0) : ease(t));
   let queued = false;
+  // Read once (and on resize), not every frame: a style read after the
+  // writes below would force a recalculation per scroll frame.
+  let colW = parseFloat(getComputedStyle(story).getPropertyValue("--col-w")) || 0;
+  addEventListener("resize", () => { colW = parseFloat(getComputedStyle(story).getPropertyValue("--col-w")) || 0; });
   const update = () => {
     queued = false;
     const vh = window.innerHeight;
     const vw = window.innerWidth;
-    // Opening: column in, title out.
+    // Opening: the map recentres beside the cards as the first one comes up.
     const colIn = firstSide ? shape(clamp((vh * 1.3 - firstSide.getBoundingClientRect().top) / (vh * 0.5))) : 1;
-    if (intro) {
-      // The title holds its place on screen (the scroll is cancelled out)
-      // and only drifts right as it fades.
-      const held = colIn < 1;
-      intro.style.transform = colIn ? `translate3d(${(colIn * vw * 0.3).toFixed(1)}px, ${held ? Math.max(0, scrollY).toFixed(1) : 0}px, 0)` : "";
-      intro.style.opacity = colIn ? String(1 - colIn) : "";
-      intro.style.visibility = held ? "" : "hidden";
-    }
     // Pages. A page after a side chapter slides the map off to the right
     // (p). A page that opens on a map screen moves the map vertically (dy):
     // up with the screen's top edge after another page, pushed up by the
@@ -161,7 +155,7 @@ function scrollAway(story) {
     if (dy !== null) p = 0;
     p = shape(p);
     dy = dy || 0;
-    // Map screens: the column slides out.
+    // Map screens: the map is centred on the whole window while they show.
     let h = 0;
     for (const { el, onPage, afterPage } of screens) {
       const r = el.getBoundingClientRect();
@@ -172,19 +166,20 @@ function scrollAway(story) {
       const enter = clamp((vh * 0.25 - r.top) / (vh * 0.4));
       h = Math.max(h, onPage ? enter : Math.min(enter, clamp((r.bottom - vh * 0.6) / (vh * 0.4))));
     }
-    const out = Math.max(shape(h), 1 - colIn); // 0: column in, 1: column out
+    const out = Math.max(shape(h), 1 - colIn); // 0: map centred right of the cards, 1: on the window
     story.style.setProperty("--hide", out.toFixed(4));
-    // Side-chapter text rides with the column: out with it to the left, and
-    // off to the right with the map on long pages.
-    const colW = parseFloat(getComputedStyle(story).getPropertyValue("--col-w")) || 0;
-    story.style.setProperty("--col-x", wide.matches ? `${(p * vw - out * (colW + 2)).toFixed(1)}px` : "0px");
     const t = p || dy ? `translate3d(${(p * vw).toFixed(1)}px, ${dy.toFixed(1)}px, 0)` : "";
     if (mapBox) { mapBox.style.transform = t; mapBox.style.visibility = p >= 1 || Math.abs(dy) >= vh ? "hidden" : ""; }
     const lg = legend();
     if (lg) lg.style.transform = t;
     if (mapEl) {
-      const shift = wide.matches ? (1 - out) * colW / 2 : 0;
+      // The map is drawn --col-w wider than the window, out to the left
+      // (CSS), so moving it right never opens a gap: by colW/2 it is centred
+      // on the window, by colW in the space right of the cards. The
+      // attribution is moved back by the same amount (--map-x).
+      const shift = wide.matches ? colW / 2 + (1 - out) * colW / 2 : 0;
       mapEl.style.transform = shift ? `translate3d(${shift.toFixed(1)}px, 0, 0)` : "";
+      story.style.setProperty("--map-x", `${shift.toFixed(1)}px`);
     }
     const bar = story.querySelector(".story-progress-fill");
     if (bar) {
@@ -222,16 +217,10 @@ function progressLine(story) {
   return true;
 }
 
-// The margin column: a solid strip on the left that the side chapters
-// scroll through. It lives in the map layer, so the long solid pages push it
-// away with the map; it stays hidden on the opening screen.
+// Marks the opening screen (.on-intro), for styles that wait for the story.
 function marginColumn(story) {
-  const box = story.querySelector(":scope > .scrolly-map-container");
-  if (!box || box.querySelector(".story-column")) return;
-  const col = document.createElement("div");
-  col.className = "story-column";
-  col.setAttribute("aria-hidden", "true");
-  box.appendChild(col);
+  if (story.dataset.introSync) return;
+  story.dataset.introSync = "1";
   const sync = (id) => story.classList.toggle("on-intro", id === "intro");
   sync(story.querySelector(".scrolly-chapter.is-active")?.dataset.chapterId || "intro");
   story.addEventListener("ml-scrollytelling:chapter", (e) => sync(e.detail?.chapterId));
@@ -296,7 +285,7 @@ function earlyMapScreens(story) {
   const own = story.chapterInView.bind(story);
   story.chapterInView = () => {
     const vh = window.innerHeight;
-    for (const el of story.querySelectorAll(".chapter-content > .map-screen")) {
+    for (const el of story.querySelectorAll(".scrolly-chapter .map-screen")) {
       const r = el.getBoundingClientRect();
       // A screen rising after a page flies the camera as it comes up.
       const ch = el.closest(".scrolly-chapter");
@@ -309,23 +298,12 @@ function earlyMapScreens(story) {
 }
 
 // Period chapters lead with their finding: the "Risk today" line moves up
-// under the kicker, and the history paragraphs fold behind "The history".
-// The historic plans stay open below.
+// under the kicker; the history follows in full, then the historic plans.
 function periodLayout(story) {
   for (const desc of story.querySelectorAll('.scrolly-chapter[data-chapter-id^="period-"] .chapter-description')) {
-    if (desc.querySelector(".story-history")) continue;
     const kicker = desc.querySelector(".story-kicker");
     const risk = desc.querySelector(".story-risk");
-    if (!kicker || !risk) continue;
-    kicker.after(risk);
-    const paras = [...desc.children].filter((el) => el.tagName === "P" && !el.className);
-    if (!paras.length) continue;
-    const box = document.createElement("details");
-    box.className = "story-history";
-    box.innerHTML = '<summary>The history</summary>';
-    if (desc.closest('[data-chapter-id="period-1"]')) box.open = true; // the first period sets up the story
-    risk.after(box);
-    box.append(...paras);
+    if (kicker && risk && kicker.nextElementSibling !== risk) kicker.after(risk);
   }
 }
 
@@ -345,8 +323,8 @@ function wire(story) {
   tryLine();
 }
 
-// Changes to the chapters' layout (map screens moved up, period history
-// folded, plans made clickable) happen as soon as the chapters exist, before
+// Changes to the chapters' layout (map screens moved up, period finding
+// first, plans made clickable) happen as soon as the chapters exist, before
 // the map loads, so the page never jumps under the reader.
 function prepare(story) {
   if (story.dataset.prepared || !story.querySelector(".scrolly-chapter .chapter-description")) return !!story.dataset.prepared;

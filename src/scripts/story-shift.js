@@ -65,7 +65,11 @@ function wire(story) {
   let last = "", queued = false;
   const apply = () => {
     queued = false;
-    const pc = progress(collector), pf = progress(flood);
+    const pc = progress(collector);
+    // The puntos críticos come up as the flood chapter arrives (its top
+    // just below the screen) and lead once its text is in view, not only
+    // after it reaches the top.
+    const pf = flood ? smooth(clamp((window.innerHeight * 1.1 - flood.getBoundingClientRect().top) / (window.innerHeight * 1.2))) : 0;
     // Hexagons: dimmed for the collector chapter (eased in as it arrives),
     // then from full strength down to a trace through the flood chapter.
     let hex = 1 - (1 - HEX_LEFT) * pf;
