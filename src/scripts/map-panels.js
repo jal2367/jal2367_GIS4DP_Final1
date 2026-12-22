@@ -47,9 +47,9 @@ const SECTIONS = [
   // Placeholders (no data yet): a pill and a note; wire up when data arrives.
   // Placeholder groups: a pill per sub-layer card in the rail.
   { key: "social", title: "Social" },
-  { key: "criticos", title: "Puntos críticos", pills: true, note: "Placeholder: critical points to come." },
-  { key: "hash", title: "Growth Patterns" },
-  { key: "growth", title: "Growth Periods" },
+  { key: "criticos", title: "Critical points", pills: true, note: "Placeholder: critical points to come." },
+  { key: "hash", title: "Critical points" },
+  { key: "growth", title: "Growth periods" },
   { key: "hydro", title: "Hydrography" },
   { key: "base", title: "Base map", pills: true },
 ];
@@ -81,7 +81,16 @@ function buildSections(root) {
     sw.className = "panel-switch";
     sw.setAttribute("role", "switch");
     sw.setAttribute("aria-label", `Show ${title}`);
-    head.append(name, sw);
+    // Hide: puts the settings card away; the layers stay as they are. A
+    // click on a layer in the stack brings the card back.
+    const hide = document.createElement("button");
+    hide.type = "button";
+    hide.className = "panel-hide";
+    hide.setAttribute("aria-label", "Hide layer settings");
+    hide.title = "Hide settings (the layer stays on)";
+    hide.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+    hide.addEventListener("click", () => root.querySelector(".side-panel-tab")?.click());
+    head.append(name, hide, sw);
     const body = document.createElement("div");
     body.className = "panel-section-body";
     body.id = `panel-section-${key}`;
@@ -232,7 +241,17 @@ function comunaToRail(root) {
     box.className = "rail-comuna";
     rail.insertBefore(box, rail.querySelector(".layer-rail-list"));
   }
-  if (row.parentElement !== box) box.replaceChildren(row);
+  if (row.parentElement !== box) box.replaceChildren(home(), row);
+}
+// Back to the main page (the site header is hidden on this page).
+function home() {
+  const a = document.createElement("a");
+  a.className = "rail-home";
+  a.href = import.meta.env.BASE_URL;
+  a.title = "Back to the main page";
+  a.setAttribute("aria-label", "Home: back to the main page");
+  a.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg><span>Home</span>';
+  return a;
 }
 
 // Only the active group's section is shown in the side panel (the group
@@ -278,6 +297,8 @@ function inGeom(x, y, g) {
 // the hexagons.
 const RISK_COLOR = { "Muy Alto": "#ff7aff", Alto: "#ff00ff", Medio: "#b000b3", Bajo: "#6e0073" };
 const RISK_WEIGHT = { "Muy Alto": 8, Alto: 3, Medio: 1, Bajo: 0.5 };
+// The levels as shown (the data keeps SENAPRED's Spanish names).
+const RISK_EN = { "Muy Alto": "Very high", Alto: "High", Medio: "Medium", Bajo: "Low" };
 const PERIODS = [
   [1541, 1751.45, "#9b00e8"], [1751.45, 1929.15, "#ff00ff"], [1929.15, 1964.15, "#ff4d94"],
   [1964.15, 1991.15, "#ffa31a"], [1991.15, 2024, "#ffff00"],
@@ -307,12 +328,12 @@ function pcVisual(name, counts, allTotal) {
     <div class="cp-pc">
       <div class="cp-pc-lead">
         <div class="cp-big" style="color:${RISK_COLOR.Alto}">${share >= 10 || share === 0 ? Math.round(share) : share.toFixed(1)}%</div>
-        <p>of the ${allTotal.toLocaleString("en-US")} puntos críticos in the 32 comunas are in <b>${name}</b> (${total})</p>
+        <p>of the ${allTotal.toLocaleString("en-US")} critical points in the 32 comunas are in <b>${name}</b> (${total})</p>
       </div>
-      <div class="cp-dots" role="img" aria-label="${total} of ${allTotal} puntos críticos: ${RISK.map((r) => `${counts[r]} ${r}`).join(", ")}">${lit}${dim}</div>
+      <div class="cp-dots" role="img" aria-label="${total} of ${allTotal} critical points: ${RISK.map((r) => `${counts[r]} ${RISK_EN[r]}`).join(", ")}">${lit}${dim}</div>
     </div>
-    <div class="cp-legend">${RISK.map((r) => `<span><i style="--c:${RISK_COLOR[r]}"></i>${r} <b>${counts[r]}</b></span>`).join("")}<span><i class="is-off"></i>Other comunas</span></div>
-    <p class="cp-note">1 square ≈ ${PC_PER_DOT} puntos críticos.</p>`;
+    <div class="cp-legend">${RISK.map((r) => `<span><i style="--c:${RISK_COLOR[r]}"></i>${RISK_EN[r]} <b>${counts[r]}</b></span>`).join("")}<span><i class="is-off"></i>Other comunas</span></div>
+    <p class="cp-note">1 square ≈ ${PC_PER_DOT} critical points.</p>`;
 }
 
 // The 32 comunas ranked: one dot each, lowest (or oldest, slowest,
@@ -413,7 +434,7 @@ function ismtVisual(p) {
 // The layer rail card each comuna-panel section switches.
 const RAIL_CARD = {
   "Socio-material (ISMT)": "Socio-material (ISMT)",
-  "Puntos críticos (invierno 2026)": "Puntos críticos",
+  "Critical points, winter 2026": "Critical points, winter 2026",
   "Urbanization": "Urbanization",
   "Urbanization rate": "Urbanization",
   "Collector network": "Collector density",
@@ -439,7 +460,6 @@ function comunaPanel(root) {
     if (!panel.hidden) requestAnimationFrame(() => updateLayout(root)); // back to the side panel's area
     panel.hidden = true;
     left.classList.remove("is-covered");
-    left.inert = left.classList.contains("is-collapsed");
   };
   // The × also clears the comuna highlight (and the dropdown), so the map's
   // dimming mask goes away.
@@ -502,7 +522,7 @@ function comunaPanel(root) {
       ${/* Same order as the layer rail: purple group, Urbanization, Hydrography. */ ""}
       ${p.ISMT != null ? group("social", "Socio-material (ISMT)", ismtVisual(p) +
         rank("Socio-material index (ISMT)", (c) => c.props.ISMT, "", 3, "#d29bff", ["highest", "lowest"])) : ""}
-      ${me ? group("hash", "Puntos críticos (invierno 2026)",
+      ${me ? group("hash", "Critical points, winter 2026",
         pcVisual(p.COMUNA, me.counts, allTotal) +
         rank("Risk-weighted points per km² built", (c) => c.density, "/km²", 2, "#ff00ff")) : ""}
       ${group("growth", "Urbanization", timeline(p) +
@@ -534,7 +554,7 @@ function comunaPanel(root) {
     const anyOn = (test) => map.getLayersOrder().some((id) => test(id) && visible(id));
     const ACTIVE = {
       "Socio-material (ISMT)": () => anyOn((id) => id.startsWith("ismt-")),
-      "Puntos críticos (invierno 2026)": () => anyOn((id) => /^pc-(bajo|medio|alto|muy-alto)$/.test(id)),
+      "Critical points, winter 2026": () => anyOn((id) => /^pc-(bajo|medio|alto|muy-alto)$/.test(id)),
       "Urbanization": () => anyOn((id) => id.startsWith("hexa-")),
       "Urbanization rate": () => anyOn((id) => id.startsWith("hexa-")),
       "Collector network": () => visible("colector-density") || visible("sistema-colector"),
@@ -599,7 +619,7 @@ function comunaPanel(root) {
     }
     panel.hidden = false;
     left.classList.add("is-covered");
-    left.inert = true;
+    requestAnimationFrame(() => updateLayout(root));
   };
   map.on("click", "comunas-fill", (event) => {
     const f = event.features && event.features[0];
@@ -749,7 +769,6 @@ function pillifyPeriods(root) {
     const swatch = document.createElement("span");
     swatch.className = "period-swatch";
     swatch.style.background = PERIOD_COLORS[caption.textContent.trim()];
-    swatch.style.boxShadow = `0 0 6px ${PERIOD_COLORS[caption.textContent.trim()]}`; // slight glow
     row.classList.add("period-pill");
     row.style.cssText = ""; // drop the library's block layout
     caption.style.cssText = "";
@@ -774,11 +793,51 @@ function inlineToggles(root) {
   }
 }
 
+// The picked layer's settings (the side panel) float as a card beside the
+// layer stack, as tall as their content. On phones the stack is a sheet
+// opened by a "Layers" button and the settings move into it, under the cards.
+const PHONE = "(max-width: 640px)";
+function mergePanel(root) {
+  const rail = root.querySelector(".layer-rail");
+  const left = leftColumn(root);
+  if (!rail || !left) return;
+  if (!left.dataset.home) {
+    left.dataset.home = "1";
+    left._home = left.parentElement; // where the library put it
+    const place = () => {
+      const phone = window.matchMedia(PHONE).matches;
+      if (phone && left.parentElement !== rail) rail.insertBefore(left, rail.querySelector(":scope > .side-panel-footer"));
+      if (!phone && left.parentElement === rail) left._home.appendChild(left);
+      left.classList.toggle("is-merged", phone);
+      left.classList.toggle("is-floating", !phone);
+      updateLayout(root, false);
+    };
+    window.matchMedia(PHONE).addEventListener("change", place);
+    place();
+  }
+  if (!root.querySelector(".layers-toggle")) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "layers-toggle";
+    btn.setAttribute("aria-controls", rail.id);
+    const set = (open) => {
+      rail.classList.toggle("is-sheet-open", open);
+      btn.setAttribute("aria-expanded", String(open));
+      btn.textContent = open ? "Map" : "Layers";
+    };
+    set(false);
+    btn.addEventListener("click", () => set(!rail.classList.contains("is-sheet-open")));
+    root.appendChild(btn);
+  }
+}
+
 // The left column as one continuous side panel (styled .side-panel in
 // global.css), with a tab on its edge to hide and show it. The choice is
 // remembered in this browser; on small screens the panel starts hidden.
 const STORE_KEY = "mapSidePanelCollapsed";
 function readCollapsed() {
+  // Merged into the layer rail (mergePanel), the panel never hides.
+  if (document.querySelector(".layer-rail")) return false;
   try {
     const saved = localStorage.getItem(STORE_KEY);
     if (saved !== null) return saved === "1";
@@ -847,14 +906,19 @@ function updateLayout(root, animate = true) {
   const map = root.getMap ? root.getMap() : null;
   const left = leftColumn(root);
   // Before the rail is built, its space is already reserved (global.css).
-  const railX = root.querySelector(".layer-rail") ? railWidth(root)
+  const phone = window.matchMedia(PHONE).matches; // the rail is a sheet there
+  const railX = phone ? 0 : root.querySelector(".layer-rail") ? railWidth(root)
     : parseFloat(getComputedStyle(root).getPropertyValue("--rail-x")) || 0;
   root.style.setProperty("--rail-x", `${railX}px`);
   placeTab(root);
   if (!map || !left) return;
-  const panelOpen = !left.classList.contains("is-collapsed");
-  const headerH = left.offsetTop || 0; // the panel starts below the header
-  const padding = { left: railX + (panelOpen ? left.offsetWidth : 0), top: headerH, right: 0, bottom: 0 };
+  const panelOpen = !left.classList.contains("is-collapsed") && !left.classList.contains("is-merged");
+  const headerH = left.classList.contains("is-merged") || left.classList.contains("is-floating") ? 0 : left.offsetTop || 0; // the panel starts below the header
+  // An open comuna panel sits beside the rail: keep the city clear of it too.
+  const comuna = root.querySelector(".comuna-panel:not([hidden])");
+  const covered = left.classList.contains("is-covered");
+  const side = phone ? 0 : comuna ? comuna.offsetWidth : panelOpen && !covered ? left.offsetWidth + 12 : 0;
+  const padding = { left: railX + side, top: headerH, right: 0, bottom: 0 };
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   map.easeTo({ padding, duration: animate && !reduce ? 250 : 0 });
 }
@@ -880,6 +944,7 @@ function mapFooter(root) {
 function apply(root) {
   buildLayerRail(root, () => updateLayout(root));
   sidePanel(root);
+  mergePanel(root);
   buildSections(root);
   fillSections(root);
   showActiveSection(root);
@@ -934,6 +999,11 @@ function watch(root) {
 function markReady(root) {
   if (root.classList.contains("panels-ready")) return;
   if (!root.querySelector(".layer-rail")) return; // apply() calls again once it is built
+  // Wait for the finished layout: settings sections, the settings card in
+  // its place (floating, or in the sheet on phones) and the comuna picker.
+  const left = leftColumn(root);
+  if (!root.classList.contains("has-layer-rail") || !root.querySelector(".rail-comuna select")) return;
+  if (!left || !left.querySelector(".panel-section") || !left.matches(".is-floating, .is-merged")) return;
   requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add("panels-ready")));
 }
 

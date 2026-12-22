@@ -2,6 +2,7 @@
 import PageLayout from "@layouts/PageLayout.astro";
 import { HOME } from "@consts";
 import { url } from "@lib/utils";
+import { Content as Proposal, getHeadings } from "../data/proposal.md";
 
 // The main page, three stops down: the title screen (Santiago's hexagons,
 // faint until the cursor lights them, src/scripts/title-hexes.js); the
@@ -59,35 +60,24 @@ const stack = [
   { id: "points", label: "Winter critical points" },
 ];
 
-// Overview: the thesis proposal. To add, remove or rename a section, edit
-// this list; each gets a heading and a placeholder paragraph to replace with
-// your text. `sub` nests subsections under a section (numbered 5.1, 5.2...).
-const outline = [
-  { id: "introduction", title: "Introduction" },
-  { id: "literature-review", title: "Literature review" },
-  { id: "historical-review", title: "Historical review" },
-  { id: "theoretical-framework", title: "Theoretical framework" },
-  { id: "methodology", title: "Methodology", sub: [
-    { id: "quantitative-research", title: "Quantitative research" },
-    { id: "qualitative-research", title: "Qualitative research" },
-    { id: "analysis", title: "Analysis" },
-  ] },
-  { id: "climate-change-implications", title: "Climate change implications", sub: [
-    { id: "stormwater-drainage", title: "Santiago's stormwater drainage system" },
-    { id: "el-nino-2026", title: "El Niño 2026" },
-  ] },
-  { id: "conclusion", title: "Conclusion" },
-  { id: "action", title: "Action" },
-];
-// Flattened in reading order, with numbers ("05" for sections, "5.1" for
-// subsections), depth and the parent section's id.
-const sections = outline.flatMap((s, i) => {
-  const n = String(i + 1).padStart(2, "0");
-  return [
-    { ...s, num: n, depth: 0, parent: s.id, hasSub: !!(s.sub && s.sub.length) },
-    ...(s.sub || []).map((c, j) => ({ ...c, num: `${i + 1}.${j + 1}`, depth: 1, parent: s.id, hasSub: false })),
-  ];
-});
+// Overview: the thesis proposal, word for word, from src/data/proposal.md.
+// Its ### headings are sections and its #### headings subsections; both are
+// listed in the contents panel, numbered "01" and "1.1".
+const sections = (() => {
+  const out = [];
+  let n = 0, m = 0, parent = "";
+  for (const h of getHeadings()) {
+    if (h.depth === 3) {
+      n += 1; m = 0; parent = h.slug;
+      out.push({ id: h.slug, title: h.text, num: String(n).padStart(2, "0"), depth: 0, parent, hasSub: false });
+    } else if (h.depth === 4 && parent) {
+      m += 1;
+      out[out.findIndex((s) => s.id === parent)].hasSub = true;
+      out.push({ id: h.slug, title: h.text, num: `${n}.${m}`, depth: 1, parent, hasSub: false });
+    }
+  }
+  return out;
+})();
 ---
 
 <PageLayout title={HOME.TITLE} description={HOME.DESCRIPTION}>
@@ -110,6 +100,7 @@ const sections = outline.flatMap((s, i) => {
       <p class="title-sub">A comparative analysis of urban growth patterns and vulnerability to extreme rainstorm events</p>
     </div>
     <p class="title-year years">1541–2024</p>
+    <p class="title-key"><span class="title-key-ramp" aria-hidden="true"></span>Under the cursor: winter 2026 critical points, weighted by risk</p>
     <a class="title-cue" href="#research">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7" /></svg>
       Research
@@ -169,11 +160,9 @@ const sections = outline.flatMap((s, i) => {
             {stack.map((layer, i) => (
               <div class="plane" style={`--i: ${i}`}>
                 <img src={url(`img/preview/stack-${layer.id}.png`)} alt="" width="720" height="260" />
-                <span class="plane-label">{layer.label}</span>
               </div>
             ))}
           </div>
-          <span class="deck-pill">Map</span>
           <div class="deck-text">
             <h3 class="deck-title">Explore</h3>
             <p class="deck-line">Turn the map's layers on and off, comuna by comuna</p>
@@ -210,14 +199,9 @@ const sections = outline.flatMap((s, i) => {
     <div class="ov-body">
       <p class="ov-kicker">Thesis project proposal</p>
       <h2 id="ov-title" class="ov-title">Overview</h2>
-      {sections.map((section) => (
-        <section id={section.id} class:list={["ov-section", { "ov-subsection": section.depth === 1 }]}>
-          {section.depth === 1
-            ? <h4><span class="toc-num">{section.num}</span> {section.title}</h4>
-            : <h3><span class="toc-num">{section.num}</span> {section.title}</h3>}
-          <p>[Write your {section.title.toLowerCase()} here]</p>
-        </section>
-      ))}
+      <div class="ov-prose">
+        <Proposal />
+      </div>
     </div>
   </section>
 </PageLayout>
@@ -230,7 +214,7 @@ const sections = outline.flatMap((s, i) => {
   // whose top has scrolled up near the top of the window. Subsections stay
   // folded unless you are reading that section or clicked its main entry.
   const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-toc]")];
-  const sections = [...document.querySelectorAll<HTMLElement>(".ov-section")];
+  const sections = [...document.querySelectorAll<HTMLElement>(".ov-prose :is(h3, h4)[id]")];
   const items = [...document.querySelectorAll<HTMLElement>(".ov-toc li")];
   let clicked: string | null = null;
   function update() {

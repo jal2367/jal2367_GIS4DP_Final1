@@ -76,7 +76,7 @@ function render(map, box) {
     if (isLast || lastLabelX - x >= 26) {
       const text = el("text", {
         x: isLast ? x + 2 : x, y: rulerY + 15, "font-size": 10, fill: accent,
-        "text-anchor": isLast ? "start" : "middle", "font-family": "sans-serif",
+        "text-anchor": isLast ? "start" : "middle", "font-family": "inherit",
       });
       text.textContent = step.label;
       svg.appendChild(text);

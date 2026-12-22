@@ -12,7 +12,7 @@ const SQUASH = 0.42; // vertical squash of the tilted plane
 const CARD_H = 104; // CSS px per card (drawn size; collapsed cards show the middle 74 px)
 // Every card draws the province at the same scale: the plane fits this height
 // (inside the 74 px a collapsed card shows), whatever the card's state.
-const PLANE_H = 60;
+const PLANE_H = 66;
 
 // Period colours of the hexagons, as in src/maps/full-page.yaml.
 const PERIODS = [
@@ -63,22 +63,23 @@ const STACK = [
       label, color, layers: [`ismt-q${i + 1}`], drawLayer: `ismt-q${i + 1}`, where: (p) => p.ISMT_q === i + 1, width: 0.5,
     })),
   },
-  ...placeholderGroup("criticos", 1, "#ffa31a", "#ffa31a"),
+  // ...placeholderGroup("criticos", 1, "#ffa31a", "#ffa31a"), hidden until
+  // the critical points layer it stands for has data.
   // Puntos críticos de invierno (SENAPRED 2026), in the purple group: graduated
   // magenta by nivel de riesgo, a pill per level. Same colours as the map.
   {
-    label: "Puntos críticos", swatch: ["#6e0073", "#ff7aff"], section: "hash",
+    label: "Critical points, winter 2026", swatch: ["#6e0073", "#ff7aff"], section: "hash",
     parts: [
-      { label: "Muy Alto", color: "#ff7aff", layers: ["pc-muy-alto", "pc-muy-alto-glow"], drawLayer: "pc-muy-alto", where: (p) => p.nivel === "Muy Alto", width: 1.6 },
-      { label: "Alto", color: "#ff00ff", layers: ["pc-alto"], drawLayer: "pc-alto", where: (p) => p.nivel === "Alto", width: 1.3 },
-      { label: "Medio", color: "#b000b3", layers: ["pc-medio"], drawLayer: "pc-medio", where: (p) => p.nivel === "Medio", width: 1.1 },
-      { label: "Bajo", color: "#6e0073", layers: ["pc-bajo"], drawLayer: "pc-bajo", where: (p) => p.nivel === "Bajo", width: 0.9 },
+      { label: "Very high", color: "#ff7aff", layers: ["pc-muy-alto", "pc-muy-alto-glow"], drawLayer: "pc-muy-alto", where: (p) => p.nivel === "Muy Alto", width: 1.6 },
+      { label: "High", color: "#ff00ff", layers: ["pc-alto"], drawLayer: "pc-alto", where: (p) => p.nivel === "Alto", width: 1.3 },
+      { label: "Medium", color: "#b000b3", layers: ["pc-medio"], drawLayer: "pc-medio", where: (p) => p.nivel === "Medio", width: 1.1 },
+      { label: "Low", color: "#6e0073", layers: ["pc-bajo"], drawLayer: "pc-bajo", where: (p) => p.nivel === "Bajo", width: 0.9 },
     ],
   },
   // Risk hotspots: risk-weighted kernel density of the puntos críticos (map
   // layer pc-density), its own card in the same purple group.
   {
-    label: "Risk Hotspots", swatch: ["#b000b3", "#ff7aff"], section: "hash",
+    label: "Risk hotspots", swatch: ["#b000b3", "#ff7aff"], section: "hash",
     parts: [
       { label: "Risk-weighted density", color: "#ff00ff", layers: ["pc-density"], drawLayer: "pc-density", heat: true },
     ],
@@ -89,11 +90,11 @@ const STACK = [
     draw: { kind: "vector", layer: "hexa-sized-1576-1751", width: 0.6, glow: true, color: (p) => periodColor(p.Year_Mean) },
   },
   {
-    label: "Natural features", swatch: ["#00d6a8", "#c9fff0"], section: "hydro",
+    label: "Natural features", swatch: ["#4fa39a", "#a8c8c1"], section: "hydro",
     parts: [
-      { label: "Rivers", color: "#00d6a8", layers: ["hydro-rivers", "hydro-rivers-glow"], drawLayer: "hydro-rivers", where: (p) => p.TIPO === "Rivers", width: 0.9 },
-      { label: "Streams", color: "#7fffd4", layers: ["hydro-streams", "hydro-streams-glow"], drawLayer: "hydro-streams", where: (p) => p.TIPO === "Streams", width: 0.7 },
-      { label: "Ravines", color: "#c9fff0", layers: ["hydro-ravines", "hydro-ravines-glow"], drawLayer: "hydro-ravines", where: (p) => p.TIPO === "Ravines", width: 0.4, alpha: 0.5 },
+      { label: "Rivers", color: "#4fa39a", layers: ["hydro-rivers", "hydro-rivers-glow"], drawLayer: "hydro-rivers", where: (p) => p.TIPO === "Rivers", width: 0.9 },
+      { label: "Streams", color: "#7fb5ad", layers: ["hydro-streams", "hydro-streams-glow"], drawLayer: "hydro-streams", where: (p) => p.TIPO === "Streams", width: 0.7 },
+      { label: "Ravines", color: "#a8c8c1", layers: ["hydro-ravines", "hydro-ravines-glow"], drawLayer: "hydro-ravines", where: (p) => p.TIPO === "Ravines", width: 0.4, alpha: 0.5 },
     ],
   },
   {
@@ -133,16 +134,42 @@ const Y0 = mercY(BBOX[3]), Y1 = mercY(BBOX[1]);
 const SPAN = Math.max(X1 - X0, Y1 - Y0);
 const THETA = (-BEARING * Math.PI) / 180; // clockwise on screen
 
+// Every plane is the same rectangle as the Explore preview on the main page
+// (tools/capture-previews.mjs BBOX_STACK: the basin around the city), with
+// the same tilt (bearing -20°, squash 0.42).
+const FRAME = [-70.93, -33.66, -70.38, -33.16]; // west, south, east, north
+const CITY = [(mercX(FRAME[0]) + mercX(FRAME[2])) / 2, (mercY(FRAME[1]) + mercY(FRAME[3])) / 2];
+const FSPAN = Math.max(mercX(FRAME[2]) - mercX(FRAME[0]), mercY(FRAME[1]) - mercY(FRAME[3]));
+function footprint() {
+  return [[FRAME[0], FRAME[3]], [FRAME[2], FRAME[3]], [FRAME[2], FRAME[1]], [FRAME[0], FRAME[1]]]
+    .map(([lon, lat]) => [mercX(lon), mercY(lat)]);
+}
+// Convex hull (monotone chain) of screen points.
+function hull(pts) {
+  const p = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const half = (list) => {
+    const out = [];
+    for (const q of list) {
+      while (out.length >= 2 && cross(out[out.length - 2], out[out.length - 1], q) <= 0) out.pop();
+      out.push(q);
+    }
+    out.pop();
+    return out;
+  };
+  return [...half(p), ...half([...p].reverse())];
+}
 function makeProjector(W, H) {
   const flat = (mx, my) => {
-    const x = (mx - (X0 + X1) / 2) / SPAN;
-    const y = (my - (Y0 + Y1) / 2) / SPAN;
+    const x = (mx - CITY[0]) / FSPAN;
+    const y = (my - CITY[1]) / FSPAN;
     return [x * Math.cos(THETA) - y * Math.sin(THETA), (x * Math.sin(THETA) + y * Math.cos(THETA)) * SQUASH];
   };
-  const corners = [[X0, Y0], [X1, Y0], [X1, Y1], [X0, Y1]].map(([a, b]) => flat(a, b));
+  const corners = footprint().map(([a, b]) => flat(a, b));
   const xs = corners.map((c) => c[0]), ys = corners.map((c) => c[1]);
-  const scale = Math.min((W - 24) / (Math.max(...xs) - Math.min(...xs)), PLANE_H / (Math.max(...ys) - Math.min(...ys)));
-  const cx = W / 2 - ((Math.max(...xs) + Math.min(...xs)) / 2) * scale;
+  const scale = Math.min((W - 8) / (Math.max(...xs) - Math.min(...xs)), PLANE_H / (Math.max(...ys) - Math.min(...ys)));
+  // Pushed to the right: the layer's name sits over the plane's left side.
+  const cx = W - 6 - Math.max(...xs) * scale;
   const cy = H / 2 + 4 - ((Math.max(...ys) + Math.min(...ys)) / 2) * scale;
   const fromMerc = (mx, my, lift = 0) => {
     const [x, y] = flat(mx, my);
@@ -155,27 +182,19 @@ function makeProjector(W, H) {
   };
 }
 
-// The plane every card sits on: a faint outline with dashed guides running up
-// and down from its side corners, which join the cards into one stack.
-function drawPlane(ctx, proj, H) {
+// The plane every card sits on: a dark, see-through sheet with a hairline
+// edge, as on the main page, so the planes above hide the ones below.
+function drawPlane(ctx, proj) {
   const c = proj.corners;
   ctx.save();
-  ctx.strokeStyle = "rgba(255,255,255,0.18)";
-  ctx.lineWidth = 0.8;
   ctx.beginPath();
   c.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
   ctx.closePath();
+  ctx.fillStyle = "rgba(21,17,13,0.72)";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(236,226,214,0.24)";
+  ctx.lineWidth = 0.75;
   ctx.stroke();
-  ctx.setLineDash([2, 3]);
-  ctx.strokeStyle = "rgba(255,255,255,0.12)";
-  const left = c.reduce((a, b) => (b[0] < a[0] ? b : a));
-  const right = c.reduce((a, b) => (b[0] > a[0] ? b : a));
-  for (const [x] of [left, right]) {
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, H);
-    ctx.stroke();
-  }
   ctx.restore();
 }
 
@@ -456,15 +475,18 @@ async function drawCard(canvas, map, spec) {
   const ctx = canvas.getContext("2d");
   ctx.scale(dpr, dpr);
   const proj = makeProjector(W, H);
-  drawPlane(ctx, proj, H);
+  drawPlane(ctx, proj);
   // Keep each drawing on its plane (terrain may rise above it).
-  if (spec.kind !== "terrain") {
-    ctx.save();
-    ctx.beginPath();
-    proj.corners.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-    ctx.closePath();
-    ctx.clip();
-  }
+  // (Terrain's mountains may rise above the plane, but stay inside the
+  // outline swept straight up.)
+  const outline = spec.kind === "terrain"
+    ? hull([...proj.corners, ...proj.corners.map(([x, y]) => [x, y - 30])])
+    : proj.corners;
+  ctx.save();
+  ctx.beginPath();
+  outline.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  ctx.closePath();
+  ctx.clip();
   let ok = true;
   try {
     if (spec.kind === "vector") ok = await drawVector(ctx, proj, map, spec);
@@ -476,7 +498,7 @@ async function drawCard(canvas, map, spec) {
     console.warn("Layer rail: could not draw", spec, err);
     ok = false;
   }
-  if (spec.kind !== "terrain") ctx.restore();
+  ctx.restore();
   return ok !== false;
 }
 
@@ -490,6 +512,55 @@ function layerIds(map, group) {
 function setGroupVisible(map, group, visible, savedTerrain) {
   for (const id of layerIds(map, group)) map.setLayoutProperty(id, "visibility", visible ? "visible" : "none");
   if (group.terrain) map.setTerrain(visible ? savedTerrain : null);
+}
+
+// ---- spotlight: hovering a card dims the other layers on the map ----
+
+const OPACITY = {
+  line: "line-opacity", fill: "fill-opacity", circle: "circle-opacity", heatmap: "heatmap-opacity",
+  raster: "raster-opacity", symbol: "text-opacity", "fill-extrusion": "fill-extrusion-opacity",
+};
+let dimmed = null; // layer id -> [paint property, original value]
+// Over 3D terrain, MapLibre keeps the draped layers as cached textures and
+// redraws them only when the camera, the data or the set of visible layers
+// changes, not when a paint value does. Flipping an empty helper layer on or
+// off changes that set, so the textures are redrawn with the new opacity.
+function redrape(map) {
+  const id = "rail-redrape";
+  if (!map.getLayer(id)) {
+    const order = map.getLayersOrder();
+    map.addLayer({ id, type: "background", paint: { "background-opacity": 0 } }, order[1]);
+    return;
+  }
+  const vis = map.getLayoutProperty(id, "visibility") === "none" ? "visible" : "none";
+  map.setLayoutProperty(id, "visibility", vis);
+}
+function setOpacity(map, id, prop, value) {
+  map.setPaintProperty(id, `${prop}-transition`, { duration: 0, delay: 0 }); // textures don't animate
+  map.setPaintProperty(id, prop, value);
+}
+function unspot(map) {
+  if (!dimmed) return;
+  for (const [id, [prop, value]] of dimmed) if (map.getLayer(id)) setOpacity(map, id, prop, value);
+  dimmed = null;
+  redrape(map);
+}
+function spot(map, groups, focus) {
+  unspot(map);
+  const keep = new Set(layerIds(map, focus));
+  dimmed = new Map();
+  for (const g of groups) {
+    if (g === focus || !g.isOn()) continue;
+    for (const id of layerIds(map, g)) {
+      const prop = OPACITY[map.getLayer(id).type];
+      if (keep.has(id) || !prop || map.getLayoutProperty(id, "visibility") === "none") continue;
+      const value = map.getPaintProperty(id, prop);
+      dimmed.set(id, [prop, value]);
+      // (A zoom-based opacity can't be scaled, so it gets a flat low value.)
+      setOpacity(map, id, prop, typeof value === "number" ? value * 0.2 : 0.15);
+    }
+  }
+  redrape(map);
 }
 
 // ---- the rail ----
@@ -510,23 +581,10 @@ export function buildLayerRail(root, onLayout) {
   rail.id = "map-layer-rail";
   rail.setAttribute("aria-label", "Map layers");
 
-  // Top of the rail: the site name and page links (the site header is
-  // hidden on map pages, see global.css), then the rail's hide button.
-  // Top of the rail: the links to the other pages (the site header is hidden
-  // on this page, see global.css).
-  // The rail stays open; its layer cards are always shown.
-  const brand = document.createElement("div");
-  brand.className = "rail-brand";
-  // The site header's links to the other pages (already in order, this page
-  // left out), side by side.
-  const siteLinks = [...document.querySelectorAll("header .site-nav a")];
-  if (siteLinks.length) {
-    const nav = document.createElement("nav");
-    nav.className = "site-nav rail-site-nav";
-    nav.setAttribute("aria-label", "Pages");
-    for (const a of siteLinks) nav.appendChild(a.cloneNode(true));
-    brand.appendChild(nav);
-  }
+  // The page's name, for screen readers only.
+  const brand = document.createElement("h1");
+  brand.className = "sr-only";
+  brand.textContent = "Explore";
 
   const list = document.createElement("div");
   list.className = "layer-rail-list";
@@ -549,6 +607,10 @@ export function buildLayerRail(root, onLayout) {
     // groups with parts, a row of pills that switch each part on its own.
     const card = document.createElement("div");
     card.className = "rail-card";
+    // Top of the stack paints over the planes below (as on the main page);
+    // --i drives the hover spread (global.css).
+    card.style.setProperty("--i", String(list.children.length));
+    card.style.zIndex = String(stack.length - list.children.length);
     // Colours the label like its side-panel section (global.css).
     if (group.section) card.dataset.section = group.section;
     if (group.label === "Engineered features") card.dataset.group = "engineered";
@@ -567,7 +629,7 @@ export function buildLayerRail(root, onLayout) {
     const canvas = document.createElement("canvas");
     canvas.style.height = `${CARD_H}px`;
     canvas.setAttribute("aria-hidden", "true");
-    main.append(canvas, label);
+    main.append(label, canvas);
     card.appendChild(main);
     list.appendChild(card);
     // Layers that start hidden on this page (the style shares them with the story).
@@ -591,7 +653,6 @@ export function buildLayerRail(root, onLayout) {
         pill.setAttribute("aria-pressed", String(part.on));
         const dot = document.createElement("i");
         dot.style.background = part.color;
-        dot.style.boxShadow = `0 0 5px ${part.color}`;
         pill.append(dot, document.createTextNode(part.label));
         pills.appendChild(pill);
         pillFor.set(part, pill);
@@ -649,7 +710,22 @@ export function buildLayerRail(root, onLayout) {
     // they are. Clicking a card of the group already open switches that
     // layer on or off.
     main.title = `${group.label}: show controls / switch on or off`;
+    // Hover (or keyboard focus) a layer that is on: the other layers dim on
+    // the map for a moment, so its drawing is easy to find.
+    let spotTimer = 0;
+    const enter = () => {
+      clearTimeout(spotTimer);
+      spotTimer = setTimeout(() => { if (group.isOn()) spot(map, rail.groups, group); }, 120);
+    };
+    const leave = () => { clearTimeout(spotTimer); unspot(map); };
+    if (window.matchMedia("(hover: hover)").matches) {
+      main.addEventListener("mouseenter", enter);
+      main.addEventListener("mouseleave", leave);
+    }
+    main.addEventListener("focus", enter);
+    main.addEventListener("blur", leave);
     main.addEventListener("click", () => {
+      leave();
       // (With the side panel hidden, a click only reopens and selects.)
       if (root.dataset.activeSection === group.section && !root.classList.contains("side-hidden")) {
         group.setOn(!group.isOn());
@@ -659,6 +735,7 @@ export function buildLayerRail(root, onLayout) {
     });
     cards.push([canvas, group]);
   }
+  list.style.setProperty("--mid", String((list.children.length - 1) / 2));
   // Draw once the rail is laid out (each canvas needs its width). Redraw when
   // the rail's width or the screen's pixel density changes, and retry any
   // card whose data was still loading each time the map settles.
@@ -680,6 +757,7 @@ export function buildLayerRail(root, onLayout) {
       drawn.add(canvas);
       drawCard(canvas, map, group.draw).then((ok) => {
         if (!ok) { drawn.delete(canvas); running = false; return; } // retry when the map settles
+        canvas.closest(".rail-card")?.classList.add("is-drawn");
         idle(next);
       });
     };
@@ -726,5 +804,5 @@ export function railPills(root) {
 export function railWidth(root) {
   const rail = root.querySelector(".layer-rail");
   if (!rail) return 0;
-  return rail.offsetWidth;
+  return rail.offsetLeft + rail.offsetWidth; // a floating card: its right edge
 }

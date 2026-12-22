@@ -2701,6 +2701,7 @@ body:has(.accent-growth) ml-map.panels-ready {
 body:has(.accent-growth) .ml-map-loading {
   display: none !important;
 }
+body:has(.accent-growth) { --ink-0: #15110d; background: #15110d; } /* the page token, so html.dark body's rule picks it up */
 body:has(.accent-growth)::after {
   content: "Loading map…";
   position: fixed;
@@ -3754,6 +3755,29 @@ html:has(.title-screen) { scroll-snap-type: y proximity; }
   transition: color var(--dur-1) var(--ease);
 }
 .title-cue:hover { color: #fff !important; }
+/* What the torch shows, for mouse users only (the torch is off otherwise). */
+.title-key {
+  position: absolute;
+  left: clamp(24px, 5vw, 80px);
+  bottom: 48px;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--text-3);
+}
+.title-key-ramp {
+  flex: none;
+  width: 48px;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, rgba(110, 0, 115, 0.45), #b000b3 40%, #ff00ff 70%, #ff7aff);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .title-key { display: flex; }
+}
 
 
 
@@ -4012,31 +4036,19 @@ a.deck-card:hover .deck-go { transform: translateX(2px); }
   --gap: 22px;
 }
 .explore-card:is(:hover, :focus-visible) .stack { --gap: 34px; }
+/* Planes centred in the card; hovering spreads them up and down from the
+   middle plane (--i 2 of 0-4), so the stack stays centred. */
 .plane {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 4px;
-  transform: translateY(calc(var(--i) * var(--gap) * -1));
+  top: 50%;
+  transform: translateY(calc(-50% - (var(--i) - 2) * var(--gap)));
   transition: transform 300ms var(--ease);
   z-index: var(--i);
 }
 .plane img { display: block; width: 100%; height: auto; }
-.plane-label {
-  position: absolute;
-  right: 10px;
-  top: 64%;
-  font-size: 0.6875rem;
-  line-height: 1;
-  color: var(--text-1);
-  white-space: nowrap;
-  padding: 3px 6px;
-  border-radius: 4px;
-  background: rgba(13, 15, 18, 0.85);
-  opacity: 0;
-  transition: opacity var(--dur-1) var(--ease);
-}
-.explore-card:is(:hover, :focus-visible) .plane-label { opacity: 1; }
+
 
 .hub-cue {
   align-self: center;
@@ -4119,12 +4131,45 @@ a.deck-card:hover .deck-go { transform: translateX(2px); }
   font-size: 2.5rem !important;
   margin: 8px 0 32px !important;
 }
-.ov-section { scroll-margin-top: calc(var(--header-site) + 24px); padding: 24px 0; border-top: 1px solid var(--line); }
-.ov-section h3 { font-weight: 500 !important; font-size: 1.25rem !important; margin: 0 0 12px !important; }
-.ov-subsection { border-top: 0; padding: 12px 0 12px 24px; }
-.ov-subsection h4 { font-weight: 500 !important; font-size: 1rem !important; margin: 0 0 8px !important; }
-.ov-body .toc-num { display: inline-block; }
+/* The proposal (src/data/proposal.md): sections (h3) open with a hairline,
+   subsections (h4) and their headings (h5) step down in size. */
 .ov-body p { margin: 0; }
+.ov-body .ov-prose > * + * { margin-top: 16px; }
+.ov-prose :is(h3, h4, h5) {
+  font-family: var(--font-sans) !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  line-height: 1.3 !important;
+  color: var(--text-1);
+  text-wrap: balance;
+  scroll-margin-top: calc(var(--header-site) + 24px);
+}
+.ov-prose h3 {
+  font-weight: 500 !important;
+  font-size: 1.5rem !important;
+  margin: 56px 0 0 !important;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.ov-prose h4 { font-weight: 500 !important; font-size: 1.125rem !important; margin: 40px 0 0 !important; }
+.ov-prose h5 { font-weight: 500 !important; font-size: 1rem !important; margin: 32px 0 0 !important; color: var(--text-1); }
+.ov-body .ov-prose > :is(h3, h4, h5) + * { margin-top: 12px; }
+.ov-prose strong { font-weight: 600; color: var(--text-1); }
+.ov-prose a { color: var(--text-2) !important; text-decoration-color: var(--line-strong); word-break: break-word; }
+.ov-prose a:hover { color: var(--text-1) !important; }
+.ov-prose ol { margin-bottom: 0; padding-left: 1.5em; }
+.ov-prose li + li { margin-top: 4px; }
+.ov-cover { padding-bottom: 8px; color: var(--text-3); font-size: 0.875rem; }
+.ov-cover p + p { margin-top: 4px; }
+.ov-cover .ov-cover-title { font-size: 1.125rem; line-height: 1.45; color: var(--text-1); margin-bottom: 12px; text-wrap: balance; }
+.ov-formula { text-align: center; padding: 16px; border: 1px solid var(--line); border-radius: var(--r-card); }
+.ov-figure { margin: 24px 0 0; }
+.ov-figure img { display: block; width: 100%; height: auto; border-radius: var(--r-card); background: #fff; }
+.ov-outline { list-style: decimal; }
+.ov-outline ol { list-style: lower-alpha; margin-top: 4px; }
+.ov-outline ol ol { list-style: lower-roman; }
+.ov-refs p { padding-left: 2em; text-indent: -2em; font-size: 0.875rem; line-height: 1.6; }
+.ov-refs p + p { margin-top: 12px; }
 
 /* --- Footer -------------------------------------------------------------- */
 .site-footer {
@@ -4155,15 +4200,13 @@ html #back-to-top { opacity: 1; pointer-events: auto; }
   .hub { padding: 32px 16px 16px; gap: 24px; }
   .hub-grid { grid-template-columns: minmax(0, 1fr); justify-items: center; row-gap: 40px; --card-w: min(340px, 86vw); }
   .explore { padding-bottom: 0; }
-  .explore-card .plane-label { opacity: 1; }
   .overview { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 40px 16px 0; }
   .ov-panel { position: static; max-height: none; }
   .site-footer { padding: 24px 16px; flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .deck-item, .deck-card, .deck-card > *, .deck-go, .plane, .plane-label, .ov-toc a, .hub-cue { transition: none; }
+  .deck-item, .deck-card, .deck-card > *, .deck-go, .plane, .ov-toc a, .hub-cue { transition: none; }
   .stack { --gap: 30px; }
-  .plane-label { opacity: 1; }
 }
 
 /* Hidden from sight, kept for screen readers. */
@@ -4196,3 +4239,473 @@ html #back-to-top { opacity: 1; pointer-events: auto; }
   margin: 0 0 24px !important;
 }
 .explore .research-label { font-size: 2rem !important; margin: 0 0 24px !important; height: 1.15em; }
+
+/* --- Explore: matched to the main page (Dec 2026) -----------------------
+   One solid panel on the left (src/scripts/map-panels.js moves the picked
+   layer's settings into the layer rail, under the layer stack); quiet
+   chrome from the design tokens, sentence case, Oxanium. Colour lives in the
+   map and in each layer's small swatch. Scoped to the map with the layer
+   rail (.has-layer-rail), so the Risk page keeps its own styles. */
+.has-layer-rail {
+  /* Warm dark earth, like the basemap (public/data/Basemap.Explore.json):
+     Santiago's dry hills at night. Same roles as the main page's tokens. */
+  --ink-0: #110e0b;
+  --ink-1: #1a1612;
+  --ink-2: #252019;
+  --line: rgba(255, 236, 214, 0.09);
+  --line-strong: rgba(255, 236, 214, 0.18);
+  --text-1: #ece2d6;
+  --text-2: #b5a998;
+  --text-3: #877b6d;
+  --map-accent: var(--text-2);
+  --map-glass: var(--ink-1);
+  --rail-glass: var(--ink-1);
+  --rail-w: 296px;
+  background: #15110d;
+}
+.has-layer-rail :is(.panel-section, .rail-card, .rail-pill-section) {
+  --map-accent: var(--text-2);
+  --sec: var(--text-1);
+}
+.has-layer-rail :is(.layer-rail, .side-panel, .comuna-panel, .ml-map-controls) {
+  background: var(--ink-1) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+  border-color: var(--line) !important;
+  color: var(--text-2);
+  font-family: var(--font-sans);
+}
+
+/* The panel: header, comuna picker, layer stack, the picked layer's
+   settings, Methodology, then the north arrow and scale. It scrolls as one. */
+.has-layer-rail .layer-rail {
+  width: min(var(--rail-w), 86vw);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+.has-layer-rail .layer-rail-list {
+  flex: none;
+  overflow: visible;
+  padding: 8px 16px 4px;
+}
+.has-layer-rail .layer-rail > .side-panel.is-merged {
+  position: static !important;
+  inset: auto !important;
+  width: auto !important;
+  max-width: none !important;
+  max-height: none !important;
+  transform: none !important;
+  opacity: 1 !important;
+  overflow: visible !important;
+  flex: none;
+  display: flex !important;
+  flex-direction: column;
+  padding: 0 16px 16px !important;
+  border: 0 !important;
+  border-top: 1px solid var(--line) !important;
+}
+/* Wide screens: the picked layer's settings float as a card beside the
+   stack, as tall as their content (map-panels.js mergePanel). */
+.has-layer-rail .ml-map-chrome-top-left.side-panel.is-floating {
+  top: 12px !important;
+  left: calc(var(--rail-x, 0px) + 12px) !important;
+  bottom: auto !important;
+  width: 280px;
+  max-height: calc(100% - 24px) !important;
+  overflow-y: auto;
+  transform: none !important;
+  padding: 4px 16px 16px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--r-card);
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+.has-layer-rail .side-panel-tab { display: none !important; }
+.has-layer-rail .layer-rail > .side-panel-footer {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  padding: 12px 16px;
+  background: var(--ink-1);
+  border-top: 1px solid var(--line);
+  color: var(--text-3);
+}
+
+/* The panel's width is reserved from the first paint (the ::before above
+   draws its background before the map loads). */
+body:has(.accent-growth) { --rail-w: 296px; }
+body:has(.accent-growth) ml-map::before { background: var(--ink-1); border-right-color: var(--line); }
+
+/* Header: back to the main page, then the page's name. */
+.has-layer-rail .rail-brand {
+  display: flex !important;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 8px;
+  padding: 16px !important;
+  border-bottom: 1px solid var(--line) !important;
+}
+.rail-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--text-2) !important;
+  text-decoration: none;
+  transition: color var(--dur-1) var(--ease);
+}
+.rail-back:hover { color: var(--text-1) !important; }
+.has-layer-rail .rail-page {
+  margin: 0;
+  font-family: var(--font-display) !important;
+  font-weight: 600 !important;
+  font-size: 1.5rem !important;
+  line-height: 1.2 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  color: var(--text-1);
+}
+
+/* Comuna picker. */
+.has-layer-rail .rail-comuna {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.has-layer-rail .rail-comuna .ml-map-params-label { font: 500 12px var(--font-sans); color: var(--text-3); }
+.has-layer-rail :is(.rail-comuna, .side-panel) select {
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-ctl);
+  background: var(--ink-0);
+  color: var(--text-1);
+  font: 400 14px var(--font-sans);
+}
+.has-layer-rail :is(.rail-comuna, .side-panel) select option { background: var(--ink-1); color: var(--text-1); }
+
+/* The stack (layer-rail.js): each layer on a tilted plane like the main
+   page's Explore preview, pushed right; its name is a small chip over the
+   plane's left side. The picked group's chips are bright; layers switched
+   off are muted. Hovering the stack spreads the planes apart and lifts the
+   one under the cursor. */
+.has-layer-rail .rail-card-main {
+  display: block !important;
+  position: relative;
+  border-radius: var(--r-ctl);
+}
+.has-layer-rail .rail-card-label {
+  position: absolute !important;
+  inset: auto !important;
+  left: 0 !important;
+  top: 50% !important;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 62%;
+  padding: 3px 7px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 4px !important;
+  background: rgba(17, 14, 11, 0.88) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  color: var(--text-2) !important;
+  font: 500 11px/1.25 var(--font-sans) !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  white-space: nowrap;
+  pointer-events: auto;
+  transition: color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
+}
+.has-layer-rail .rail-card-label i { width: 7px; height: 7px; border-radius: 2px; flex: none; }
+.has-layer-rail .rail-card.is-active .rail-card-label { color: var(--text-1) !important; border-color: var(--line-strong) !important; }
+.has-layer-rail .rail-card-main[aria-pressed="false"] .rail-card-label { color: var(--text-3) !important; opacity: 1; }
+.has-layer-rail .rail-card-main[aria-pressed="false"] .rail-card-label i { opacity: 0.3; }
+.has-layer-rail .rail-card-main:hover .rail-card-label { color: var(--text-1) !important; border-color: var(--text-3) !important; }
+.has-layer-rail .rail-card-main::after { left: 0; right: 0; }
+.has-layer-rail .rail-card {
+  transition: transform var(--dur-2) var(--ease);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .has-layer-rail .layer-rail-list:hover .rail-card { transform: translateY(calc((var(--i) - var(--mid, 4)) * 3px)); }
+  .has-layer-rail .layer-rail-list:hover .rail-card:hover { transform: translateY(calc((var(--i) - var(--mid, 4)) * 3px - 6px)); }
+}
+/* Home: back to the main page, beside the comuna picker. */
+.has-layer-rail .rail-comuna { display: flex; align-items: flex-end; gap: 8px; }
+.has-layer-rail .rail-comuna > .ml-map-params-row,
+.has-layer-rail .rail-comuna > :not(.rail-home) { flex: 1; min-width: 0; }
+.has-layer-rail .rail-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 10px 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-ctl);
+  color: var(--text-1);
+  font: 500 13px var(--font-sans);
+  text-decoration: none;
+  flex: none;
+  transition: background-color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
+}
+.has-layer-rail .rail-home:hover { background: var(--ink-2); border-color: var(--text-3); }
+.has-layer-rail .rail-home:focus-visible { outline: 2px solid var(--text-2); outline-offset: 2px; }
+
+
+/* Section heads and labels: sentence case, Oxanium, primary text. */
+.has-layer-rail :is(.panel-section-title, .layer-rail-title, .map-title, .rail-pills-head) {
+  font-family: var(--font-sans) !important;
+  font-weight: 500 !important;
+  font-size: 0.875rem !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  color: var(--text-1) !important;
+}
+.has-layer-rail .panel-section {
+  padding: 12px 0;
+  border-bottom: 0;
+  color: var(--text-2);
+}
+/* The section's on/off switch: the one place the accent shows. */
+.has-layer-rail .panel-section .panel-switch::before,
+.has-layer-rail .panel-section .panel-switch::after {
+  background: var(--text-3);
+  box-shadow: none;
+}
+.has-layer-rail .panel-section .panel-switch[aria-checked="true"]::before,
+.has-layer-rail .panel-section .panel-switch[aria-checked="true"]::after { background: var(--accent); }
+.has-layer-rail .panel-section .panel-switch:hover { background: var(--ink-2); }
+
+/* Pills (periods, sub-layers): hairline, swatch + label, tabular years. */
+.has-layer-rail :is(.rail-pill, .ml-map-params .period-pill) {
+  min-height: 32px;
+  padding: 4px 10px !important;
+  gap: 8px;
+  border: 1px solid var(--line-strong) !important;
+  border-radius: var(--r-ctl) !important;
+  background: transparent !important;
+  color: var(--text-1) !important;
+  font: 500 12px var(--font-sans) !important;
+  font-variant-numeric: tabular-nums;
+  justify-content: flex-start !important;
+  opacity: 1 !important;
+  transition: background-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+.has-layer-rail .ml-map-params .period-pill .ml-map-params-label { font-weight: 500; color: inherit; }
+.has-layer-rail :is(.rail-pill, .period-pill):hover { background: var(--ink-2) !important; }
+.has-layer-rail .rail-pill[aria-pressed="true"],
+.has-layer-rail .period-pill:has(input:checked) { background: var(--ink-2) !important; }
+.has-layer-rail .rail-pill[aria-pressed="false"],
+.has-layer-rail .period-pill:not(:has(input:checked)) { color: var(--text-3) !important; }
+.has-layer-rail .rail-pill[aria-pressed="false"] i,
+.has-layer-rail .period-pill:not(:has(input:checked)) .period-swatch { opacity: 0.3; }
+.has-layer-rail .rail-pill i,
+.has-layer-rail .period-pill .period-swatch { width: 10px; height: 10px; border-radius: 2px; box-shadow: none !important; }
+.has-layer-rail :is(.rail-pills, .period-pills) { gap: 8px; }
+.has-layer-rail .ml-map-params input[type="checkbox"] { accent-color: var(--accent); }
+.has-layer-rail .ml-map-params .ml-map-params-label { color: var(--text-2); font-weight: 400 !important; }
+
+/* Size legend: three hexagons with their rates (src/scripts/size-legend.js). */
+.has-layer-rail #size-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 0 0 !important;
+  color: var(--text-2);
+}
+.has-layer-rail #size-legend svg { display: block; overflow: visible; font-family: var(--font-sans); }
+.has-layer-rail #size-legend [data-scale-note] { font-size: 12px; line-height: 1.45; color: var(--text-3); }
+
+/* Methodology: a quiet link at the end of the settings. */
+.has-layer-rail .side-panel-method {
+  position: static;
+  margin: 12px 0 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+}
+.has-layer-rail .side-panel-method a {
+  display: inline-flex !important;
+  padding: 4px 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  font: 500 13px var(--font-sans) !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  color: var(--text-2) !important;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 4px;
+}
+.has-layer-rail .side-panel-method a:hover { color: var(--text-1) !important; text-decoration-color: var(--text-3); }
+
+/* North arrow, scale bar, zoom buttons: grey, hairline. */
+.has-layer-rail :is(.map-compass, .north-arrow, .scale-bar) { color: var(--text-3); }
+.has-layer-rail .scale-bar-line { border-color: var(--text-3); }
+.has-layer-rail .ml-map-controls { border: 1px solid var(--line) !important; border-radius: var(--r-ctl) !important; }
+.has-layer-rail .ml-map-controls .ml-control-btn { color: var(--text-2) !important; background: transparent !important; }
+.has-layer-rail .ml-map-controls .ml-control-btn + .ml-control-btn { border-top: 1px solid var(--line) !important; }
+.has-layer-rail .ml-map-controls .ml-control-btn:hover { background: var(--ink-2) !important; color: var(--text-1) !important; }
+
+/* Focus: the site's ring everywhere in the panel. */
+.has-layer-rail :is(.layer-rail, .comuna-panel, .ml-map-controls) :is(a, button, select, label):focus-visible,
+.has-layer-rail .period-pill:has(input:focus-visible) {
+  outline: 2px solid var(--accent) !important;
+  outline-offset: 2px !important;
+}
+
+/* The comuna panel opens beside the layer panel. */
+.has-layer-rail .comuna-panel { left: var(--rail-x, 0px); border-right: 1px solid var(--line) !important; }
+
+/* Layers button: phones only. */
+.layers-toggle { display: none; }
+
+@media (max-width: 640px) {
+  /* Map first; the panel is a sheet from the bottom, opened by "Layers". */
+  .has-layer-rail .layer-rail {
+    top: auto !important;
+    left: 0 !important;
+    right: 0;
+    bottom: 0;
+    width: 100% !important;
+    height: 72svh;
+    border-right: 0 !important;
+    border-top: 1px solid var(--line-strong) !important;
+    border-radius: 16px 16px 0 0;
+    transform: translateY(100%) !important;
+    visibility: hidden;
+    transition: transform var(--dur-2) var(--ease), visibility 0s linear var(--dur-2);
+  }
+  .has-layer-rail .layer-rail.is-sheet-open {
+    transform: none !important;
+    visibility: visible;
+    transition: transform var(--dur-2) var(--ease);
+  }
+  .has-layer-rail .layers-toggle {
+    position: absolute;
+    left: 50%;
+    bottom: 48px;
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 20px;
+    transform: translateX(-50%);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--text-1);
+    color: var(--ink-0);
+    font: 500 14px var(--font-sans);
+    cursor: pointer;
+  }
+  .has-layer-rail .layer-rail.is-sheet-open ~ .layers-toggle { bottom: calc(72svh + 12px); }
+  .has-layer-rail .comuna-panel { left: 0; width: 100%; }
+  body:has(.accent-growth) ml-map { --rail-x: 0px; }
+  body:has(.accent-growth) ml-map::before { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .has-layer-rail .layer-rail { transition: none !important; }
+}
+
+/* Wide screens: the layer stack is a floating card, only as tall as its
+   content (no empty full-height column); the settings card sits beside it. */
+@media (min-width: 641px) {
+  .has-layer-rail .layer-rail {
+    top: 12px !important;
+    left: 12px !important;
+    bottom: auto !important;
+    max-height: calc(100% - 24px);
+    width: min(var(--rail-w), 60vw);
+    border: 1px solid var(--line) !important;
+    border-radius: var(--r-card);
+  }
+  .has-layer-rail .layer-rail > .side-panel-footer { border-radius: 0 0 var(--r-card) var(--r-card); }
+  .has-layer-rail .ml-map-chrome-top-left.side-panel.is-floating { left: calc(var(--rail-x, 0px) + 8px) !important; }
+  body:has(.accent-growth) ml-map { --rail-x: 308px; }
+  body:has(.accent-growth) ml-map::before { display: none; }
+  .has-layer-rail .comuna-panel {
+    top: 12px !important;
+    bottom: auto !important;
+    left: calc(var(--rail-x, 0px) + 8px);
+    max-height: calc(100% - 24px);
+    border: 1px solid var(--line) !important;
+    border-radius: var(--r-card);
+  }
+}
+
+/* Hide button in the settings card's header (map-panels.js): the card goes
+   away, the layers stay; a click on a layer in the stack brings it back. */
+.has-layer-rail .panel-section-head { gap: 4px; }
+.has-layer-rail .panel-hide {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-ctl);
+  background: none;
+  color: var(--text-3);
+  cursor: pointer;
+  transition: color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease);
+}
+.has-layer-rail .panel-hide:hover { color: var(--text-1); background: var(--ink-2); }
+.has-layer-rail .panel-hide:focus-visible { outline: 2px solid var(--text-2); outline-offset: 1px; }
+.has-layer-rail .side-panel.is-floating.is-collapsed { display: none !important; }
+.has-layer-rail .side-panel.is-merged .panel-hide { display: none; }
+
+/* Cards of one group sit 40 px apart, room for a two-line name. */
+.has-layer-rail .rail-card[data-section] + .rail-card[data-section] { margin-top: -22px; }
+.has-layer-rail :is(.rail-card[data-section="hydro"] + .rail-card[data-section="hydro"], .rail-card[data-section="base"] + .rail-card[data-section="base"], .rail-card[data-section="social"] + .rail-card[data-section="social"], .rail-card[data-section="criticos"] + .rail-card[data-section="criticos"], .rail-card[data-section="hash"] + .rail-card[data-section="hash"]) { margin-top: -34px; }
+/* The lift is the hover feedback: no box behind the hovered row. */
+.has-layer-rail .rail-card-main:hover { background: none !important; }
+
+/* Switching a layer off drops its plane a little as it fades; on, it slides
+   back into place. */
+.has-layer-rail .rail-card-main canvas {
+  transition: opacity var(--dur-2) var(--ease), transform var(--dur-2) var(--ease);
+}
+.has-layer-rail .rail-card-main[aria-pressed="false"] canvas { transform: translateY(5px); }
+@media (prefers-reduced-motion: reduce) {
+  .has-layer-rail .rail-card-main[aria-pressed="false"] canvas { transform: none; }
+  .has-layer-rail .rail-card, .has-layer-rail .rail-card-main canvas { transition: none; }
+}
+
+/* Explore loading label: quiet, in the warm page's muted text (the map
+   fades in over the same warm ground). Pulses only when motion is welcome. */
+body:has(.accent-growth)::after {
+  font: 500 13px var(--font-sans);
+  letter-spacing: 0;
+  text-transform: none;
+  color: #877b6d;
+  animation: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:has(.accent-growth):not(:has(ml-map.panels-ready))::after { animation: map-loader-pulse 1.6s ease-in-out infinite; }
+}
+body:has(.accent-growth) ml-map { background: #15110d; }
+/* Each stack drawing fades in once it is drawn (layer-rail.js .is-drawn). */
+.has-layer-rail .rail-card:not(.is-drawn) .rail-card-main canvas { opacity: 0 !important; }
+
+/* Main page: the same warm earth as Explore. The page is the Explore menu
+   card's colour (#1a1612); cards sit one step lighter. */
+body:has(.title-screen) {
+  --ink-0: #1a1612;
+  --ink-1: #221d18;
+  --ink-2: #2c261f;
+  --line: rgba(255, 236, 214, 0.09);
+  --line-strong: rgba(255, 236, 214, 0.18);
+  --text-1: #ece2d6;
+  --text-2: #b5a998;
+  --text-3: #8f8375;
+  --accent-ink: #1a1612;
+  background: var(--ink-0);
+}

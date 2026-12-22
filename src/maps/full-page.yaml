@@ -7,7 +7,9 @@
 type: map
 id: full-page
 config:
-  mapStyle: "/data/Basemap.GIS4DP.json"
+  # Explore's own copy of the basemap (warm dark earth, stronger relief,
+  # hairline roads, satellite off); the story keeps Basemap.GIS4DP.json.
+  mapStyle: "/data/Basemap.Explore.json"
   center: [-70.70, -33.47]   # middle of the hexagons in the 32 comunas
   zoom: 10.5
   minZoom: 9.7    # farthest zoom-out: fits the Province of Santiago (32 comunas)
@@ -500,8 +502,8 @@ layers:
 
   # ---- Hydrography (merged from the former Hydrography page) ----
   # Colours (aquamarine / midnight blue / dark violet palette): natural water
-  # in aquamarines, deepest for the biggest (rivers #00d6a8) to palest for
-  # the smallest (ravines #c9fff0); engineered water in dark violets, deepest
+  # in muted blue-greens (calm on the warm basemap), deepest for the biggest (rivers #4fa39a) to palest for
+  # the smallest (ravines #a8c8c1); engineered water in dark violets, deepest
   # for the biggest system (collector network #9400d3) to palest (reservoirs
   # and ponds #dba8ff, mostly man-made). Each line has a soft "-glow" copy
   # underneath (wider, blurred) for the neon look. Width, opacity and glow
@@ -516,7 +518,7 @@ layers:
     source: hidrografia
     filter: ["==", ["get", "TIPO"], "Ravines"]
     paint:
-      line-color: "#c9fff0"
+      line-color: "#a8c8c1"
       line-width: ["interpolate", ["linear"], ["zoom"], 10, 1.5, 14, 3]
       line-blur: ["interpolate", ["linear"], ["zoom"], 10, 1.2, 14, 2.4]
       line-opacity: 0.08
@@ -528,7 +530,7 @@ layers:
     source: hidrografia
     filter: ["==", ["get", "TIPO"], "Ravines"]
     paint:
-      line-color: "#c9fff0"
+      line-color: "#a8c8c1"
       line-width: ["interpolate", ["linear"], ["zoom"], 10, 0.4, 14, 1]
       line-opacity: 0.45
       line-dasharray: [3, 2]
@@ -596,10 +598,10 @@ layers:
     source: hidrografia
     filter: ["==", ["get", "TIPO"], "Streams"]
     paint:
-      line-color: "#7fffd4"
+      line-color: "#7fb5ad"
       line-width: ["interpolate", ["linear"], ["zoom"], 10, 4, 14, 9]
       line-blur: ["interpolate", ["linear"], ["zoom"], 10, 3.2, 14, 7.2]
-      line-opacity: 0.3
+      line-opacity: 0.06
     legend: false
 
   - id: hydro-streams
@@ -608,9 +610,9 @@ layers:
     source: hidrografia
     filter: ["==", ["get", "TIPO"], "Streams"]
     paint:
-      line-color: "#7fffd4"
-      line-width: ["interpolate", ["linear"], ["zoom"], 10, 1.1, 14, 2.8]
-      line-opacity: 0.9
+      line-color: "#7fb5ad"
+      line-width: ["interpolate", ["linear"], ["zoom"], 10, 0.8, 14, 2.2]
+      line-opacity: 0.75
     legend: false
     interactive: *hydro-popup
 
@@ -619,10 +621,10 @@ layers:
     source: hidrografia
     filter: ["==", ["get", "TIPO"], "Rivers"]
     paint:
-      line-color: "#00d6a8"
+      line-color: "#4fa39a"
       line-width: ["interpolate", ["linear"], ["zoom"], 10, 10, 14, 24]
       line-blur: ["interpolate", ["linear"], ["zoom"], 10, 8, 14, 19.2]
-      line-opacity: 0.55
+      line-opacity: 0.1
     legend: false
 
   - id: hydro-rivers
@@ -631,9 +633,9 @@ layers:
     source: hidrografia
     filter: ["==", ["get", "TIPO"], "Rivers"]
     paint:
-      line-color: "#00d6a8"
-      line-width: ["interpolate", ["linear"], ["zoom"], 10, 3, 14, 8]
-      line-opacity: 1
+      line-color: "#4fa39a"
+      line-width: ["interpolate", ["linear"], ["zoom"], 10, 1.8, 14, 5]
+      line-opacity: 0.85
     legend: false
     interactive: *hydro-popup
 
@@ -841,7 +843,7 @@ layers:
       type: geojson
       url: "/data/comunas_metro.geojson"
     paint:
-      line-color: "#c8ced3"
+      line-color: "#cbbdac"
       line-width: ["interpolate", ["linear"], ["zoom"], 9, 1.2, 13, 2]
       line-opacity: 0.95
       line-dasharray: [3, 2.5]
@@ -854,12 +856,12 @@ layers:
       url: "/data/comunas_metro_labels.geojson"
     layout:
       text-field: ["get", "COMUNA"]
-      text-font: ["JetBrains Mono", "Noto Sans Regular"]
+      text-font: ["Oxanium", "Noto Sans Regular"]
       text-size: ["interpolate", ["linear"], ["zoom"], 10, 9.5, 13, 13]
       text-max-width: 7
     paint:
-      text-color: "#b8bdc2"     # a step dimmer than the 32 comunas' names
-      text-halo-color: "#0a0a0a"
+      text-color: "#bcae9e"     # a step dimmer than the 32 comunas' names
+      text-halo-color: "#15110d"
       text-halo-width: 1.5
     legend: false
 
@@ -882,7 +884,7 @@ layers:
     label: Comuna boundaries
     source: comunas_lines
     paint:
-      line-color: ["case", ["any", ["==", ["get", "COMUNA"], ["global-state", "comuna"]], ["==", ["get", "COMUNA"], ["global-state", "highlight"]]], "#ffffff", "#9aa4ac"]
+      line-color: ["case", ["any", ["==", ["get", "COMUNA"], ["global-state", "comuna"]], ["==", ["get", "COMUNA"], ["global-state", "highlight"]]], "#ffffff", "#a8998a"]
       line-width: ["case", ["any", ["==", ["get", "COMUNA"], ["global-state", "comuna"]], ["==", ["get", "COMUNA"], ["global-state", "highlight"]]], 3, 1.3]
       line-opacity: 0.95
     legend: false
@@ -897,14 +899,14 @@ layers:
       url: "/data/comunas_labels.geojson"
     layout:
       text-field: ["get", "COMUNA"]
-      # JetBrains Mono (the body font): declared under "font-faces" in public/data/Basemap.GIS4DP.json
-      # (files in public/fonts/), so it matches the site's body text.
-      text-font: ["JetBrains Mono", "Noto Sans Regular"]
+      # Oxanium (the site's font): declared under "font-faces" in public/data/Basemap.GIS4DP.json
+      # (files in public/fonts/), so map labels match the page.
+      text-font: ["Oxanium", "Noto Sans Regular"]
       text-size: ["interpolate", ["linear"], ["zoom"], 10, 10, 13, 14]
       text-max-width: 7
     paint:
-      text-color: "#e8e8e8"       # very light gray
-      text-halo-color: "#0a0a0a"  # very dark gray outline (onyx)
+      text-color: "#ece2d6"       # warm off-white
+      text-halo-color: "#15110d"  # very dark gray outline (onyx)
       text-halo-width: 1.5
     legend: false
 
@@ -920,7 +922,7 @@ layers:
       url: "/data/comuna_masks.geojson"
     filter: ["case", ["!=", ["global-state", "highlight"], ""], ["==", ["get", "COMUNA"], ["global-state", "highlight"]], ["==", ["get", "COMUNA"], ["global-state", "comuna"]]]
     paint:
-      fill-color: "#050506"
+      fill-color: "#0b0907"
       fill-opacity: ["get", "op"]
       fill-antialias: false
     legend: false

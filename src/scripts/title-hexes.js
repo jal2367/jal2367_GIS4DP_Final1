@@ -1,8 +1,10 @@
 // Title screen (src/pages/index.astro): Santiago's hexagons as faint outlines
 // in their period colours, entering from the right edge at a slight angle
 // and running behind the title. The giant "Risk" is a window onto the same
-// city at full colour. The hexagons nearest the cursor glow, like a torch
-// over the city (mouse only; off for reduced motion).
+// city at full colour. The cursor is a torch (mouse only; off for reduced
+// motion): under it the hexagons show risk instead of age, the risk-weighted
+// kernel density of the 2026 winter critical points, in the Explore map's
+// magenta ramp, inside "Risk" too.
 // Data: public/data/title_hexes.json (tools/build-title-hexes.mjs).
 
 const PERIODS = [
@@ -13,6 +15,18 @@ const PERIODS = [
   [Infinity, "#ffff00"],
 ];
 const periodColor = (y) => PERIODS.find(([max]) => y < max)[1];
+// The Explore map's heatmap ramp (src/maps/full-page.yaml, pc-density), by
+// density 0-1: [stop, r, g, b, alpha].
+const RISK = [[0, 110, 0, 115, 0], [0.15, 110, 0, 115, 0.45], [0.4, 176, 0, 179, 1], [0.7, 255, 0, 255, 1], [1, 255, 122, 255, 1]];
+const RISK_MIN = 0.05; // below this a hexagon stays dark under the torch
+function riskColor(k) {
+  let i = 1;
+  while (i < RISK.length - 1 && k > RISK[i][0]) i++;
+  const [s0, ...a] = RISK[i - 1], [s1, ...b] = RISK[i];
+  const t = Math.min(1, Math.max(0, (k - s0) / (s1 - s0)));
+  const [r, g, bl, al] = a.map((v, j) => v + (b[j] - v) * t);
+  return `rgba(${Math.round(r)}, ${Math.round(g)}, ${Math.round(bl)}, ${al.toFixed(3)})`;
+}
 // The maps' bearing of -20° plus a further 14° of turn, so the city comes
 // in at a slight angle from the right edge.
 const BEARING = ((20 + 14) * Math.PI) / 180;
@@ -39,9 +53,9 @@ async function start() {
   // Web mercator so the hexagons stay regular, rotated by the maps' bearing.
   const mx = (lon) => (lon + 180) / 360;
   const my = (lat) => { const r = (lat * Math.PI) / 180; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2; };
-  const pts = hexes.map(([lon, lat, yMin, yMean]) => {
+  const pts = hexes.map(([lon, lat, yMin, yMean, risk = 0]) => {
     const x = mx(lon), y = my(lat);
-    return { x: x * Math.cos(BEARING) - y * Math.sin(BEARING), y: x * Math.sin(BEARING) + y * Math.cos(BEARING), yMin, yMean, color: periodColor(yMean) };
+    return { x: x * Math.cos(BEARING) - y * Math.sin(BEARING), y: x * Math.sin(BEARING) + y * Math.cos(BEARING), yMin, yMean, color: periodColor(yMean), risk, riskColor: riskColor(risk) };
   });
   const r0 = radius / 360; // hexagon radius in mercator units
   const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
@@ -105,7 +119,7 @@ async function start() {
 
   // "Risk" as a window: the city drawn again at full colour, set as its
   // background and clipped to its letters (CSS .is-lit), placed so each
-  // hexagon lines up with its dim outline behind. A brighter copy
+  // hexagon lines up with its dim outline behind. A copy coloured by risk
   // (.title-torch) shows through a circle at the cursor.
   const LIT_ALPHA = 0.55, TORCH_ALPHA = 1, LETTER_BASE = "rgba(255, 255, 255, 0.36)";
   const urls = new Map();
@@ -120,7 +134,7 @@ async function start() {
       el.style.backgroundPosition = under ? `${px}px ${py}px, 0 0` : `${px}px ${py}px`;
     }
   }
-  function paint(alpha) {
+  function paint(alpha, risk = false) {
     const lit = document.createElement("canvas");
     lit.width = base.width; lit.height = base.height;
     const ctx = lit.getContext("2d");
@@ -129,6 +143,14 @@ async function start() {
     const r = R();
     let color = null;
     for (let i = 0; i < pts.length; i++) {
+      if (risk) {
+        if (pts[i].risk < RISK_MIN) continue;
+        ctx.fillStyle = pts[i].riskColor;
+        ctx.beginPath();
+        hexPath(ctx, screen[i][0], screen[i][1], r);
+        ctx.fill();
+        continue;
+      }
       if (pts[i].color !== color) {
         if (color) ctx.fill();
         color = pts[i].color;
@@ -154,7 +176,7 @@ async function start() {
   async function drawLit() {
     if (!title) return;
     fitTitle();
-    const [dimUrl, torchUrl] = await Promise.all([paint(LIT_ALPHA), torchTitle ? paint(TORCH_ALPHA) : null]);
+    const [dimUrl, torchUrl] = await Promise.all([paint(LIT_ALPHA), torchTitle ? paint(TORCH_ALPHA, true) : null]);
     // Free the previous images only once the new ones are in place.
     const old = [...urls.values()];
     urls.clear();
@@ -175,7 +197,8 @@ async function start() {
   // The title's size depends on its font, so wait for it before lining up.
   document.fonts.ready.then(() => drawLit());
 
-  // Torch: hexagons near the cursor at full colour, with a glow.
+  // Torch: hexagons near the cursor coloured by risk, fading to its edge;
+  // those with next to no critical points nearby stay dark.
   let pointer = null, queued = false;
   function drawGlow() {
     queued = false;
@@ -191,14 +214,14 @@ async function start() {
     const [px, py] = pointer, r = R();
     const cx0 = Math.floor((px - TORCH) / CELL), cx1 = Math.floor((px + TORCH) / CELL);
     const cy0 = Math.floor((py - TORCH) / CELL), cy1 = Math.floor((py + TORCH) / CELL);
-    gctx.shadowBlur = 10;
+    gctx.shadowBlur = 8;
     for (let gx = cx0; gx <= cx1; gx++) for (let gy = cy0; gy <= cy1; gy++) {
       for (const i of grid.get(`${gx},${gy}`) || []) {
         const [x, y] = screen[i];
         const d = Math.hypot(x - px, y - py);
-        if (d > TORCH) continue;
-        gctx.globalAlpha = Math.pow(1 - d / TORCH, 1.5);
-        gctx.fillStyle = gctx.shadowColor = pts[i].color;
+        if (d > TORCH || pts[i].risk < RISK_MIN) continue;
+        gctx.globalAlpha = Math.pow(1 - d / TORCH, 1.2);
+        gctx.fillStyle = gctx.shadowColor = pts[i].riskColor;
         gctx.beginPath();
         hexPath(gctx, x, y, r);
         gctx.fill();
