@@ -515,7 +515,7 @@ chapters:
       <p>A Comparative Analysis of Urban Growth Patterns and Vulnerability to
       Extreme Rainstorm Events</p>
       <div class="story-hero-legend"><span class="shl-head">Santiago today, by when it was built</span>
-      <span><i style="background:#9b00e8;box-shadow:0 0 6px #9b00e8"></i>1576–1751</span><span><i style="background:#ff00ff;box-shadow:0 0 6px #ff00ff"></i>1752–1929</span><span><i style="background:#ff4d94;box-shadow:0 0 6px #ff4d94"></i>1930–1964</span><span><i style="background:#ffa31a;box-shadow:0 0 6px #ffa31a"></i>1965–1991</span><span><i style="background:#ffff00;box-shadow:0 0 6px #ffff00"></i>1992–2024</span></div></div>
+      <span><i style="background:#9b00e8"></i>1576–1751</span><span><i style="background:#ff00ff"></i>1752–1929</span><span><i style="background:#ff4d94"></i>1930–1964</span><span><i style="background:#ffa31a"></i>1965–1991</span><span><i style="background:#ffff00"></i>1992–2024</span></div></div>
     center: [-70.66, -33.47]
     zoom: 9.9
     pitch: 45
@@ -656,25 +656,24 @@ chapters:
       households moved up the piedmont by choice, where they can be as exposed as
       poorer residents yet face lower risk, thanks to greater investment in
       protection (Romero et al. 2012, 84–85).</p>
-      <h3>What is risk?</h3>
-      <p>The World Bank places risk where a <b>hazard</b>, <b>exposure</b> ("the
-      presence, location, and inventory" of people and assets in hazard-prone areas)
-      and <b>vulnerability</b> (the "propensity or predisposition" to be adversely
-      affected) meet (World Bank 2025, 38). This project takes vulnerability from
-      Wisner and colleagues instead: "the characteristics of a person or group and
-      their situation that influence their capacity to anticipate, cope with, resist
-      and recover from the impact of a natural hazard" (Wisner et al. 2004, 11), a
-      capacity rooted in the distribution of power and resources, the history this
-      story follows.</p>
-      <p>Keeping exposure and vulnerability apart matters. Measured through
-      population, GDP or money (Wang et al. 2011; World Bank 2025, 50),
-      "vulnerability" becomes a count of what is present, and a wealthy street in
-      Las Condes looks more at risk than a poor one in Maipú. In Santiago, experts
-      weighted physical exposure far above the social conditions affected households
-      valued most (Müller, Reiter, and Weiland 2011, 2120–21), and what is present in
-      a hazard zone does not predict its vulnerability (Müller 2013, 1933, 1945–46;
-      see also Ebert et al. 2010, 312). Building on Müller, this project separates
-      the two, and splits exposure in two:</p>
+    center: [-70.66, -33.47]
+    zoom: 10.1
+    pitch: 55
+    bearing: 10
+    alignment: full
+    speed: 0.45   # a slower, eased flight between chapters (about 2.5 s)
+    padding: 0   # full page: no camera offset for the card
+    layers:
+      show: [story-growth, story-growth-line, story-comuna-names]
+      hide: [story-1576-1751, story-1576-1751-glow, story-1576-1751-line, story-1752-1929, story-1752-1929-glow, story-1752-1929-line, story-1930-1964, story-1930-1964-glow, story-1930-1964-line, story-1965-1991, story-1965-1991-glow, story-1965-1991-line, story-1992-2024, story-1992-2024-glow, story-1992-2024-line, story-highlight, story-pc-density, story-colector-glow, story-colector, story-colector-density-glow, story-colector-density, story-hydro-ravines, story-hydro-streams-glow, story-hydro-streams, story-hydro-rivers-glow, story-hydro-rivers, story-events-glow, story-events, story-events-label, story-events-label-left]
+
+
+  # Second half of the framework (split from "risk"): one screen of map,
+  # then the model leads as the page's figure.
+  - id: risk-model
+    title: What is risk?
+    description: >-
+      <div class="map-screen"><p>Santiago today, by when it was built</p></div>
       <p class="story-equation">Risk = Trigger × Physical exposure × Social exposure × Vulnerability</p>
       <div class="story-model">
       <div class="sm-card"><span class="sm-name">Trigger</span>
@@ -700,6 +699,24 @@ chapters:
       among the poorest 40%; in Vitacura, 6% (Observatorio de Ciudades UC
       2019).</span></div>
       </div>
+      <p>The World Bank places risk where a <b>hazard</b>, <b>exposure</b> ("the
+      presence, location, and inventory" of people and assets in hazard-prone areas)
+      and <b>vulnerability</b> (the "propensity or predisposition" to be adversely
+      affected) meet (World Bank 2025, 38). This project takes vulnerability from
+      Wisner and colleagues instead: "the characteristics of a person or group and
+      their situation that influence their capacity to anticipate, cope with, resist
+      and recover from the impact of a natural hazard" (Wisner et al. 2004, 11), a
+      capacity rooted in the distribution of power and resources, the history this
+      story follows.</p>
+      <p>Keeping exposure and vulnerability apart matters. Measured through
+      population, GDP or money (Wang et al. 2011; World Bank 2025, 50),
+      "vulnerability" becomes a count of what is present, and a wealthy street in
+      Las Condes looks more at risk than a poor one in Maipú. In Santiago, experts
+      weighted physical exposure far above the social conditions affected households
+      valued most (Müller, Reiter, and Weiland 2011, 2120–21), and what is present in
+      a hazard zone does not predict its vulnerability (Müller 2013, 1933, 1945–46;
+      see also Ebert et al. 2010, 312). Building on Müller, this project separates
+      the two, and splits exposure in two, as in the model above.</p>
       <p>Like the "pseudo-equation" R = H × V of Wisner and colleagues, it shows how
       the parts relate rather than measuring them (Wisner et al. 2004, 49). Unlike
       the World Bank's, it does not start from the hazard: the hazard is the
@@ -899,7 +916,7 @@ chapters:
       city. The grid the floods shaped for two centuries is one of the safest parts
       of today's Santiago.</p>
       <p class="story-maps-head">Historic maps</p>
-      <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1552.jpg" alt="Santiago en 1552" loading="lazy">
+      <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1552.jpg" width="1677" height="1800" alt="Santiago en 1552" loading="lazy">
       <figcaption>Santiago en 1552, drawn around 1900 after a sketch by Tomás Thayer
       Ojeda · Biblioteca Nacional de Chile, via <a
       href="https://commons.wikimedia.org/wiki/File:Mapa_Santiago_en_1552.jpg">Wikimedia
@@ -908,7 +925,7 @@ chapters:
       around the Plaza Mayor are granted to Pedro de Valdivia and his captains, the
       rest are only drawn. The Mapocho runs in braided channels along the north
       edge, and Santa Lucía hill marks the east.</p>
-      <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1646.jpg" alt="Prospectiva y planta de la ciudad de Santiago, 1646" loading="lazy">
+      <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1646.jpg" width="1224" height="1800" alt="Prospectiva y planta de la ciudad de Santiago, 1646" loading="lazy">
       <figcaption>Prospectiva y planta de la ciudad de Santiago, from Alonso de
       Ovalle's Histórica relación del Reyno de Chile (Rome, 1646) · Memoria Chilena,
       via <a
@@ -956,7 +973,7 @@ chapters:
       Obreras) (Munizaga 1980).</p>
       <p class="story-risk"><b>Risk today.</b> 2.4 risk-weighted puntos críticos per km² built, among the lowest in the city. The city that walled and then channelled its river is little more at risk than the colonial grid.</p>
       <p class="story-maps-head">Historic maps</p>
-      <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1831.jpg" alt="Plano de Santiago, 1831" loading="lazy">
+      <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1831.jpg" width="581" height="510" alt="Plano de Santiago, 1831" loading="lazy">
       <figcaption>Plano de Santiago, 1831, from Claudio Gay's Historia física y
       política de Chile (atlas lithographed in Paris) · <a
       href="https://commons.wikimedia.org/wiki/File:Plano_de_Santiago_(1831).jpg">Wikimedia
@@ -965,7 +982,7 @@ chapters:
       The tajamares line the south bank of the Mapocho, the Puente de Cal y Canto
       crosses to La Chimba, and La Cañada has become the Alameda, a tree-lined
       avenue on the old riverbed. Beyond it, fields.</p>
-      <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1871.jpg" alt="Plano topográfico de la ciudad de Santiago de Chile, 1871" loading="lazy">
+      <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1871.jpg" width="1800" height="1229" alt="Plano topográfico de la ciudad de Santiago de Chile, 1871" loading="lazy">
       <figcaption>Plano topográfico de la ciudad de Santiago de Chile, 1871,
       engraved by Erhard, Paris · archivovisual.cl, via <a
       href="https://commons.wikimedia.org/wiki/File:Plano_topografico_de_Santiago.jpg">Wikimedia
@@ -974,7 +991,7 @@ chapters:
       Quinta Normal and south past the Alameda de las Delicias to the Campo de
       Marte. The Mapocho still spreads in braided channels and islands between the
       tajamares: it would be twenty more years before it was channelled.</p>
-      <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1895.jpg" alt="Plano de Santiago, 1895, by Nicanor Boloña" loading="lazy">
+      <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1895.jpg" width="1518" height="1800" alt="Plano de Santiago, 1895, by Nicanor Boloña" loading="lazy">
       <figcaption>Plano de Santiago, 1895, completed and published by Nicanor Boloña
       · Memoria Chilena, via <a
       href="https://commons.wikimedia.org/wiki/File:Plano_de_Santiago,_por_Nicol%C3%A1s_Boloña.jpg">Wikimedia
@@ -984,7 +1001,7 @@ chapters:
       south, east and west, with the transformation plan's new streets marked as
       approved and partly built. Railways, tramways, the Parque Cousiño and the Club
       Hípico fill the south, up to the Zanjón de la Aguada.</p>
-      <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1929.jpg" alt="Santiago, 1929, at 1:250,000" loading="lazy">
+      <figure class="story-map"><img src="/jal2367_GIS4DP_Final1/img/historic/santiago-1929.jpg" width="1104" height="1144" alt="Santiago, 1929, at 1:250,000" loading="lazy">
       <figcaption>Santiago, 1929, at 1:250,000 · Touring Club Italiano, via <a
       href="https://commons.wikimedia.org/wiki/File:Santiago1929.jpg">Wikimedia
       Commons</a> (David Rumsey Map Collection), public domain</figcaption></figure>

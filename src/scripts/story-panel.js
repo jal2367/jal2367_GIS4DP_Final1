@@ -1,8 +1,7 @@
-// Risk page (the story): a thin rail on the far left with a Home button and
-// the chapter progress (the story's chapter dots; each chapter's title shows
-// on hover or focus). The size legend, north arrow and scale bar sit in a
-// small card at the bottom right. Styled in
-// src/styles/global.css (.story-panel).
+// Risk page (the story): a thin rail on the far left with Home and Restart
+// buttons (the story's chapter dots are moved here and kept hidden). The
+// size legend sits in a small card at the bottom right; the north arrow and
+// scale bar sit on the map. Styled in src/styles/global.css (.story-panel).
 //
 // The panel lives inside <ml-scrollytelling> so the story keeps updating the
 // chapter dots it moves there.
@@ -63,11 +62,16 @@ function build(story) {
   progress.appendChild(markers);
   panel.appendChild(progress);
 
-  // Size legend, north arrow and scale bar: a small card at the bottom right.
+  // Size legend: a small card at the bottom right, shown only while the
+  // hexagons it explains are on the map. The north arrow and scale bar sit
+  // on the map itself, bottom left of the open part, and move with it.
   const foot = document.createElement("div");
   foot.className = "story-panel-foot";
   foot.appendChild(legend);
   story.appendChild(foot);
+  const compass = document.getElementById("map-compass");
+  const mapBox = story.querySelector(":scope > .scrolly-map-container");
+  if (compass && mapBox) mapBox.appendChild(compass);
 
   story.appendChild(panel);
   story.classList.add("has-story-panel");

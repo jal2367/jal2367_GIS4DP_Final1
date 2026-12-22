@@ -5309,3 +5309,90 @@ ml-scrollytelling .scrolly-chapter.align-full:not([data-chapter-id="intro"]) .ch
 ml-scrollytelling .scrolly-chapter.align-full:not([data-chapter-id="intro"]) .chapter-content.has-map-screen { background: none !important; }
 /* The map and the title slide off to the right: no sideways scrollbar. */
 body:has(ml-scrollytelling), ml-scrollytelling { overflow-x: clip; }
+
+/* --- Risk page review (Dec 2026) ----------------------------------------- */
+/* Side chapters: the text keeps the column's 440 px; only the historic
+   plates run out over the map. */
+ml-scrollytelling .scrolly-chapter.align-left .chapter-description {
+  width: 100% !important;
+  min-width: 0;
+  max-width: calc(var(--col-w) - 48px) !important;
+}
+/* Map-screen captions show only while their screen does (fade with the
+   column moving out), never stranded above the chapter title. */
+ml-scrollytelling .chapter-content > .map-screen p { opacity: var(--hide); }
+
+/* Side-chapter text rides with the column (--col-x, story-motion.js). The
+   first-view rise uses the translate property, so it never lags the
+   scroll-linked transform. */
+ml-scrollytelling .scrolly-chapter.align-left .chapter-content > :not(.map-screen) {
+  transform: translate3d(var(--col-x, 0px), 0, 0);
+}
+ml-scrollytelling .scrolly-chapter.align-left .chapter-content { transform: none !important; }
+@media (prefers-reduced-motion: no-preference) {
+  ml-scrollytelling .scrolly-chapter.align-left .chapter-content { transition: opacity 400ms var(--ease), translate 400ms var(--ease) !important; }
+  ml-scrollytelling .scrolly-chapter.align-left .chapter-content:not(.is-seen) { translate: 0 8px; }
+}
+
+/* Period chapters: the finding first, the history folded (story-motion.js
+   periodLayout). */
+ml-scrollytelling .story-history { margin: 16px 0 8px; }
+ml-scrollytelling .story-history > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-ctl);
+  font: 500 13px var(--font-sans);
+  color: var(--text-1);
+  cursor: pointer;
+  list-style: none;
+  transition: background-color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
+}
+ml-scrollytelling .story-history > summary::-webkit-details-marker { display: none; }
+ml-scrollytelling .story-history > summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform var(--dur-1) var(--ease);
+}
+ml-scrollytelling .story-history[open] > summary::after { transform: translateY(1px) rotate(-135deg); }
+ml-scrollytelling .story-history > summary:hover { background: var(--ink-2); border-color: var(--text-3); }
+ml-scrollytelling .story-history > summary:focus-visible { outline: 2px solid var(--text-2); outline-offset: 2px; }
+ml-scrollytelling .story-history[open] > summary { margin-bottom: 12px; }
+
+/* North arrow and scale bar: on the map, bottom left of its open part; the
+   legend card holds only the legend, and only when it applies. */
+ml-scrollytelling > .scrolly-map-container > #map-compass {
+  position: absolute;
+  left: calc(var(--rail-w) + var(--col-w) + 16px);
+  bottom: 12px;
+  z-index: 2;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--text-2);
+}
+ml-scrollytelling:is([data-active-chapter="intro"], [data-active-chapter="about"], [data-active-chapter="risk"], [data-active-chapter="risk-model"]) > .story-panel-foot { opacity: 0; pointer-events: none; }
+@media (max-width: 640px) {
+  ml-scrollytelling > .scrolly-map-container > #map-compass { left: 12px; }
+}
+/* Plans carry their real width and height (santiago.yaml), so their space
+   is kept before they load and the page never jumps. */
+ml-scrollytelling .story-map img { height: auto; }
+/* Links in captions: the page's text colours, not browser blue. */
+ml-scrollytelling .chapter-description :is(figcaption, .story-refs) a { color: var(--text-2); text-decoration-color: var(--line-strong); text-underline-offset: 2px; }
+ml-scrollytelling .chapter-description :is(figcaption, .story-refs) a:hover { color: var(--text-1); text-decoration-color: currentColor; }
+/* Phones: the title sits on a dark fade over the map so it stays readable. */
+@media (max-width: 640px) {
+  ml-scrollytelling .scrolly-chapter[data-chapter-id="intro"] .chapter-content .story-hero {
+    margin: -16px -16px 0;
+    padding: 16px 16px 48px;
+    background: linear-gradient(180deg, rgba(21, 17, 13, 0.92) 0, rgba(21, 17, 13, 0.92) 70%, rgba(21, 17, 13, 0) 100%);
+  }
+}
