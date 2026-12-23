@@ -1,0 +1,370 @@
+/* Methodology (src/pages/methodology.astro): how each layer was made. The
+   contents, the title and the text styles it shares with the Overview (.ov-*)
+   and the rail (.page-rail) are in global.css. */
+
+.overview.method-page { border-top: 0; padding-top: 88px; }
+
+/* Group swatches, as on the Explore map's layer cards. */
+.m-sw { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 2px; }
+.ov-toc .m-sw { align-self: flex-start; margin: 5px -4px 0 0; }
+
+/* Methodology text: the proposal's type scale. Groups open with a hairline
+   (h2, like the proposal's sections); their parts step down (h3). */
+.method-page .ov-body { max-width: none; }
+.method-prose { max-width: none; }
+.method-prose .m-section { scroll-margin-top: 24px; }
+/* Text keeps its measure; figures and tables use the page's whole width. */
+.method-prose .m-section > * { max-width: 68ch; }
+.method-prose .m-section > :is(h2, .hx, .m-wide, .m-sources) { max-width: 880px; }
+.method-prose .m-section > * + * { margin-top: 16px; }
+.method-prose h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 56px 0 0 !important;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-sans) !important;
+  font-weight: 500 !important;
+  font-size: 1.5rem !important;
+  line-height: 1.3 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  color: var(--text-1);
+  text-wrap: balance;
+}
+.method-prose .m-section:first-child h2 { margin-top: 32px !important; }
+.method-prose h2 .toc-num { min-width: 0; font-size: 1rem; }
+.method-prose h2 .m-sw { width: 10px; height: 10px; align-self: center; }
+.method-prose h3 {
+  margin: 40px 0 0 !important;
+  padding-top: 0;
+  border-top: 0;
+  font-family: var(--font-sans) !important;
+  font-weight: 500 !important;
+  font-size: 1.125rem !important;
+  line-height: 1.3 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  color: var(--text-1);
+}
+.method-prose .m-section > h3 + * { margin-top: 12px; }
+.method-prose :is(ul, ol) { margin-bottom: 0; padding-left: 1.25em; }
+.method-prose ul { list-style: disc; }
+.method-prose ol { list-style: decimal; }
+.method-prose li + li { margin-top: 8px; }
+.method-prose li::marker { color: var(--text-3); }
+.method-prose b { font-weight: 600; color: var(--text-1); }
+.method-prose .m-figures b { font-variant-numeric: tabular-nums; }
+.method-prose code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--ink-2);
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: max(12px, 0.8125em);
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+
+/* Marks for what the author still has to fill in: dashed amber, quiet. */
+.todo-tag {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 0 6px;
+  border: 1px dashed color-mix(in srgb, var(--todo) 70%, transparent);
+  border-radius: 4px;
+  font: 500 0.75rem/1.5 var(--font-sans);
+  color: var(--todo);
+  white-space: nowrap;
+  vertical-align: 1px;
+}
+.ov-body .todo-legend { margin: 0 0 8px; font-size: 0.875rem; color: var(--text-3); }
+.method-prose .todo-block {
+  padding: 12px 16px;
+  border: 1px dashed color-mix(in srgb, var(--todo) 45%, transparent);
+  border-radius: var(--r-ctl);
+  color: var(--text-3);
+}
+.method-prose .m-pending h2 { color: var(--text-2); }
+
+/* The urbanization flow: three inputs, eight steps, the layer. Nodes are
+   the site's cards at a smaller size, joined by a hairline down the middle. */
+.method-prose .m-flow { display: grid; gap: 12px; margin: 24px 0 0; }
+.method-prose .m-flow :is(ul, ol) { margin: 0; padding: 0; list-style: none; }
+.method-prose .m-flow li + li { margin-top: 0; }
+.m-flow-inputs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.m-flow-steps { display: grid; gap: 12px; }
+.m-node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--ink-1);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.m-node.is-pending { border-style: dashed; border-color: color-mix(in srgb, var(--todo) 55%, transparent); }
+.m-node-kind { font-size: 0.75rem; color: var(--text-3); }
+.method-prose .m-node-title { font-size: 0.875rem; font-weight: 500; color: var(--text-1); }
+.m-node-text { color: var(--text-2); }
+.m-node-todo { margin-top: 4px; font-size: 0.75rem; color: var(--text-3); }
+.m-node.is-step { flex-direction: row; gap: 12px; }
+.m-step-num { flex: none; width: 12px; font-size: 0.875rem; font-variant-numeric: tabular-nums; color: var(--text-3); }
+.m-step-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.m-node-uses { margin-top: 2px; font-size: 0.75rem; color: var(--text-3); }
+.m-flow-steps > li::before,
+.m-flow > .is-output::before {
+  content: "";
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  width: 1px;
+  height: 12px;
+  background: var(--line-strong);
+}
+.m-node.is-output { border-color: var(--line-strong); background: var(--ink-2); }
+.m-ramp {
+  display: block;
+  width: 160px;
+  height: 4px;
+  margin-top: 8px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--g1) 20%, var(--g2) 20% 40%, var(--g3) 40% 60%, var(--g4) 60% 80%, var(--g5) 80%);
+}
+.method-prose .m-flow figcaption { font-size: 0.8125rem; color: var(--text-3); }
+
+/* Sources: a quiet table; on phones each row becomes a short block. */
+.method-prose .m-sources { width: 100%; border-collapse: collapse; font-size: 0.8125rem; line-height: 1.55; }
+.method-prose .m-sources th {
+  padding: 0 16px 8px 0;
+  border-bottom: 1px solid var(--line-strong);
+  font: 500 0.8125rem/1.4 var(--font-sans);
+  text-align: left;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text-3);
+}
+.method-prose .m-sources td { padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--text-2); }
+.method-prose .m-sources td:first-child { width: 26%; color: var(--text-1); }
+.method-prose .m-sources :is(th, td):last-child { padding-right: 0; }
+
+.ov-head .m-lead { max-width: 60ch; margin: -12px 0 0; color: var(--text-2); font-size: 1.0625rem; line-height: 1.6; }
+.ov-head .todo-legend { margin: 12px 0 0; font-size: 0.875rem; color: var(--text-3); }
+
+/* ---- One hexagon, step by step (src/scripts/method-hexagon.js) ------------- */
+
+.hx {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  margin-top: 24px !important;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-card);
+  background: var(--ink-1);
+}
+.hx-pick { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 18px; border-bottom: 1px solid var(--line); font-size: 0.875rem; }
+.hx-stage { position: relative; min-height: 440px; background: var(--ink-0); }
+.hx-map { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+/* 500 m, at whatever scale the drawing is. */
+.hx-rule { position: absolute; bottom: 8px; left: 8px; padding: 6px 8px; border-radius: 4px; background: color-mix(in srgb, var(--ink-0) 78%, transparent); color: var(--text-1); font-size: 0.75rem; line-height: 1; }
+.hx-rule i { display: block; width: var(--w); height: 5px; margin-bottom: 6px; border: 1px solid currentColor; border-top: 0; }
+
+/* What each step shows. */
+.hx-map > *, .hx-map g > * { transition: opacity 500ms var(--ease), fill 500ms var(--ease), transform 700ms var(--ease); }
+.hx-ground { fill: #6b6051; opacity: 0.16; }
+.hx-map[data-step="1"] .hx-ground { opacity: 1; }
+.hx-map[data-step="7"] .hx-ground { opacity: 0.08; }
+.hx-paper { fill: var(--ink-0); }
+.hx-hatch { fill: var(--text-2); }
+.hx-map :is(.hx-raw, .hx-pieces) { opacity: 0; }
+.hx-map :is(.hx-raw, .hx-pieces) path { stroke: var(--ink-0); stroke-width: 2.5; }
+.hx-map .is-dim { opacity: 0.16; }
+.hx-map[data-step="1"] .hx-paper { opacity: 0; }
+.hx-map:is([data-step="2"], [data-step="3"], [data-step="4"], [data-step="5"]) .hx-pieces { opacity: 1; }
+.hx-map[data-step="2"] .hx-raw { opacity: 1; }
+.hx-map[data-step="3"] .hx-raw { opacity: 0.55; }
+.hx-map[data-step="3"] .hx-raw path { fill: url(#hx-hatch); stroke: none; }
+.hx-map[data-step="5"] .hx-pieces { opacity: 0.35; }
+.hx-one { fill: var(--c); fill-opacity: 0; stroke: var(--text-1); stroke-width: 5; vector-effect: non-scaling-stroke; transition: fill-opacity 500ms var(--ease), transform 700ms var(--ease), stroke 500ms var(--ease) !important; }
+.hx-map .hx-one { stroke-width: 1.5px; }
+.hx-map[data-step="5"] .hx-one { fill-opacity: 0.72; stroke: var(--c); }
+.hx-map:is([data-step="6"], [data-step="7"]) .hx-one { fill-opacity: 1; stroke: var(--text-1); transform: scale(var(--size)); }
+.hx-full { fill: none; stroke: var(--text-3); stroke-width: 1.5px; stroke-dasharray: 4 5; vector-effect: non-scaling-stroke; opacity: 0; }
+.hx-map[data-step="6"] .hx-full { opacity: 1; }
+.hx-near { opacity: 0; transform: var(--at) scale(0); }
+.hx-map[data-step="7"] .hx-near { opacity: 0.92; transform: var(--at) scale(var(--size)); transition-delay: var(--wait); }
+
+.hx-panel { display: flex; flex-direction: column; border-left: 1px solid var(--line); }
+.method-prose .hx-steps { margin: 0; padding: 8px; border-bottom: 1px solid var(--line); list-style: none; }
+.method-prose .hx-steps li + li { margin-top: 0; }
+.hx-steps button {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: var(--r-ctl);
+  background: none;
+  color: var(--text-3);
+  font: 400 0.875rem/1.5 var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease);
+}
+.hx-steps button span { width: 1ch; font-variant-numeric: tabular-nums; }
+.hx-steps button.is-done { color: var(--text-2); }
+.hx-steps button:hover { color: var(--text-1); }
+.hx-steps button[aria-current] { background: var(--ink-2); color: var(--text-1); }
+.hx-steps button[aria-current] span { color: var(--accent); }
+.hx-now { flex: 1; min-height: 240px; padding: 14px 18px 8px; font-size: 0.875rem; line-height: 1.6; }
+/* The step's name: the list shows it on wide screens. */
+.hx-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.hx-say { text-wrap: pretty; }
+.hx-chart { margin-top: 14px; }
+.hx-chart:empty { display: none; }
+.hx-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 18px 16px; }
+.hx-count { color: var(--text-3); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.hx-btn {
+  min-height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-ctl);
+  background: none;
+  color: var(--text-1);
+  font: 500 0.875rem/1 var(--font-sans);
+  cursor: pointer;
+  transition: border-color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease), opacity var(--dur-1) var(--ease);
+}
+.hx-btn:hover { border-color: var(--text-3); }
+.hx-btn.is-main { min-width: 104px; background: var(--text-1); color: var(--ink-0); border-color: transparent; }
+.hx-btn:disabled { opacity: 0.35; cursor: default; }
+.hx :is(button, a, li):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Its charts. */
+.method-prose .hx-dates { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 2px 8px; margin: 0; padding: 0; list-style: none; }
+.method-prose .hx-dates li { display: flex; align-items: center; gap: 8px; margin: 0; padding: 3px 6px; border-radius: 4px; font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.hx-dates li:hover { background: var(--ink-2); }
+.hx-dates i, .hx-place i { flex: none; width: 10px; height: 10px; border-radius: 2px; background: var(--c); }
+.hx-dates span { color: var(--text-3); }
+.hx-dates.is-key i { border: 1px solid var(--text-3); }
+.hx-dates.is-key span { color: var(--text-2); }
+.hx-ends { display: flex; justify-content: space-between; margin-top: 6px !important; color: var(--text-3); font-size: 0.75rem; }
+.hx-share { position: relative; padding-top: 22px; }
+.hx-bar { display: flex; gap: 2px; height: 22px; border-radius: 4px; background: var(--ink-2); overflow: hidden; }
+.hx-bar i { flex: none; min-width: 1px; background: var(--c); }
+.hx-least { position: absolute; top: 0; padding-left: 6px; border-left: 2px solid var(--text-1); height: 48px; color: var(--text-1); font-size: 0.75rem; line-height: 1.2; }
+.hx-balance { position: relative; padding-bottom: 30px; }
+.hx-beam { position: relative; height: 72px; border-bottom: 2px solid var(--text-2); }
+.hx-beam i { position: absolute; bottom: 3px; width: var(--d); height: var(--d); margin-left: calc(var(--d) / -2); border: 1px solid var(--ink-1); border-radius: 50%; background: var(--c); }
+.hx-pivot { position: absolute; top: 74px; display: grid; justify-items: center; width: 0; transition: left 900ms cubic-bezier(0.3, 1.3, 0.5, 1); }
+.hx-pivot::before { content: ""; border: 8px solid transparent; border-top: 0; border-bottom: 12px solid var(--text-1); }
+.hx-pivot b { margin-top: 2px; font-size: 0.875rem; }
+.method-prose .hx-speed ul { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: end; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.method-prose .hx-speed li { display: grid; justify-items: center; gap: 4px; margin: 0; color: var(--text-3); font-size: 0.75rem; line-height: 1.3; text-align: center; }
+.hx-speed svg { width: 100%; max-width: 52px; }
+.hx-speed path { fill: none; stroke: var(--text-3); stroke-width: 2; }
+.hx-speed .is-own { color: var(--text-1); }
+.hx-speed .is-own path { fill: var(--c); stroke: none; }
+.hx-speed p { margin-top: 6px !important; color: var(--text-3); font-size: 0.75rem; }
+.hx-place p { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.hx-place a { display: inline-block; margin-top: 12px; padding: 4px 0; }
+
+/* ---- Decisions: a list to scan, each opens on its reason -------------------- */
+
+.method-prose .m-decisions { padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.method-prose .m-decisions li { margin: 0; border-bottom: 1px solid var(--line); }
+.m-decisions summary,
+.m-flow-more > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  color: var(--text-1);
+  font-weight: 500;
+  line-height: 1.5;
+  list-style: none;
+  cursor: pointer;
+}
+.m-decisions summary::-webkit-details-marker, .m-flow-more > summary::-webkit-details-marker { display: none; }
+.m-decisions summary::after, .m-flow-more > summary::after { content: "+"; margin-left: auto; color: var(--text-3); font: 400 1.25rem/1 var(--font-sans); }
+.m-decisions details[open] summary::after, .m-flow-more[open] > summary::after { content: "−"; }
+:is(.m-decisions, .m-flow-more) summary:hover::after { color: var(--text-1); }
+:is(.m-decisions, .m-flow-more) summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.m-decisions p { padding: 0 32px 14px 0; }
+.m-flow-more { border-block: 1px solid var(--line); }
+
+/* ---- Keys: how the water and the points are drawn ---------------------------- */
+
+.m-key { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 16px; margin: 24px 0 0; padding: 20px; border: 1px solid var(--line-strong); border-radius: var(--r-card); background: var(--ink-1); }
+.m-key div { display: grid; gap: 8px; align-content: end; font-size: 0.8125rem; line-height: 1.4; }
+.m-key b { display: block; }
+.m-key span { color: var(--text-3); }
+.m-key .m-line { height: 28px; background: linear-gradient(var(--c) 0 0) center / 100% var(--w) no-repeat; }
+.m-key .m-line.is-dashed { background: repeating-linear-gradient(90deg, var(--c) 0 8px, transparent 8px 13px) center / 100% var(--w) no-repeat; }
+.m-key .m-dot { width: var(--d); height: var(--d); border-radius: 50%; background: var(--c); }
+.m-key .m-dot.is-hot { box-shadow: 0 0 18px 4px rgba(255, 82, 255, 0.55); }
+.m-key .m-step { height: 28px; border-radius: 3px; background: var(--c); }
+/* Sixteen bajo beside the one muy alto they weigh as much as. */
+.m-weights { grid-template-columns: repeat(4, minmax(80px, 1fr)) minmax(232px, 2.2fr); }
+.m-key .m-equal { padding-left: 24px; border-left: 1px solid var(--line); }
+.m-equal p:first-child { display: grid; grid-template-columns: repeat(8, 12.7px); gap: 6px; align-content: end; }
+
+/* ---- Figures: a table with its numbers drawn as bars -------------------------- */
+
+.method-prose .m-bars { width: 100%; margin-top: 24px; border-collapse: collapse; font-size: 0.875rem; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.m-bars caption, .m-split figcaption { padding-bottom: 8px; color: var(--text-2); font-size: 0.875rem; text-align: left; }
+.m-bars th { width: 1%; padding: 3px 16px 3px 0; color: var(--text-3); font-weight: 400; text-align: left; white-space: nowrap; }
+.m-bars td { padding: 3px 0; }
+.m-bars tr:not(.is-break) td { display: flex; align-items: center; gap: 8px; }
+.m-bars i { flex: none; width: calc(var(--v) * (100% - 64px)); min-width: 2px; height: 12px; border-radius: 0 3px 3px 0; background: var(--c, var(--text-3)); }
+.m-bars span { color: var(--text-3); font-size: 0.8125rem; }
+/* Where the numbers change source. */
+.m-bars .is-break td { padding: 7px 0; color: var(--text-3); font-size: 0.8125rem; }
+.m-bars .is-break td::after { content: ""; display: block; margin-top: 7px; border-top: 1px dashed var(--line-strong); }
+.method-prose .m-split { margin: 20px 0 0; }
+.method-prose .m-split ul { display: flex; gap: 2px; width: calc(var(--share) * 100%); margin: 0; padding: 0; list-style: none; }
+.method-prose .m-split li { flex: var(--n) 0 0; min-width: 0; margin: 0; font-size: 0.8125rem; line-height: 1.4; }
+.m-split i { display: block; height: 16px; margin-bottom: 6px; background: var(--c); }
+.m-split li:first-child i { border-radius: 3px 0 0 3px; }
+.m-split li:last-child i { border-radius: 0 3px 3px 0; }
+.m-split li b { display: block; font-variant-numeric: tabular-nums; }
+.m-split span { color: var(--text-3); white-space: nowrap; }
+/* The second bar has the first one's colours and order: only its numbers. */
+.m-split + .m-split span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (max-width: 760px) {
+  .hx { grid-template-columns: minmax(0, 1fr); }
+  .hx-stage { min-height: 0; aspect-ratio: 1; }
+  .hx-panel { border-top: 1px solid var(--line); border-left: 0; }
+  /* The list of steps folds to its row of numbers; the step's name is above
+     its sentence. */
+  .method-prose .hx-steps { display: flex; justify-content: space-between; gap: 4px; }
+  .hx-steps button { align-items: center; justify-content: center; min-width: 40px; min-height: 40px; padding: 0; font-size: 0; }
+  .hx-steps button span { width: auto; font-size: 0.875rem; }
+  .hx-now { min-height: 272px; }
+  .hx-name { position: static; width: auto; height: auto; margin-bottom: 4px !important; clip-path: none; color: var(--text-1); font-weight: 600; }
+  .m-key { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .m-key .m-equal { grid-column: 1 / -1; padding: 16px 0 0; border-top: 1px solid var(--line); border-left: 0; }
+
+}
+@media (max-width: 640px) {
+  .overview.method-page { padding-top: 32px; }
+  .ov-head .m-lead { margin-top: 8px; }
+  .m-flow-inputs { grid-template-columns: minmax(0, 1fr); }
+  .method-prose .m-sources,
+  .method-prose .m-sources :is(tbody, tr, td) { display: block; width: auto; }
+  .method-prose .m-sources thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .method-prose .m-sources tr { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .method-prose .m-sources td { padding: 0; border: 0; }
+  .method-prose .m-sources td:first-child { width: auto; font-weight: 500; }
+  .method-prose .m-sources td + td { margin-top: 6px; }
+  .method-prose .m-sources td:empty { display: none; }
+  .method-prose .m-sources td:nth-child(2)::before { content: "Source: "; color: var(--text-3); }
+  .method-prose .m-sources td:nth-child(3)::before { content: "Notes: "; color: var(--text-3); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hx-map *, .hx-pivot { transition: none !important; }
+}

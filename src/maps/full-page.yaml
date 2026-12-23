@@ -182,9 +182,12 @@ sources:
   hexa_ismt:
     type: geojson
     url: "/data/Hexa_ismt.geojson"
+  # (generateId: the year player on the page switches hexagons on one by one,
+  # by their place in the file; src/scripts/explore.js)
   hexa_sized:
     type: geojson
     url: "/data/Hexa_sized.geojson"
+    generateId: true
   # hidrografia.geojson is Hydrografia2.geojson made lighter for the web: the
   # whole region (not clipped), the CAD layer names grouped into TIPO, lines
   # simplified to 8 m, coordinates rounded to ~1 m, and all lines of one TIPO
@@ -428,8 +431,8 @@ layers:
     layout:
       visibility: none
     paint:
-      fill-color: "#f0d9ff"
-      fill-opacity: 0.8
+      fill-color: "#fff3df"
+      fill-opacity: 0.92
       fill-outline-color: "#0a0a0a"
     legend: false
 
@@ -440,8 +443,8 @@ layers:
     layout:
       visibility: none
     paint:
-      fill-color: "#d29bff"
-      fill-opacity: 0.8
+      fill-color: "#d1c3ac"
+      fill-opacity: 0.85
       fill-outline-color: "#0a0a0a"
     legend: false
 
@@ -452,8 +455,8 @@ layers:
     layout:
       visibility: none
     paint:
-      fill-color: "#b05cf0"
-      fill-opacity: 0.8
+      fill-color: "#a1937b"
+      fill-opacity: 0.75
       fill-outline-color: "#0a0a0a"
     legend: false
 
@@ -464,8 +467,8 @@ layers:
     layout:
       visibility: none
     paint:
-      fill-color: "#7a1fbf"
-      fill-opacity: 0.8
+      fill-color: "#74674f"
+      fill-opacity: 0.65
       fill-outline-color: "#0a0a0a"
     legend: false
 
@@ -476,9 +479,33 @@ layers:
     layout:
       visibility: none
     paint:
-      fill-color: "#45106b"
-      fill-opacity: 0.8
+      fill-color: "#514737"
+      fill-opacity: 0.55
       fill-outline-color: "#0a0a0a"
+    legend: false
+
+  # The ground shows between the hexagons, and the poorest fifth glows.
+  - id: ismt-gap
+    type: line
+    source: hexa_ismt
+    layout:
+      visibility: none
+    paint:
+      line-color: "#15110d"
+      line-width: ["interpolate", ["linear"], ["zoom"], 10, 1.6, 13, 4]
+    legend: false
+
+  - id: ismt-q1-glow
+    type: line
+    source: hexa_ismt
+    filter: ["==", ["get", "ISMT_q"], 1]
+    layout:
+      visibility: none
+    paint:
+      line-color: "#fff3df"
+      line-width: ["interpolate", ["linear"], ["zoom"], 10, 5, 13, 14]
+      line-blur: ["interpolate", ["linear"], ["zoom"], 10, 5, 13, 14]
+      line-opacity: 0.35
     legend: false
 
   # Invisible comuna areas that make each comuna clickable: a click opens the
@@ -501,15 +528,15 @@ layers:
         cursor: pointer
 
   # ---- Hydrography (merged from the former Hydrography page) ----
-  # Colours (aquamarine / midnight blue / dark violet palette): natural water
-  # in muted blue-greens (calm on the warm basemap), deepest for the biggest (rivers #4fa39a) to palest for
-  # the smallest (ravines #a8c8c1); engineered water in dark violets, deepest
-  # for the biggest system (collector network #9400d3) to palest (reservoirs
-  # and ponds #dba8ff, mostly man-made). Each line has a soft "-glow" copy
-  # underneath (wider, blurred) for the neon look. Width, opacity and glow
-  # step down with size so the hierarchy reads at a glance: rivers and the
-  # collector network boldest, ravines and reservoirs faintest. The layer rail
-  # (src/scripts/layer-rail.js) uses the same colours; keep them in step.
+  # Colours (src/data/palette.js, the same on every page): natural water in
+  # aquamarine, deepest for the biggest (rivers #22d0ae) to palest for the
+  # smallest (ravines #b4efe1); engineered water in electric blue, from the
+  # collector network (#2f8fff) to the palest reservoirs and ponds (#b7c4ff,
+  # mostly man-made), so the drains never read as one of the hexagons'
+  # violets. Each line has a soft "-glow" copy underneath (wider, blurred) for
+  # the neon look. Width, opacity and glow step down with size so the
+  # hierarchy reads at a glance: rivers and the collector network boldest,
+  # ravines and reservoirs faintest.
   #
   # Hydrography (rivers, streams, ravines, canals, reservoirs) all come from
   # the shared "hidrografia" source above; each TIPO is its own layer.
@@ -518,7 +545,7 @@ layers:
     source: hidrografia
     filter: ["==", ["get", "TIPO"], "Ravines"]
     paint:
-      line-color: "#a8c8c1"
+      line-color: "#b4efe1"
       line-width: ["interpolate", ["linear"], ["zoom"], 10, 1.5, 14, 3]
       line-blur: ["interpolate", ["linear"], ["zoom"], 10, 1.2, 14, 2.4]
       line-opacity: 0.08
@@ -530,7 +557,7 @@ layers:
     source: hidrografia
     filter: ["==", ["get", "TIPO"], "Ravines"]
     paint:
-      line-color: "#a8c8c1"
+      line-color: "#b4efe1"
       line-width: ["interpolate", ["linear"], ["zoom"], 10, 0.4, 14, 1]
       line-opacity: 0.45
       line-dasharray: [3, 2]
@@ -549,7 +576,7 @@ layers:
     source: hidrografia
     filter: ["==", ["get", "TIPO"], "Reservoirs and ponds"]
     paint:
-      line-color: "#dba8ff"
+      line-color: "#b7c4ff"
       line-width: ["interpolate", ["linear"], ["zoom"], 10, 2, 14, 4]
       line-blur: ["interpolate", ["linear"], ["zoom"], 10, 1.6, 14, 3.2]
       line-opacity: 0.15
@@ -562,7 +589,7 @@ layers:
     source: hidrografia
     filter: ["==", ["get", "TIPO"], "Reservoirs and ponds"]
     paint:
-      line-color: "#dba8ff"
+      line-color: "#b7c4ff"
       line-width: ["interpolate", ["linear"], ["zoom"], 10, 0.6, 14, 1.5]
       line-opacity: 0.6
     legend: false
@@ -574,7 +601,7 @@ layers:
     source: hidrografia
     filter: ["==", ["get", "TIPO"], "Canals"]
     paint:
-      line-color: "#b44cff"
+      line-color: "#8fbcff"
       line-width: ["interpolate", ["linear"], ["zoom"], 10, 3, 14, 6]
       line-blur: ["interpolate", ["linear"], ["zoom"], 10, 2.4, 14, 4.8]
       line-opacity: 0.2
@@ -587,7 +614,7 @@ layers:
     source: hidrografia
     filter: ["==", ["get", "TIPO"], "Canals"]
     paint:
-      line-color: "#b44cff"
+      line-color: "#8fbcff"
       line-width: ["interpolate", ["linear"], ["zoom"], 10, 0.8, 14, 2]
       line-opacity: 0.75
     legend: false
@@ -598,10 +625,10 @@ layers:
     source: hidrografia
     filter: ["==", ["get", "TIPO"], "Streams"]
     paint:
-      line-color: "#7fb5ad"
+      line-color: "#7fe3cf"
       line-width: ["interpolate", ["linear"], ["zoom"], 10, 4, 14, 9]
       line-blur: ["interpolate", ["linear"], ["zoom"], 10, 3.2, 14, 7.2]
-      line-opacity: 0.06
+      line-opacity: 0.14
     legend: false
 
   - id: hydro-streams
@@ -610,7 +637,7 @@ layers:
     source: hidrografia
     filter: ["==", ["get", "TIPO"], "Streams"]
     paint:
-      line-color: "#7fb5ad"
+      line-color: "#7fe3cf"
       line-width: ["interpolate", ["linear"], ["zoom"], 10, 0.8, 14, 2.2]
       line-opacity: 0.75
     legend: false
@@ -621,10 +648,10 @@ layers:
     source: hidrografia
     filter: ["==", ["get", "TIPO"], "Rivers"]
     paint:
-      line-color: "#4fa39a"
+      line-color: "#22d0ae"
       line-width: ["interpolate", ["linear"], ["zoom"], 10, 10, 14, 24]
       line-blur: ["interpolate", ["linear"], ["zoom"], 10, 8, 14, 19.2]
-      line-opacity: 0.1
+      line-opacity: 0.3
     legend: false
 
   - id: hydro-rivers
@@ -633,14 +660,14 @@ layers:
     source: hidrografia
     filter: ["==", ["get", "TIPO"], "Rivers"]
     paint:
-      line-color: "#4fa39a"
+      line-color: "#22d0ae"
       line-width: ["interpolate", ["linear"], ["zoom"], 10, 1.8, 14, 5]
       line-opacity: 0.85
     legend: false
     interactive: *hydro-popup
 
   # Collector network (Sistema Colector) from the Dirección de Obras
-  # Hidráulicas: the deepest dark violet. sistema_colector.geojson is
+  # Hidráulicas: electric blue. sistema_colector.geojson is
   # "Sistema Colector.geojson" cut down to the Región Metropolitana (1,265 of
   # 2,937 lines) with only the fields used here, simplified to 5 m (0.4 MB),
   # so the page loads faster.
@@ -649,7 +676,7 @@ layers:
     layout: { visibility: none }   # engineered features start off
     source: colector
     paint:
-      line-color: "#9400d3"
+      line-color: "#2f8fff"
       line-width: ["interpolate", ["linear"], ["zoom"], 10, 6, 14, 12]
       line-blur: ["interpolate", ["linear"], ["zoom"], 10, 4.8, 14, 9.6]
       line-opacity: 0.4
@@ -661,7 +688,7 @@ layers:
     label: Collector network
     source: colector
     paint:
-      line-color: "#9400d3"
+      line-color: "#2f8fff"
       line-width: ["interpolate", ["linear"], ["zoom"], 10, 1.6, 14, 4]
       line-opacity: 0.95
     legend: false
@@ -687,23 +714,23 @@ layers:
   # Risk-weighted kernel density of the puntos críticos (a MapLibre
   # heatmap): each point weighted strongly by its risk level (Bajo 0.5,
   # Medio 1, Alto 3, Muy Alto 8: one Muy Alto outweighs 16 Bajo), so hot
-  # spots follow serious risk rather than just many points. Same magenta
-  # ramp as the points, under them.
+  # spots follow serious risk rather than just many points. The points'
+  # magenta, white-hot only where the worst cluster, so single places still
+  # read inside the glow.
   - id: pc-density
     type: heatmap
     layout: { visibility: none }   # off when the page opens
     source: puntos_criticos
     paint:
       heatmap-weight: ["match", ["get", "nivel"], "Muy Alto", 8, "Alto", 3, "Medio", 1, 0.5]
-      heatmap-intensity: ["interpolate", ["linear"], ["zoom"], 9, 0.09, 13, 0.25, 15, 0.45]
-      heatmap-radius: ["interpolate", ["linear"], ["zoom"], 9, 22, 12, 50, 15, 90]
-      heatmap-color: ["interpolate", ["linear"], ["heatmap-density"], 0, "rgba(110, 0, 115, 0)", 0.15, "rgba(110, 0, 115, 0.45)", 0.4, "#b000b3", 0.7, "#ff00ff", 1, "#ff7aff"]
+      heatmap-intensity: ["interpolate", ["linear"], ["zoom"], 9, 0.045, 13, 0.125, 15, 0.225]
+      heatmap-radius: ["interpolate", ["linear"], ["zoom"], 9, 16, 12, 38, 15, 68]
+      heatmap-color: ["interpolate", ["linear"], ["heatmap-density"], 0, "rgba(122, 42, 128, 0)", 0.06, "rgba(122, 42, 128, 0.45)", 0.22, "rgba(168, 36, 172, 0.85)", 0.45, "#f046f0", 0.72, "#ff8cff", 1, "#ffeaff"]
       heatmap-opacity: 0.7
     legend: false
 
-  # Puntos críticos de invierno, graduated magenta (the hexagons' #ff00ff)
-  # by nivel_de_riesgo: dim
-  # and small for Bajo up to bright and large (with a glow) for Muy Alto.
+  # Puntos críticos de invierno, one hue graduated by nivel_de_riesgo: dim
+  # and small for Bajo up to white-hot and large (with a glow) for Muy Alto.
   # One layer per level, so each gets its own pill in the side panel.
 
   - id: pc-bajo
@@ -712,7 +739,7 @@ layers:
     source: puntos_criticos
     filter: ["==", ["get", "nivel"], "Bajo"]
     paint:
-      circle-color: "#6e0073"
+      circle-color: "#7a2a80"
       circle-radius: ["interpolate", ["linear"], ["zoom"], 10, 2, 15, 3.5]
       circle-opacity: 0.85
       circle-stroke-color: "#0a0a0a"
@@ -730,16 +757,16 @@ layers:
               - str: "Comuna: "
               - property: comuna
           - p:
-              - str: "Riesgo: "
+              - str: "Risk level: "
               - property: nivel
           - p:
-              - str: "Causa: "
+              - str: "Cause: "
               - property: causa
           - p:
-              - str: "Acción: "
+              - str: "Planned action: "
               - property: accion
           - p:
-              - str: "Fuente: SENAPRED, Invierno 2026"
+              - str: "Source: SENAPRED, winter 2026"
 
   - id: pc-medio
     type: circle
@@ -747,7 +774,7 @@ layers:
     source: puntos_criticos
     filter: ["==", ["get", "nivel"], "Medio"]
     paint:
-      circle-color: "#b000b3"
+      circle-color: "#b727bb"
       circle-radius: ["interpolate", ["linear"], ["zoom"], 10, 2.6, 15, 4.5]
       circle-opacity: 0.9
       circle-stroke-color: "#0a0a0a"
@@ -761,7 +788,7 @@ layers:
     source: puntos_criticos
     filter: ["==", ["get", "nivel"], "Alto"]
     paint:
-      circle-color: "#ff00ff"
+      circle-color: "#ff52ff"
       circle-radius: ["interpolate", ["linear"], ["zoom"], 10, 3.2, 15, 5.5]
       circle-opacity: 0.95
       circle-stroke-color: "#0a0a0a"
@@ -775,7 +802,7 @@ layers:
     source: puntos_criticos
     filter: ["==", ["get", "nivel"], "Muy Alto"]
     paint:
-      circle-color: "#ff7aff"
+      circle-color: "#ffdcff"
       circle-radius: ["interpolate", ["linear"], ["zoom"], 10, 9, 15, 16]
       circle-blur: 1
       circle-opacity: 0.45
@@ -787,7 +814,7 @@ layers:
     source: puntos_criticos
     filter: ["==", ["get", "nivel"], "Muy Alto"]
     paint:
-      circle-color: "#ff7aff"
+      circle-color: "#ffdcff"
       circle-radius: ["interpolate", ["linear"], ["zoom"], 10, 4, 15, 7]
       circle-opacity: 1
       circle-stroke-color: "#0a0a0a"
@@ -802,7 +829,7 @@ layers:
   # Collector density per comuna: km of collector network (Sistema Colector)
   # inside the comuna divided by its built area in 2024 (km per km2 built),
   # one point per comuna (colector_density.geojson, made by a script). Drawn
-  # as a feathered glowing circle in the collector's violet, its area
+  # as a feathered glowing circle in the collectors' blue, its area
   # proportional to the density (radius ~ sqrt). Off when the page opens.
   - id: colector-density-glow
     type: circle
@@ -811,10 +838,10 @@ layers:
       type: geojson
       url: "/data/colector_density.geojson"
     paint:
-      circle-color: "#9400d3"
-      circle-radius: ["interpolate", ["linear"], ["zoom"], 10, ["*", 32, ["sqrt", ["get", "Density_km_per_km2"]]], 13, ["*", 86, ["sqrt", ["get", "Density_km_per_km2"]]]]
+      circle-color: "#2f8fff"
+      circle-radius: ["interpolate", ["linear"], ["zoom"], 10, ["*", 17, ["sqrt", ["get", "Density_km_per_km2"]]], 13, ["*", 46, ["sqrt", ["get", "Density_km_per_km2"]]]]
       circle-blur: 1
-      circle-opacity: 0.55
+      circle-opacity: 0.4
       circle-pitch-alignment: map
     legend: false
 
@@ -825,10 +852,12 @@ layers:
       type: geojson
       url: "/data/colector_density.geojson"
     paint:
-      circle-color: "#9400d3"
-      circle-radius: ["interpolate", ["linear"], ["zoom"], 10, ["*", 17, ["sqrt", ["get", "Density_km_per_km2"]]], 13, ["*", 46, ["sqrt", ["get", "Density_km_per_km2"]]]]
-      circle-blur: 0.55
-      circle-opacity: 0.9
+      circle-color: "#2f8fff"
+      circle-radius: ["interpolate", ["linear"], ["zoom"], 10, ["*", 8, ["sqrt", ["get", "Density_km_per_km2"]]], 13, ["*", 22, ["sqrt", ["get", "Density_km_per_km2"]]]]
+      circle-blur: 0.15
+      circle-opacity: 0.55
+      circle-stroke-color: "#8fbcff"
+      circle-stroke-width: 1.5
       circle-pitch-alignment: map
     legend: false
 

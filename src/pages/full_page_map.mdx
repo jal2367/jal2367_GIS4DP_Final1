@@ -4,11 +4,16 @@ import { FullPageMap, loadMapConfig } from "@maplibre-yaml/astro";
 import ComunaZoom from "@components/ComunaZoom.astro";
 import SizeLegend from "@components/SizeLegend.astro";
 import MapPanels from "@components/MapPanels.astro";
+import ExploreLenses from "@components/ExploreLenses.astro";
+import MapLoader from "@components/MapLoader.astro";
 
 {/* The map is src/maps/full-page.yaml. It is checked when the site builds. */}
 export const map = await loadMapConfig("./src/maps/full-page.yaml");
 
-<PageLayout title="Explore" description={SITE.DESCRIPTION} bleed>
+<PageLayout title="Explore" description={SITE.DESCRIPTION} page="explore" bleed>
+  {/* The map's layers, stacked, until the map itself is there. */}
+  <MapLoader />
+
   {/* FullPageMap covers the whole window. */}
   <FullPageMap
     config={map}
@@ -16,7 +21,7 @@ export const map = await loadMapConfig("./src/maps/full-page.yaml");
   >
     {/* Graduated size legend, drawn by src/scripts/size-legend.js */}
     <div slot="top-left" id="size-legend" class="accent-growth map-glass">
-      <strong class="map-title">Hexagon size: urbanization rate (ha/yr)</strong>
+      <strong class="map-title">Hexagon size: hectares built a year</strong>
       <svg role="img" aria-label="Hexagon sizes from 0 hectares per year (20%) to 1.80 or more hectares per year (100%)"></svg>
       <div data-scale-note></div>
     </div>
@@ -31,3 +36,6 @@ export const map = await loadMapConfig("./src/maps/full-page.yaml");
 
 {/* Puts the layer panel in the left column and the periods in pill buttons. */}
 <MapPanels />
+
+{/* Four questions at the foot of the map, and what is under the pointer. */}
+<ExploreLenses />

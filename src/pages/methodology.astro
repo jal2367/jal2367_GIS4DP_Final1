@@ -2,6 +2,10 @@
 import PageLayout from "@layouts/PageLayout.astro";
 import { SITE } from "@consts";
 import { url } from "@lib/utils";
+import { DRAINS, PEOPLE, PERIODS, RISK, WATER } from "../data/palette.js";
+import findings from "../data/findings.json";
+import "../styles/kit.css";
+import "../styles/method.css";
 
 // Methodology: how each layer group on the Explore map was made. Each
 // side-panel section on Explore links here (#urbanization, #hydrography...).
@@ -9,15 +13,17 @@ import { url } from "@lib/utils";
 // complete: data origins, citations and steps done outside this site.
 //
 // The page reads like the Overview on the main page (contents on the left,
-// text on the right) and keeps the Risk page's rail: one back arrow.
+// text on the right) and keeps the Risk page's rail: one back arrow. It opens
+// with one hexagon taken apart step by step (src/scripts/method-hexagon.js);
+// the decisions are a list to scan, each opening on its reason.
 // Each group carries the swatch its layers have on the Explore map
 // (src/scripts/layer-rail.js): one colour, or two side by side.
 const groups = [
-  { id: "urbanization", title: "Urbanization", swatch: ["#9b00e8", "#ffff00"] },
-  { id: "hydrography", title: "Hydrography", swatch: ["#4fa39a", "#9400d3"] },
-  { id: "puntos-criticos", title: "Puntos críticos and risk hotspots", swatch: ["#6e0073", "#ff7aff"] },
+  { id: "urbanization", title: "Urbanization", swatch: [PERIODS[0].color, PERIODS[4].color] },
+  { id: "hydrography", title: "Hydrography", swatch: [WATER.river, DRAINS.collector] },
+  { id: "puntos-criticos", title: "Puntos críticos and risk hotspots", swatch: [RISK.Medio, RISK["Muy Alto"]] },
   { id: "base-map", title: "Base map", swatch: ["#8fb0c8", "#9aa4ac"] },
-  { id: "social", title: "Social", swatch: ["#45106b", "#f0d9ff"] },
+  { id: "social", title: "Social", swatch: [PEOPLE[3], PEOPLE[0]] },
   { id: "criticos-placeholder", title: "Planned layer", swatch: [] },
 ];
 // No colour yet (the planned layer): a dashed "to fill" outline instead.
@@ -28,6 +34,35 @@ const swatch = (id: string) => {
 };
 const num = (id: string) => String(groups.findIndex((g) => g.id === id) + 1).padStart(2, "0");
 
+// How the maps draw the water and the points: widths in px at zoom 14
+// (src/maps/full-page.yaml) and the weight of each risk level.
+const lines = [
+  { name: "Rivers", color: WATER.river, width: 5, note: "Natural" },
+  { name: "Streams", color: WATER.stream, width: 2.2, note: "Natural" },
+  { name: "Ravines", color: WATER.ravine, width: 1, dashed: true, note: "Natural" },
+  { name: "Storm collectors", color: DRAINS.collector, width: 2.5, note: "Engineered" },
+  { name: "Canals", color: DRAINS.canal, width: 2, note: "Engineered" },
+  { name: "Reservoirs", color: DRAINS.reservoir, width: 1.5, note: "Engineered" },
+];
+const weights = [
+  { level: "Bajo", weight: 0.5 },
+  { level: "Medio", weight: 1 },
+  { level: "Alto", weight: 3 },
+  { level: "Muy Alto", weight: 8, hot: true },
+] as const;
+const dot = (weight: number) => `${(Math.sqrt(weight) * 18).toFixed(1)}px`;
+const fifths = ["Poorest fifth", "Second", "Third", "Fourth", "Richest fifth"].map((name, i) => ({
+  name, color: PEOPLE[i], range: ["under 0.759", "0.759–0.785", "0.785–0.815", "0.815–0.871", "over 0.871"][i],
+}));
+
+// Key figures drawn as bars. The city by date, on the polygons; from 2000 the
+// source is satellite land cover instead of plans of the city.
+const footprint = [[1900, 35], [1940, 104], [1970, 314], [2000, 880], [2005, 935], [2010, 991], [2015, 1045], [2020, 1094], [2024, 1110]];
+const points = [
+  { name: "Región Metropolitana", total: 2320, levels: [["Muy Alto", 405], ["Alto", 790], ["Medio", 797], ["Bajo", 328]] },
+  { name: "The 32 comunas studied", total: 1179, levels: [["Muy Alto", 189], ["Alto", 407], ["Medio", 405], ["Bajo", 178]] },
+] as { name: string; total: number; levels: [keyof typeof RISK, number][] }[];
+
 // The urbanization method as a flow: three inputs, eight steps, the layer.
 // A step's `uses` names the input it draws on besides the step before it.
 const flow = {
@@ -37,20 +72,20 @@ const flow = {
     { title: "Hexagons and comunas", text: "500 m hexagon grid; 32 comunas, Province of Santiago" },
   ],
   steps: [
-    { title: "Built area from MapBiomas (QGIS)", text: "Reproject · raster calculator: class 24 (infrastructure) only · sieve · polygonize · keep value 1 · fix geometries → Built_Only 2000 … 2024", uses: "MapBiomas Chile" },
+    { title: "Built area from MapBiomas (QGIS)", text: "Reproject, keep only class 24 (infrastructure) with the raster calculator, sieve, polygonize, keep value 1, fix geometries. Gives Built_Only for each year, 2000 to 2024", uses: "MapBiomas Chile" },
     { title: "Urban expansion layers", text: "Each Built_Only year minus Historic Growth and all older years: ground first built that year", uses: "Historic Growth" },
     { title: "Remove roads, keep the continuous city", text: "Roads and corridors under 150 m wide removed; fabric ≥ 150 m wide less than 500 m apart joined; main mass + all built area within 500 m of it (1,110 km²)" },
     { title: "Intersect", text: "Expansion pieces clipped to each hexagon (area per year, UTM 19S); comuna by hexagon centre", uses: "Hexagons and comunas" },
     { title: "Summarize per hexagon", text: "Earliest, latest and area-weighted mean year; built area (ha and % of hexagon)" },
     { title: "Keep hexagons ≥ 30% built, main cluster", text: "5,159 hexagons connected edge to edge" },
     { title: "Urbanization rate", text: "Built ha ÷ years it took to build (ha/yr)" },
-    { title: "Classify and size", text: "Colour: 5 natural breaks of the mean year · Size: urbanization rate" },
+    { title: "Classify and size", text: "Colour from five natural breaks of the mean year, size from the urbanization rate" },
   ],
   output: { title: "Urbanization layer on the Explore map", text: "Reprojected to EPSG:4326 for the web map" },
 };
 ---
 
-<PageLayout title="Methodology" description={SITE.DESCRIPTION}>
+<PageLayout title="Methodology" description={SITE.DESCRIPTION} page="methodology" rail>
   <aside class="page-rail" aria-label="Pages">
     {/* The same arrow as on Risk and Explore: home. If you came from the
         Explore map, it takes you back there as you left it (script below). */}
@@ -63,8 +98,8 @@ const flow = {
 
   <section class="overview method-page" aria-labelledby="m-title">
     <div class="ov-head">
-      <p class="ov-kicker">How the Explore map's layers were made</p>
       <h1 id="m-title" class="ov-title">Methodology</h1>
+      <p class="m-lead">How the Explore map's layers were made: the steps, the decisions behind them and where the data comes from.</p>
       <p class="todo-legend"><span class="todo-tag">To fill</span> marks sources and steps the author still has to complete.</p>
     </div>
     <aside class="ov-panel" aria-label="Contents">
@@ -92,6 +127,13 @@ const flow = {
         built-area layers by the year each area was first built: the Historic Growth classes (<code>crecimiento</code>, 1541–2000) and built area for 2000, 2005, 2010, 2015, 2020 and 2024 (<code>year</code>) extracted from MapBiomas Chile land cover.
       </p>
 
+      <h3>One hexagon, from the ground to the map</h3>
+      <p>Every hexagon went through the same seven steps. Follow one of them, or switch to another part of the city and see how the same rules treat it.</p>
+      <div class="hx" data-hexagon></div>
+
+      <h3>The whole workflow</h3>
+      <details class="m-flow-more m-wide">
+      <summary>Three inputs and eight steps, as run in QGIS and in the site's scripts</summary>
       <figure class="m-flow" aria-labelledby="urb-flow-cap">
         <ul class="m-flow-inputs" aria-label="Inputs">
           {flow.inputs.map((n) => (
@@ -124,6 +166,7 @@ const flow = {
           The urbanization layer, from its three inputs through steps 0 to 7 to the map. Dashed: a source still to fill in.
         </figcaption>
       </figure>
+      </details>
 
       <h3>Sources</h3>
       <table class="m-sources">
@@ -154,34 +197,47 @@ const flow = {
 
       <h3>Key decisions</h3>
       <ul class="m-decisions">
-        <li><b>Built area from MapBiomas class 24.</b> For each year, only MapBiomas' infrastructure class (ID 24) is kept with the raster calculator; small isolated clusters of pixels are removed with a sieve before polygonizing, so single misclassified pixels don't count as urban; only value 1 (built) is exported and geometries are fixed. The rasters are reprojected to EPSG:8951 (UTM 19S) first, so areas are in metres.</li>
-        <li><b>Roads removed.</b> MapBiomas' infrastructure class includes highways and rural roads, which show up as long thin lines of "built" ground. On a 25 m grid, everything narrower than 150 m is separated from the urban fabric (a morphological opening with a 75 m radius). Every thin strip more than 50 m from that wide fabric is a road or a road-side corridor and is cut out of the built area, whatever its shape, so road networks and roads joined to the city's edge go too; thin ground within 50 m of the fabric is its ragged edge and stays. About 283 km² of corridors are removed.</li>
-        <li><b>Continuous urban area only (500 m rule).</b> The map follows the continuous city, not every built patch in the region. Only urban fabric at least 150 m wide can link two places, so roads and single rows of roadside houses never bridge a gap. Fabric separated by 500 m or less is one urban mass (each grown by 250 m; masses whose grown areas touch belong together). The largest mass in 2024 is the continuous city. Every built area within 500 m of it counts, wide or narrow, measured from the built-area polygons themselves (on a 25 m grid of the polygon layer, so to within about 25 m), never from the hexagons; anything farther is left out. This keeps 1,110.4 of 1,642 km²: satellite towns linked to Santiago only by highways (Colina and Chicureo, Lampa, Peñaflor and Talagante, the Cajón del Maipo) are left out. Pieces keep the year they were first built.</li>
-        <li><b>First year built.</b> Each Built_Only layer is clipped by everything built before it (Historic Growth and every earlier year), so each piece of ground is counted once, in the first year it appears ("once built, stays built"). Historic Growth comes first, so its 2000 class takes precedence over Built_Only_2000.</li>
-        <li><b>Area-weighted mean year.</b> Each hexagon's mean year weights every <code>crecimiento</code> year by the built area it covers inside the hexagon, not a simple average of the years present. A hexagon 90% built in 2010 and 10% in 1900 reads about 1999, not 1955, so small slivers of old fabric don't drag recent areas back in time.</li>
-        <li><b>500 m hexagons.</b> Fine enough to follow the edge of the built area and its gaps (parks, rivers, industrial land) while keeping the web file light (about 4 MB).</li>
-        <li><b>At least 30% built.</b> A hexagon counts only if urban surface covers at least 30% of it. Hexagons that only graze scattered built patches are left out, so the layer represents consolidated urban surface rather than every cell touched by a building (5,860 of the 7,932 hexagons with any built area; they hold 1,057 of the 1,110 km²). Continuity is decided before this, on the polygons: a hexagon is only the container the remaining built area is summed into.</li>
-        <li><b>Main body of hexagons only.</b> After the 30% filter, a few hexagons are left on their own: their built area is within 500 m of the city, but the hexagons between them are under 30% built. Only hexagons connected edge to edge to the main body are drawn (5,159; 701 outlying hexagons in 110 small groups are not drawn). This is only about the display: their built area still counts in every km² figure.</li>
-        <li><b>Built area from the polygons, not the hexagons.</b> Every km² figure (the totals, the slider's built area, each comuna's built area in 2000 and 2024, growth and rates, and the collector density) is the surface of the built-area polygons themselves, with the same constraints (continuous city, roads removed). Comuna figures clip the polygons to each comuna's boundary exactly, rather than adding up the hexagons whose centre falls inside it.</li>
-        <li><b>Areas from geometry.</b> All areas are measured from the polygons in UTM zone 19S (true metres), not taken from the source's stored area fields.</li>
-        <li><b>Urbanization rate.</b> Built hectares divided by the years it took to build, counted from the map date before the earliest year present (the source maps are dated 1541, 1600, 1900, 1920, 1940, 1952, 1960, 1970, 1982, 1996, 1998, 2000, 2005, 2010, 2015, 2020 and 2024) to the latest. A hexagon first built in 2010 counts as built over 2005–2010.</li>
-        <li><b>Natural breaks (Jenks), 5 classes</b> of the area-weighted mean year for colour, so periods follow the data rather than fixed dates. The breaks are kept from the previous run of the data, so the periods stay the same across the site; with the roads removed the breaks fall at 1751, 1929, 1964 and 1990, within two years of them.</li>
-        <li><b>Size cap at the 90th percentile.</b> Hexagon width runs from 20% (0 ha/yr) to 100% at 1.80 ha/yr, so a few extreme values don't shrink everything else.</li>
-        <li><b>Comuna assignment by centre.</b> Each hexagon belongs to the comuna that contains its centre. Comuna built-area figures (2000 and 2024, growth, rates) clip the built polygons to the comuna boundary exactly; hexagon counts and mean years use the hexagon centre.</li>
+        <li><details><summary>Built area from MapBiomas class 24</summary><p>For each year, only MapBiomas' infrastructure class (ID 24) is kept with the raster calculator; small isolated clusters of pixels are removed with a sieve before polygonizing, so single misclassified pixels don't count as urban; only value 1 (built) is exported and geometries are fixed. The rasters are reprojected to EPSG:8951 (UTM 19S) first, so areas are in metres.</p></details></li>
+        <li><details><summary>Roads removed</summary><p>MapBiomas' infrastructure class includes highways and rural roads, which show up as long thin lines of "built" ground. On a 25 m grid, everything narrower than 150 m is separated from the urban fabric (a morphological opening with a 75 m radius). Every thin strip more than 50 m from that wide fabric is a road or a road-side corridor and is cut out of the built area, whatever its shape, so road networks and roads joined to the city's edge go too; thin ground within 50 m of the fabric is its ragged edge and stays. About 283 km² of corridors are removed.</p></details></li>
+        <li><details><summary>Continuous urban area only (500 m rule)</summary><p>The map follows the continuous city, not every built patch in the region. Only urban fabric at least 150 m wide can link two places, so roads and single rows of roadside houses never bridge a gap. Fabric separated by 500 m or less is one urban mass (each grown by 250 m; masses whose grown areas touch belong together). The largest mass in 2024 is the continuous city. Every built area within 500 m of it counts, wide or narrow, measured from the built-area polygons themselves (on a 25 m grid of the polygon layer, so to within about 25 m), never from the hexagons; anything farther is left out. This keeps 1,110.4 of 1,642 km²: satellite towns linked to Santiago only by highways (Colina and Chicureo, Lampa, Peñaflor and Talagante, the Cajón del Maipo) are left out. Pieces keep the year they were first built.</p></details></li>
+        <li><details><summary>First year built</summary><p>Each Built_Only layer is clipped by everything built before it (Historic Growth and every earlier year), so each piece of ground is counted once, in the first year it appears ("once built, stays built"). Historic Growth comes first, so its 2000 class takes precedence over Built_Only_2000.</p></details></li>
+        <li><details><summary>Area-weighted mean year</summary><p>Each hexagon's mean year weights every <code>crecimiento</code> year by the built area it covers inside the hexagon, not a simple average of the years present. A hexagon 90% built in 2010 and 10% in 1900 reads about 1999, not 1955, so small slivers of old fabric don't drag recent areas back in time.</p></details></li>
+        <li><details><summary>500 m hexagons</summary><p>Fine enough to follow the edge of the built area and its gaps (parks, rivers, industrial land) while keeping the web file light (about 4 MB).</p></details></li>
+        <li><details><summary>At least 30% built</summary><p>A hexagon counts only if urban surface covers at least 30% of it. Hexagons that only graze scattered built patches are left out, so the layer represents consolidated urban surface rather than every cell touched by a building (5,860 of the 7,932 hexagons with any built area; they hold 1,057 of the 1,110 km²). Continuity is decided before this, on the polygons: a hexagon is only the container the remaining built area is summed into.</p></details></li>
+        <li><details><summary>Main body of hexagons only</summary><p>After the 30% filter, a few hexagons are left on their own: their built area is within 500 m of the city, but the hexagons between them are under 30% built. Only hexagons connected edge to edge to the main body are drawn (5,159; 701 outlying hexagons in 110 small groups are not drawn). This is only about the display: their built area still counts in every km² figure.</p></details></li>
+        <li><details><summary>Built area from the polygons, not the hexagons</summary><p>Every km² figure (the totals, the slider's built area, each comuna's built area in 2000 and 2024, growth and rates, and the collector density) is the surface of the built-area polygons themselves, with the same constraints (continuous city, roads removed). Comuna figures clip the polygons to each comuna's boundary exactly, rather than adding up the hexagons whose centre falls inside it.</p></details></li>
+        <li><details><summary>Areas from geometry</summary><p>All areas are measured from the polygons in UTM zone 19S (true metres), not taken from the source's stored area fields.</p></details></li>
+        <li><details><summary>Urbanization rate</summary><p>Built hectares divided by the years it took to build, counted from the map date before the earliest year present (the source maps are dated 1541, 1600, 1900, 1920, 1940, 1952, 1960, 1970, 1982, 1996, 1998, 2000, 2005, 2010, 2015, 2020 and 2024) to the latest. A hexagon first built in 2010 counts as built over 2005–2010.</p></details></li>
+        <li><details><summary>Natural breaks (Jenks), 5 classes</summary><p>Five classes of the area-weighted mean year set the colour, so periods follow the data rather than fixed dates. The breaks are kept from the previous run of the data, so the periods stay the same across the site; with the roads removed the breaks fall at 1751, 1929, 1964 and 1990, within two years of them.</p></details></li>
+        <li><details><summary>Size cap at the 90th percentile</summary><p>Hexagon width runs from 20% (0 ha/yr) to 100% at 1.80 ha/yr, so a few extreme values don't shrink everything else.</p></details></li>
+        <li><details><summary>Comuna assignment by centre</summary><p>Each hexagon belongs to the comuna that contains its centre. Comuna built-area figures (2000 and 2024, growth, rates) clip the built polygons to the comuna boundary exactly; hexagon counts and mean years use the hexagon centre.</p></details></li>
       </ul>
 
       <h3>Key figures</h3>
       <ul class="m-figures">
         <li>Built area: <b>1,110.4 km²</b> of continuous city without roads (1,642.2 km² built in the region), 654.3 km² in the 32 comunas (2024), all measured on the polygons.</li>
         <li>Hexagons: <b>5,159</b> (at least 30% built, main connected body; they hold 967 km² of the 1,110).</li>
-        <li>Periods (natural breaks of the area-weighted mean year): 1576–1751 · 1752–1929 · 1930–1964 · 1965–1991 · 1992–2024.</li>
+        <li>Periods (natural breaks of the area-weighted mean year): 1576–1751, 1752–1929, 1930–1964, 1965–1991 and 1992–2024.</li>
         <li>Urbanization rate per hexagon: median 0.72 ha/yr, up to 10.8; full size from 1.80 ha/yr (90th percentile).</li>
-        <li>Continuous city footprint: 35 km² (1900) · 104 (1940) · 314 (1970) · 880 (2000) · 935 (2005) · 991 (2010) · 1,045 (2015) · 1,094 (2020) · 1,110 (2024).</li>
       </ul>
+      <table class="m-bars">
+        <caption>The continuous city by date, in km²</caption>
+        <tbody>
+          {footprint.map(([year, km2]) => (
+            <>
+              {year === 2000 && <tr class="is-break"><td colspan="2">Above, plans of the city. Below, satellite land cover.</td></tr>}
+              <tr>
+                <th scope="row">{year}</th>
+                <td><i style={`--v: ${(km2 / 1110).toFixed(4)}`} aria-hidden="true"></i><b>{km2.toLocaleString("en-US")}</b></td>
+              </tr>
+            </>
+          ))}
+        </tbody>
+      </table>
 
       <h3>Limitations</h3>
       <ul>
-        <li>The 2000 class mixes a historic growth ring with outlying towns mapped at that date, so 1998→2000 is not a real two-year change.</li>
+        <li>The 2000 class mixes a historic growth ring with outlying towns mapped at that date, so the step from 1998 to 2000 is not a real two-year change.</li>
         <li>The Built_Only layers come from MapBiomas' satellite classification (about 30 m pixels), a different kind of source than the historic growth map; part of the jump at 2000 (463 km² of new built area outside Historic Growth) is a change of method, and classification noise (ground built one year, not the next) is absorbed by counting each piece only the first time it appears.</li>
         <li>Hexagon counts and mean years per comuna assign each hexagon to the comuna containing its centre (built areas do not: they clip the polygons).</li>
         <li>The 500 m rule is measured on the 2024 city: a town that joins the city later is in the map for all its years, and one still separate in 2024 is left out entirely, even if it is old.</li>
@@ -194,25 +250,34 @@ const flow = {
       <h2><span class="toc-num">{num("hydrography")}</span><i class="m-sw" style={swatch("hydrography")} aria-hidden="true"></i>Hydrography</h2>
       <p>Natural and engineered water: rivers, streams and ravines, and the canals, reservoirs and storm collector network built around them.</p>
 
+      <div class="m-key m-wide" role="group" aria-label="How each kind of water is drawn">
+        {lines.map((l) => (
+          <div>
+            <i class:list={["m-line", { "is-dashed": l.dashed }]} style={`--c: ${l.color}; --w: ${l.width}px`} aria-hidden="true"></i>
+            <p><b>{l.name}</b><span>{l.note}</span></p>
+          </div>
+        ))}
+      </div>
+
       <h3>Steps</h3>
       <ol class="m-steps">
         <li><b>Group the CAD layers by type.</b> The source's drawing layers become five types:
-          Rivers (RIO) · Streams (ESTERO) · Ravines (QUEBRADA, permanent and intermittent) ·
-          Canals (CANAL, ACUEDUCTO, including tunnels) · Reservoirs and ponds (EMBALSE, TRANQUE).</li>
+          rivers (RIO), streams (ESTERO), ravines (QUEBRADA, permanent and intermittent),
+          canals (CANAL, ACUEDUCTO, including tunnels), and reservoirs and ponds (EMBALSE, TRANQUE).</li>
         <li><b>Drop what isn't water:</b> CAD audit leftovers, unlabelled lines ("ca") and mining tailings dams (TRANQUE DE RELAVE).</li>
-        <li><b>Lighten for the web:</b> lines simplified to 8 m, coordinates rounded to about 1 m, fragments under 1 m removed, and all lines of a type merged into one feature (9.1 → 4.3 MB).</li>
-        <li><b>Collector network:</b> cut to the Región Metropolitana (1,265 of 2,937 lines), keeping name, length and update date; simplified to 5 m (1.0 → 0.4 MB).</li>
+        <li><b>Lighten for the web:</b> lines simplified to 8 m, coordinates rounded to about 1 m, fragments under 1 m removed, and all lines of a type merged into one feature (from 9.1 to 4.3 MB).</li>
+        <li><b>Collector network:</b> cut to the Región Metropolitana (1,265 of 2,937 lines), keeping name, length and update date; simplified to 5 m (from 1.0 to 0.4 MB).</li>
         <li><b>Style:</b> each type drawn with a glow; width, opacity and glow step down with size.</li>
-        <li><b>Collector density:</b> collector lines cut at the comuna boundaries (measured in 25 m steps); km of collector inside each comuna divided by its built area in 2024 (from the Urbanization expansion layers), shown as one glowing circle per comuna.</li>
+        <li><b>Collector density:</b> collector lines cut at the comuna boundaries (measured in 25 m steps); km of collector inside each comuna divided by its built area in 2024 (from the Urbanization expansion layers), shown as one circle per comuna.</li>
       </ol>
 
       <h3>Key decisions</h3>
       <ul class="m-decisions">
-        <li><b>Natural vs engineered.</b> Rivers, streams and ravines are natural features (aquamarine, deepest for rivers to palest for ravines). Canals, reservoirs and the collector network are engineered (dark violet, deepest for the collector to palest for reservoirs). Reservoirs and ponds count as engineered because most are man-made (embalses, tranques).</li>
-        <li><b>Visual hierarchy by size.</b> Rivers 3–8 px wide at full opacity with a strong glow, down to ravines 0.4–1 px, dashed, at 45%.</li>
-        <li><b>Whole region, not clipped</b> to the 32 comunas, so rivers and ravines read as continuous systems from the Andes.</li>
-        <li><b>Engineered features start off</b> to keep the opening map readable; natural features start on.</li>
-        <li><b>Density normalized by built surface</b> (km of collector per km² built), not by total comuna area, so comunas with large unbuilt land (Lo Barnechea, Pudahuel) are compared on the ground that needs drainage. Circle area is proportional to the density (radius ∝ √density). Off at start.</li>
+        <li><details><summary>Natural vs engineered</summary><p>Rivers, streams and ravines are natural features (aquamarine, deepest for rivers to palest for ravines). Canals, reservoirs and the collector network are engineered (electric blue, deepest for the collectors to palest for reservoirs). Reservoirs and ponds count as engineered because most are man-made (embalses, tranques).</p></details></li>
+        <li><details><summary>Visual hierarchy by size</summary><p>Rivers 1.8 to 5 px wide with a strong glow, down to ravines at 0.4 to 1 px, dashed and half transparent.</p></details></li>
+        <li><details><summary>Whole region, not clipped</summary><p>The water is not cut to the 32 comunas, so rivers and ravines read as continuous systems from the Andes.</p></details></li>
+        <li><details><summary>Engineered features start off</summary><p>This keeps the opening map readable; natural features start on.</p></details></li>
+        <li><details><summary>Density normalized by built surface</summary><p>Km of collector per km² built, not per km² of comuna, so comunas with large unbuilt land (Lo Barnechea, Pudahuel) are compared on the ground that needs drainage. Circle area is proportional to the density (radius ∝ √density). Off at start.</p></details></li>
       </ul>
 
       <h3>Sources</h3>
@@ -237,11 +302,24 @@ const flow = {
       <h2><span class="toc-num">{num("puntos-criticos")}</span><i class="m-sw" style={swatch("puntos-criticos")} aria-hidden="true"></i>Puntos críticos and risk hotspots</h2>
       <p>Puntos críticos de invierno: flooding, overflow and drainage problems identified for the 2026 winter programme, and where serious risk concentrates.</p>
 
+      <div class="m-key m-weights m-wide" role="group" aria-label="What a point weighs, by risk level">
+        {weights.map((w) => (
+          <div>
+            <i class:list={["m-dot", { "is-hot": "hot" in w }]} style={`--c: ${RISK[w.level]}; --d: ${dot(w.weight)}`} aria-hidden="true"></i>
+            <p><b>{w.level}</b><span>Weighs {w.weight}</span></p>
+          </div>
+        ))}
+        <div class="m-equal">
+          <p aria-hidden="true">{Array.from({ length: 16 }, () => <i class="m-dot" style={`--c: ${RISK.Bajo}; --d: ${dot(0.5)}`}></i>)}</p>
+          <p><b>16 Bajo</b><span>Weigh as much as one Muy Alto</span></p>
+        </div>
+      </div>
+
       <h3>Steps</h3>
       <ol class="m-steps">
         <li><b>Download</b> from SENAPRED's public ArcGIS service, filtered to the Región Metropolitana: 2,320 of 15,552 points nationwide, already in EPSG:4326.</li>
         <li><b>Keep the fields used:</b> risk level (<code>nivel_de_riesgo</code>), comuna, sector, cause, main action and solution type.</li>
-        <li><b>Points:</b> one layer per risk level, graduated magenta from dim and small (Bajo) to bright and large with a glow (Muy Alto).</li>
+        <li><b>Points:</b> one layer per risk level, graduated magenta from dim and small (Bajo) to white-hot and large with a glow (Muy Alto).</li>
         <li><b>Risk Hotspots:</b> a kernel density surface of the points (MapLibre heatmap), weighted by risk level, in the same magenta ramp.</li>
         <li><b>Comuna counts:</b> points inside each comuna's boundary, by risk level, shown in the comuna panel.</li>
         <li><b>Hexagon counts (Risk page):</b> points inside each of the 5,159 urbanization hexagons, as risk-weighted points per km² of built area, grouped by the hexagon's mean year built and by cause (collector collapse, flooded roads and underpasses, river overflow, slopes, other).</li>
@@ -249,18 +327,35 @@ const flow = {
 
       <h3>Key decisions</h3>
       <ul class="m-decisions">
-        <li><b>Risk-weighted density.</b> Each point counts by its risk level: Bajo 0.5, Medio 1, Alto 3, Muy Alto 8. One Muy Alto point outweighs 16 Bajo ones, so hotspots show where serious risk concentrates rather than simply where points are numerous.</li>
-        <li><b>Kernel radius grows with zoom</b> (about 22 px at zoom 9 to 90 px at zoom 15), so the surface stays smooth at every scale.</li>
-        <li><b>Point-in-polygon for comunas.</b> Comuna counts and the study-area table test each point against the 32 comuna boundaries, rather than trusting the comuna name in the source.</li>
-        <li><b>Off at start,</b> so the opening map focuses on urbanization and water.</li>
+        <li><details><summary>Risk-weighted density</summary><p>Each point counts by its risk level: Bajo 0.5, Medio 1, Alto 3, Muy Alto 8. One Muy Alto point outweighs 16 Bajo ones, so hotspots show where serious risk concentrates rather than simply where points are numerous.</p></details></li>
+        <li><details><summary>Kernel radius grows with zoom</summary><p>From about 16 px at zoom 9 to 68 px at zoom 15, so the surface stays smooth at every scale.</p></details></li>
+        <li><details><summary>Point-in-polygon for comunas</summary><p>Comuna counts and the study-area table test each point against the 32 comuna boundaries, rather than trusting the comuna name in the source.</p></details></li>
+        <li><details><summary>Off at start</summary><p>The points and hotspots start hidden, so the opening map focuses on urbanization and water.</p></details></li>
       </ul>
 
       <h3>Key figures</h3>
-      <ul class="m-figures">
-        <li>Región Metropolitana: <b>2,320</b> points · Muy Alto 405 · Alto 790 · Medio 797 · Bajo 328.</li>
-        <li>32 comunas (study area): <b>1,179</b> points · Muy Alto 189 · Alto 407 · Medio 405 · Bajo 178.</li>
-        <li>Inside the hexagons: <b>1,425</b> points. Risk-weighted per km² built by period: 2.5 (1576–1751, only 5 points) · 2.4 · <b>5.7</b> (1930–1964) · <b>5.7</b> (1965–1991) · 2.7 (1992–2024); 1.3 in hexagons built since 2010. The same peak appears with plain counts and other weights.</li>
-      </ul>
+      {points.map((p) => (
+        <figure class="m-split" style={`--share: ${(p.total / 2320).toFixed(4)}`}>
+          <figcaption>{p.name}: <b>{p.total.toLocaleString("en-US")}</b> points</figcaption>
+          <ul>
+            {p.levels.map(([level, n]) => (
+              <li style={`--c: ${RISK[level]}; --n: ${n}`}><i aria-hidden="true"></i><b>{n}</b><span>{level}</span></li>
+            ))}
+          </ul>
+        </figure>
+      ))}
+      <table class="m-bars">
+        <caption>Risk-weighted points per km² built, by the age of the city</caption>
+        <tbody>
+          {findings.periods.map((p) => (
+            <tr>
+              <th scope="row">{p.label}</th>
+              <td><i style={`--v: ${(p.risk / 6).toFixed(4)}; --c: ${PERIODS[p.period].color}`} aria-hidden="true"></i><b>{p.risk.toFixed(1)}</b>{p.points < 10 && <span>only {p.points} points</span>}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p>These are the 1,425 points inside the hexagons. Hexagons built since 2010 stand at 1.3. The same peak appears with plain counts and other weights.</p>
 
       <h3>Sources</h3>
       <table class="m-sources">
@@ -289,11 +384,11 @@ const flow = {
 
       <h3>Key decisions</h3>
       <ul class="m-decisions">
-        <li><b>Dark, desaturated base.</b> Satellite imagery in grayscale at 25% brightness, rising slightly (to 40%) when zoomed in; hill shading darkened; road and ground vector layers hidden and 3D buildings removed, so the data layers carry the map.</li>
-        <li><b>Terrain</b> elevation exaggerated 1.5× to read the Andes and the valley.</li>
-        <li><b>Most recent satellite imagery</b> (Esri World Imagery: WorldView-2, 0.5 m, captured 11 September 2025 over Santiago) in place of MapTiler satellite, whose acquisition date is not published; satellite starts off.</li>
-        <li><b>Study area and context.</b> The 32 comunas of the Province of Santiago in solid lines (clickable, filterable); 11 commuter-belt comunas outside the province (Puente Alto, San Bernardo, Padre Hurtado, Pirque, Colina, Lampa, Calera de Tango, Buin, Paine, Talagante, Peñaflor) dashed, for context only. San José de Maipo is left out: its boundary covers a large stretch of the Andes.</li>
-        <li><b>Map limits:</b> zoom-out stops at the Province of Santiago and panning stays around it.</li>
+        <li><details><summary>Dark, desaturated base</summary><p>Satellite imagery in grayscale at 25% brightness, rising slightly (to 40%) when zoomed in; hill shading darkened; road and ground vector layers hidden and 3D buildings removed, so the data layers carry the map.</p></details></li>
+        <li><details><summary>Terrain exaggerated 1.5×</summary><p>Elevation is stretched so the Andes and the valley can be read.</p></details></li>
+        <li><details><summary>Most recent satellite imagery</summary><p>Esri World Imagery (WorldView-2, 0.5 m, captured 11 September 2025 over Santiago) in place of MapTiler satellite, whose acquisition date is not published; satellite starts off.</p></details></li>
+        <li><details><summary>Study area and context</summary><p>The 32 comunas of the Province of Santiago in solid lines (clickable, filterable); 11 commuter-belt comunas outside the province (Puente Alto, San Bernardo, Padre Hurtado, Pirque, Colina, Lampa, Calera de Tango, Buin, Paine, Talagante, Peñaflor) dashed, for context only. San José de Maipo is left out: its boundary covers a large stretch of the Andes.</p></details></li>
+        <li><details><summary>Map limits</summary><p>Zoom-out stops at the Province of Santiago and panning stays around it.</p></details></li>
       </ul>
 
       <h3>Sources</h3>
@@ -317,7 +412,7 @@ const flow = {
           </tr>
           <tr>
             <td>Map label typeface</td>
-            <td>JetBrains Mono (SIL Open Font License), self-hosted</td>
+            <td>Oxanium (SIL Open Font License), self-hosted</td>
             <td></td>
           </tr>
         </tbody>
@@ -328,28 +423,37 @@ const flow = {
       <h2><span class="toc-num">{num("social")}</span><i class="m-sw" style={swatch("social")} aria-hidden="true"></i>Social</h2>
       <p>Who lives in each part of the city: the socio-material index (ISMT) of the households in each hexagon and comuna, used to ask "for whom" each period of growth was built and who carries its risk.</p>
 
+      <div class="m-key m-wide" role="group" aria-label="The five classes of the index, each a fifth of the households">
+        {fifths.map((f) => (
+          <div>
+            <i class="m-step" style={`--c: ${f.color}`} aria-hidden="true"></i>
+            <p><b>{f.name}</b><span>ISMT {f.range}</span></p>
+          </div>
+        ))}
+      </div>
+
       <h3>Steps</h3>
       <ol class="m-steps">
         <li><b>Download</b> the ISMT by urban census zone (1,865 zones in the Región Metropolitana, 2017 Census) from a public ArcGIS FeatureServer, in EPSG:4326: households, mean ISMT, households in the national bottom 40%, and households by socio-economic group (ABC1, C2, C3, D, E).</li>
         <li><b>Per hexagon:</b> each hexagon is sampled on a 7 × 7 grid of points; each point takes the census zone it falls in, weighted by that zone's households per km². The hexagon's ISMT is the mean of those points, so it is the ISMT of the households living in it rather than of the land it covers.</li>
-        <li><b>Fifths:</b> the hexagons are split into five classes city-wide, each holding a fifth of the households (breaks 0.759, 0.785, 0.815 and 0.871). Map layer: one per fifth, poorest brightest.</li>
+        <li><b>Fifths:</b> the hexagons are split into five classes city-wide, each holding a fifth of the households (breaks 0.759, 0.785, 0.815 and 0.871). Map layer: one per fifth, the poorest brightest, with a glow.</li>
         <li><b>Per comuna:</b> the household-weighted ISMT of its census zones, the share of its households in the national bottom 40%, and its households by group, shown in the comuna panel.</li>
         <li><b>Risk by ISMT:</b> risk-weighted puntos críticos per km² built (as in section 03), grouped by ISMT third within each growth period, so the age of the city and the wealth of its residents are compared separately (Risk page, "Who lives with the risk").</li>
       </ol>
 
       <h3>Key decisions</h3>
       <ul class="m-decisions">
-        <li><b>Households, not area.</b> A census zone's ISMT describes its households; weighting by household density keeps large, sparsely lived-in zones (industry, open land) from dominating a hexagon.</li>
-        <li><b>Hexagons with no households have no ISMT</b> (1,137 of 5,159: industry, the airport, open land) and are left out of the map and of the ISMT comparisons.</li>
-        <li><b>Classes by households, city-wide.</b> Fifths and thirds hold equal numbers of households across the whole city, so "poorest third" means the same thing in every period.</li>
-        <li><b>Off at start,</b> so the opening map focuses on urbanization and water.</li>
+        <li><details><summary>Households, not area</summary><p>A census zone's ISMT describes its households; weighting by household density keeps large, sparsely lived-in zones (industry, open land) from dominating a hexagon.</p></details></li>
+        <li><details><summary>Hexagons with no households have no ISMT</summary><p>They are 1,137 of 5,159 (industry, the airport, open land) and are left out of the map and of the ISMT comparisons.</p></details></li>
+        <li><details><summary>Classes by households, city-wide</summary><p>Fifths and thirds hold equal numbers of households across the whole city, so "poorest third" means the same thing in every period.</p></details></li>
+        <li><details><summary>Off at start</summary><p>The index starts hidden, so the opening map focuses on urbanization and water.</p></details></li>
       </ul>
 
       <h3>Key figures</h3>
       <ul class="m-figures">
         <li>Hexagons with households: <b>4,022</b> of 5,159; they hold 1,364 of the 1,425 puntos críticos inside hexagons.</li>
         <li>Comunas: ISMT from <b>0.74</b> (La Pintana, 71% of households in the national bottom 40%) to <b>0.90</b> (Vitacura, 6%).</li>
-        <li>Risk-weighted puntos críticos per km² built, poorest / richest third: 1930–1964 <b>8.4 / 1.9</b>; 1965–1991 <b>7.4 / 2.7</b>; 1992–2024 <b>5.2 / 2.1</b>.</li>
+        <li>Risk-weighted puntos críticos per km² built, poorest / richest third: 1930–1964 <b>8.4 / 1.9</b>; 1965–1991 <b>7.4 / 2.7</b>; 1992–2024 <b>5.2 / 2.0</b>.</li>
       </ul>
 
       <h3>Sources</h3>
@@ -382,6 +486,8 @@ const flow = {
 </PageLayout>
 
 <script>
+  import "../scripts/method-hexagon.js";
+
   // Highlight the group you are reading in the contents.
   const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-toc]")];
   const sections = [...document.querySelectorAll<HTMLElement>(".m-section")];

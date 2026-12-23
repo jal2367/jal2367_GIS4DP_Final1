@@ -10,16 +10,12 @@
 // The library builds these panels itself, so this watches the map and
 // re-applies whenever a panel appears or is rebuilt.
 
+import { DRAINS, PEOPLE, PERIODS as GROWTH, periodOf, RISK as RISK_COLOR } from "../data/palette.js";
+import { QUESTIONS } from "../data/questions.js";
 import { buildCompass } from "./map-compass.js";
 import { buildLayerRail, railGroups, railPills, railWidth, selectSection } from "./layer-rail.js";
 
-const PERIOD_COLORS = {
-  "1576–1751": "#9b00e8",
-  "1752–1929": "#ff00ff",
-  "1930–1964": "#ff4d94",
-  "1965–1991": "#ffa31a",
-  "1992–2024": "#ffff00",
-};
+const PERIOD_COLORS = Object.fromEntries(GROWTH.map((p) => [p.label, p.color]));
 
 function leftColumn(root) {
   return root.querySelector(".ml-map-chrome-top-left");
@@ -88,7 +84,7 @@ function buildSections(root) {
     hide.className = "panel-hide";
     hide.setAttribute("aria-label", "Hide layer settings");
     hide.title = "Hide settings (the layer stays on)";
-    hide.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+    hide.innerHTML = "<svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 18l-6-6 6-6\"/></svg>";
     hide.addEventListener("click", () => root.querySelector(".side-panel-tab")?.click());
     head.append(name, hide, sw);
     const body = document.createElement("div");
@@ -179,11 +175,18 @@ function resetGrowthControls(root) {
     select.selectedIndex = 0;
     select.dispatchEvent(new Event("change", { bubbles: true }));
   }
-  for (const box of panel.querySelectorAll('input[type="checkbox"]')) {
+  for (const box of panel.querySelectorAll("input[type=\"checkbox\"]")) {
     if (box.closest(".ml-map-params-layer")) continue; // layer switches (hidden)
     const off = paramLabel(box) === "Built surface";
     if (box.checked === off) box.click();
   }
+}
+
+// Back to the hexagons sized by their pace, with every period on, if the
+// reader had switched to another view of them.
+export function showSizes(root) {
+  const boxes = [...root.querySelectorAll(".ml-map-params input[type=\"checkbox\"]")].filter((b) => !b.closest(".ml-map-params-layer"));
+  for (const box of boxes) if (box.checked === (paramLabel(box) === "Built surface")) box.click();
 }
 
 // The caption of a parameter checkbox in the library's panel.
@@ -201,7 +204,7 @@ function exclusiveViews(root) {
   root.addEventListener("ml-map:parameter-change", (event) => {
     const { key, value } = event.detail || {};
     if (!(key in PAIR) || !value) return;
-    const other = [...root.querySelectorAll('.ml-map-params input[type="checkbox"]')].find((b) => paramLabel(b) === PAIR[key]);
+    const other = [...root.querySelectorAll(".ml-map-params input[type=\"checkbox\"]")].find((b) => paramLabel(b) === PAIR[key]);
     if (other && other.checked) other.click();
   });
 }
@@ -250,7 +253,7 @@ function home() {
   a.href = import.meta.env.BASE_URL;
   a.title = "Back to the main page";
   a.setAttribute("aria-label", "Home: back to the main page");
-  a.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>';
+  a.innerHTML = "<svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M19 12H5M12 19l-7-7 7-7\"/></svg>";
   return a;
 }
 
@@ -292,18 +295,13 @@ function inGeom(x, y, g) {
   return polys.some((p) => inRing(x, y, p[0]) && !p.slice(1).some((h) => inRing(x, y, h)));
 }
 
-// Visual pieces of the comuna panel. Colours: the puntos críticos levels as
-// on the map (pc-* layers in src/maps/full-page.yaml), the five periods as
-// the hexagons.
-const RISK_COLOR = { "Muy Alto": "#ff7aff", Alto: "#ff00ff", Medio: "#b000b3", Bajo: "#6e0073" };
+// Visual pieces of the comuna panel, in the colours of the map layers they
+// come from (src/data/palette.js).
 const RISK_WEIGHT = { "Muy Alto": 8, Alto: 3, Medio: 1, Bajo: 0.5 };
 // The levels as shown (the data keeps SENAPRED's Spanish names).
 const RISK_EN = { "Muy Alto": "Very high", Alto: "High", Medio: "Medium", Bajo: "Low" };
-const PERIODS = [
-  [1541, 1751.45, "#9b00e8"], [1751.45, 1929.15, "#ff00ff"], [1929.15, 1964.15, "#ff4d94"],
-  [1964.15, 1991.15, "#ffa31a"], [1991.15, 2024, "#ffff00"],
-];
-const periodColor = (y) => (PERIODS.find(([, b]) => y < b) || PERIODS[PERIODS.length - 1])[2];
+const PERIODS = GROWTH.map((p) => [p.from, p.to, p.color]);
+const periodColor = (y) => periodOf(y).color;
 const T0 = 1541, T1 = 2024;
 const atYear = (y) => `${(100 * (Math.min(T1, Math.max(T0, y)) - T0)) / (T1 - T0)}%`;
 
@@ -322,7 +320,7 @@ function pcVisual(name, counts, allTotal) {
     .slice(0, litN - n.reduce((a, b) => a + b, 0)).forEach((i) => n[i]++);
   const lit = RISK.flatMap((r, i) => Array.from({ length: n[i] }, () =>
     `<i class="cp-dot${r === "Muy Alto" ? " is-top" : ""}" style="--c:${RISK_COLOR[r]}"></i>`)).join("");
-  const dim = '<i class="cp-dot is-off"></i>'.repeat(Math.max(0, dotsAll - litN));
+  const dim = "<i class=\"cp-dot is-off\"></i>".repeat(Math.max(0, dotsAll - litN));
   const share = allTotal ? (100 * total) / allTotal : 0;
   return `
     <div class="cp-pc">
@@ -343,14 +341,18 @@ function ranking(label, entries, mine, unit, digits, color, ends = ["highest", "
   // Years (no unit) without a thousands separator.
   const num = (v) => Number(v).toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: unit !== "" });
   const me = list.find((e) => e.name === mine);
-  const rank = me ? 1 + list.filter((e) => e.value > me.value).length : null;
+  const above = me ? list.filter((e) => e.value > me.value).length : 0, below = me ? list.filter((e) => e.value < me.value).length : 0;
+  // Counted from the nearer end: "3rd fastest", "slowest".
+  const [n, word] = above <= below ? [above + 1, ends[0]] : [below + 1, ends[1]];
+  const at = n === 1 ? word : `${n}${n === 2 ? "nd" : n === 3 ? "rd" : "th"} ${word}`;
+  const show = (v) => `${num(v)}${unit ? " " + unit : ""}`;
   // Each dot is a button: clicking another comuna opens that comuna.
-  const dots = list.map((e) => `<button type="button" class="${e.name === mine ? "is-me" : ""}" data-comuna="${e.name}" title="${e.name}: ${num(e.value)}${unit ? " " + unit : ""}" aria-label="${e.name}"${e.name === mine ? " aria-current=\"true\"" : ""}></button>`).join("");
+  const dots = list.map((e) => `<button type="button" class="${e.name === mine ? "is-me" : ""}" data-comuna="${e.name}" data-say="${e.name}, ${show(e.value)}" aria-label="${e.name}, ${show(e.value)}"${e.name === mine ? " aria-current=\"true\"" : ""}></button>`).join("");
   return `
     <div class="cp-rank" style="--c:${color}">
-      <div class="cp-rank-head"><span>${label}</span><b>${me ? `${num(me.value)}${unit ? " " + unit : ""} · #${rank} of ${list.length}` : "—"}</b></div>
+      <div class="cp-rank-head"><span>${label}</span><b>${me ? `${show(me.value)}, ${at} of ${list.length}` : "No data"}</b></div>
       <div class="cp-rank-dots">${dots}</div>
-      <div class="cp-rank-foot"><span>${ends[1]}</span><span>${ends[0]}</span></div>
+      <div class="cp-rank-foot"><span>${ends[1]}</span><output></output><span>${ends[0]}</span></div>
     </div>`;
 }
 
@@ -361,7 +363,7 @@ function timeline(p) {
   return `
     <div class="cp-time">
       <div class="cp-time-lead"><div class="cp-big" style="color:${periodColor(p.Mean_year)}">${p.Mean_year}</div>
-        <p>mean year built · <b>${p.Period}</b><br>${Number(p.Hexagons).toLocaleString("en-US")} hexagons</p></div>
+        <p>mean year built, in the city of <b>${p.Period}</b><br>${Number(p.Hexagons).toLocaleString("en-US")} hexagons</p></div>
       <div class="cp-time-track">${bands}
         <span class="cp-time-range" style="left:${atYear(p.First_year)};width:calc(${atYear(p.Last_year)} - ${atYear(p.First_year)})"></span>
         <span class="cp-time-mean" style="left:${atYear(p.Mean_year)};--c:${periodColor(p.Mean_year)}"></span></div>
@@ -399,7 +401,7 @@ function growthChart(p, fmt) {
   const ticks = [1700, 1800, 1900].map((t) => `<line x1="${x(t)}" x2="${x(t)}" y1="${T}" y2="${H - B}" class="cp-chart-grid"/>`).join("");
   return `
     <div class="cp-growth-lead"><div class="cp-big" style="color:#ffff00">${fmt(p.Rate_ha_yr_total)}</div>
-      <p><b>ha/yr</b> on average since ${p.First_year} · ${fmt(p.Built_km2_2024)} km² built by 2024${fast ? `<br>fastest: ${fast.a}–${fast.b}, <b>${fmt(fast.rate)} ha/yr</b>` : ""}</p></div>
+      <p><b>ha/yr</b> on average since ${p.First_year}<br>${fmt(p.Built_km2_2024)} km² built by 2024${fast ? `<br>fastest: ${fast.a}–${fast.b}, <b>${fmt(fast.rate)} ha/yr</b>` : ""}</p></div>
     ${pts.length ? `<svg class="cp-chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Built area of ${p.COMUNA} from ${pts[0][0]} to 2024">
       <defs><linearGradient id="${id}" x1="${x(T0)}" x2="${x(T1)}" gradientUnits="userSpaceOnUse">${stops}</linearGradient></defs>
       ${ticks}
@@ -415,7 +417,7 @@ function growthChart(p, fmt) {
 // zones, 2017): the household mean and the share in the national bottom
 // 40%, then its households by socio-economic group (GSE, ABC1 richest to E
 // poorest) as one bar, poorer groups brighter like the map's fifths.
-const GSE = [["ABC1", "#45106b"], ["C2", "#7a1fbf"], ["C3", "#b05cf0"], ["D", "#d29bff"], ["E", "#f0d9ff"]];
+const GSE = ["ABC1", "C2", "C3", "D", "E"].map((k, i) => [k, PEOPLE[4 - i]]);
 function ismtVisual(p) {
   const tot = GSE.reduce((t, [k]) => t + (p["GSE_" + k] || 0), 0) || 1;
   const segs = GSE.map(([k, c]) => {
@@ -424,7 +426,7 @@ function ismtVisual(p) {
   }).join("");
   const keys = GSE.map(([k, c]) => `<span><i style="background:${c}"></i>${k}</span>`).join("");
   return `
-    <div class="cp-growth-lead"><div class="cp-big" style="color:#d29bff">${Number(p.ISMT).toFixed(2)}</div>
+    <div class="cp-growth-lead"><div class="cp-big" style="color:${PEOPLE[0]}">${Number(p.ISMT).toFixed(2)}</div>
       <p><b>ISMT</b> (0 to 1), household mean, 2017<br><b>${Number(p.Bottom40_pct).toFixed(0)}%</b> of households in the national bottom 40%</p></div>
     <div class="cp-gse" role="img" aria-label="Households by socio-economic group">${segs}</div>
     <div class="cp-gse-key">${keys}</div>
@@ -455,8 +457,10 @@ function comunaPanel(root) {
   // open. Closing the panel forgets it: the next comuna opens the sections
   // whose layers are on.
   let remembered = null;
+  const tell = (name) => root.dispatchEvent(new CustomEvent("explore-comuna", { detail: name }));
   const close = () => {
     remembered = null;
+    tell("");
     if (!panel.hidden) requestAnimationFrame(() => updateLayout(root)); // back to the side panel's area
     panel.hidden = true;
     left.classList.remove("is-covered");
@@ -474,12 +478,13 @@ function comunaPanel(root) {
   // Numbers with a thousands separator and fixed decimals.
   const fmt = (v, d = 1) => (v == null ? "—" : Number(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }));
   const row = (k, v) => `<div class="cp-row"><span>${k}</span><b>${v ?? "—"}</b></div>`;
-  // An info group, its header in the colour of the layer it comes from
-  // (data-section matches the rail's section colours).
+  // An info group, headed by the mark its layer has on the map and in the
+  // questions (src/data/questions.js).
+  const MARK = { social: QUESTIONS.lives.mark, hash: QUESTIONS.floods.mark, growth: QUESTIONS.built.mark, hydro: QUESTIONS.drains.mark };
   const group = (section, title, body) => `
     <section class="cp-group" data-section="${section}" data-key="${title}">
       <button type="button" class="cp-group-head" aria-expanded="true" title="${title}" aria-label="${title}">
-        <span>${title}</span><i class="cp-sign" aria-hidden="true"></i></button>
+        <span><span class="sk-mark" aria-hidden="true">${MARK[section]}</span>${title}</span><i class="cp-sign" aria-hidden="true"></i></button>
       <button type="button" class="cp-layer" aria-pressed="false" title="Show or hide the ${title} layer on the map" aria-label="${title} layer on the map"></button>
       <div class="cp-group-body">${body}</div>
     </section>`;
@@ -521,17 +526,17 @@ function comunaPanel(root) {
       <div class="cp-grid">
       ${/* Same order as the layer rail: purple group, Urbanization, Hydrography. */ ""}
       ${p.ISMT != null ? group("social", "Socio-material (ISMT)", ismtVisual(p) +
-        rank("Socio-material index (ISMT)", (c) => c.props.ISMT, "", 3, "#d29bff", ["highest", "lowest"])) : ""}
+        rank("Socio-material index (ISMT)", (c) => c.props.ISMT, "", 3, PEOPLE[0], ["highest", "lowest"])) : ""}
       ${me ? group("hash", "Puntos críticos, winter 2026",
         pcVisual(p.COMUNA, me.counts, allTotal) +
-        rank("Risk-weighted points per km² built", (c) => c.density, "/km²", 2, "#ff00ff")) : ""}
+        rank("Risk-weighted points per km² built", (c) => c.density, "/km²", 2, RISK_COLOR.Alto)) : ""}
       ${group("growth", "Urbanization", timeline(p) +
         rank("Mean year built", (c) => c.props.Mean_year, "", 0, periodColor(p.Mean_year), ["newest", "oldest"]))}
       ${p.Built_km2_2024 != null ? group("growth", "Urbanization rate", growthChart(p, fmt) +
         rank("Average rate since first year built", (c) => c.props.Rate_ha_yr_total, "ha/yr", 1, "#ffff00", ["fastest", "slowest"])) : ""}
       ${p.Collector_density != null ? group("hydro", "Collector network",
-        `<div class="cp-growth-lead"><div class="cp-big" style="color:#00ffff">${fmt(p.Collector_density, 2)}</div><p><b>km</b> of storm collector<br>per km² built</p></div>` +
-        rank("Collector km per km² built", (c) => c.props.Collector_density, "km/km²", 2, "#00ffff", ["densest", "sparsest"]) +
+        `<div class="cp-growth-lead"><div class="cp-big" style="color:${DRAINS.collector}">${fmt(p.Collector_density, 2)}</div><p><b>km</b> of storm collector<br>per km² built</p></div>` +
+        rank("Collector km per km² built", (c) => c.props.Collector_density, "km/km²", 2, DRAINS.collector, ["densest", "sparsest"]) +
         row("Collector length", `${fmt(p.Collector_km)} km`)) : ""}
       </div>`;
     panel.querySelector(".cp-close").addEventListener("click", () => { close(); clearSelection(); });
@@ -618,6 +623,7 @@ function comunaPanel(root) {
       });
     }
     panel.hidden = false;
+    tell(p.COMUNA);
     left.classList.add("is-covered");
     requestAnimationFrame(() => updateLayout(root));
   };
@@ -656,7 +662,7 @@ function methodButton(root) {
   const foot = document.createElement("div");
   foot.className = "side-panel-method";
   const a = document.createElement("a");
-  a.textContent = "Methodology →";
+  a.textContent = "How this layer was made";
   foot.appendChild(a);
   left.appendChild(foot);
   const update = () => {
@@ -756,7 +762,7 @@ function pillifyPeriods(root) {
   if (!panel || panel.querySelector(".period-pills")) return;
   const rows = [...panel.querySelectorAll("label.ml-map-params-row")].filter((row) => {
     const caption = row.querySelector(".ml-map-params-label");
-    return caption && PERIOD_COLORS[caption.textContent.trim()] && row.querySelector('input[type="checkbox"]');
+    return caption && PERIOD_COLORS[caption.textContent.trim()] && row.querySelector("input[type=\"checkbox\"]");
   });
   if (!rows.length) return;
   const group = document.createElement("div");
@@ -783,7 +789,7 @@ function inlineToggles(root) {
   const panel = root.querySelector(".ml-map-params");
   if (!panel) return;
   for (const row of panel.querySelectorAll("label.ml-map-params-row:not(.period-pill):not(.ml-map-params-layer)")) {
-    const input = row.querySelector(':scope > input[type="checkbox"]');
+    const input = row.querySelector(":scope > input[type=\"checkbox\"]");
     const caption = row.querySelector(":scope > .ml-map-params-label");
     if (!input || !caption || row.dataset.inline) continue;
     row.dataset.inline = "1";
@@ -830,7 +836,7 @@ function mergePanel(root) {
     const set = (open) => {
       rail.classList.toggle("is-sheet-open", open);
       btn.setAttribute("aria-expanded", String(open));
-      btn.textContent = open ? "Map" : "Layers";
+      btn.textContent = open ? "Close" : "Layers";
     };
     set(false);
     btn.addEventListener("click", () => set(!rail.classList.contains("is-sheet-open")));
@@ -840,16 +846,19 @@ function mergePanel(root) {
 
 // The left column as one continuous side panel (styled .side-panel in
 // global.css), with a tab on its edge to hide and show it. The choice is
-// remembered in this browser; on small screens the panel starts hidden.
+// remembered in this browser; the panel starts hidden, so the map has the
+// screen and the questions at the bottom (explore.js) lead in.
 const STORE_KEY = "mapSidePanelCollapsed";
 function readCollapsed() {
-  // Merged into the layer rail (mergePanel), the panel never hides.
-  if (document.querySelector(".layer-rail")) return false;
+  // Phones: the settings are part of the layer sheet, which has its own
+  // button. Elsewhere they open with the first layer picked from the stack,
+  // and stay as the reader leaves them.
+  if (window.matchMedia(PHONE).matches) return false;
   try {
     const saved = localStorage.getItem(STORE_KEY);
     if (saved !== null) return saved === "1";
   } catch { /* storage unavailable */ }
-  return window.matchMedia("(max-width: 640px)").matches;
+  return true;
 }
 function sidePanel(root) {
   const left = leftColumn(root);
@@ -909,7 +918,7 @@ function placeTab(root) {
   const r = left.getBoundingClientRect();
   root.style.setProperty("--tab-top", `${Math.round(r.top - root.getBoundingClientRect().top + r.height * 0.21 - tab.offsetHeight / 2)}px`);
 }
-function updateLayout(root, animate = true) {
+export function updateLayout(root, animate = true) {
   const map = root.getMap ? root.getMap() : null;
   const left = leftColumn(root);
   // Before the rail is built, its space is already reserved (global.css).
@@ -918,16 +927,22 @@ function updateLayout(root, animate = true) {
     : parseFloat(getComputedStyle(root).getPropertyValue("--rail-x")) || 0;
   root.style.setProperty("--rail-x", `${railX}px`);
   placeTab(root);
-  if (!map || !left) return;
+  if (!map || !left) return null;
   const panelOpen = !left.classList.contains("is-collapsed") && !left.classList.contains("is-merged");
   const headerH = left.classList.contains("is-merged") || left.classList.contains("is-floating") ? 0 : left.offsetTop || 0; // the panel starts below the header
   // An open comuna panel sits beside the rail: keep the city clear of it too.
   const comuna = root.querySelector(".comuna-panel:not([hidden])");
   const covered = left.classList.contains("is-covered");
   const side = phone ? 0 : comuna ? comuna.offsetWidth : panelOpen && !covered ? left.offsetWidth + 12 : 0;
-  const padding = { left: railX + side, top: headerH, right: 0, bottom: 0 };
+  // The questions (explore.js) sit at the foot of the map that is left.
+  root.style.setProperty("--map-x", `${railX + side}px`);
+  const lens = root.querySelector(".lens");
+  const padding = { left: railX + side, top: headerH, right: 0, bottom: lens ? Math.round(lens.offsetHeight * 0.7) : 0 };
+  // A flight brings its own padding: don't cut it short (comuna-zoom.js, explore.js).
+  if (root.dataset.flying) return padding;
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   map.easeTo({ padding, duration: animate && !reduce ? 250 : 0 });
+  return padding;
 }
 
 // North arrow and scale bar (src/scripts/map-compass.js): the panel's other
@@ -974,7 +989,7 @@ function apply(root) {
 
 // Changes inside these redraw constantly (as the map moves) and never need
 // the panels re-arranged, so they are ignored.
-const IGNORE = "#size-legend, .map-compass, .rail-card, .maplibregl-canvas-container, .maplibregl-popup";
+const IGNORE = "#size-legend, .map-compass, .rail-card, .lens, .map-read, .maplibregl-canvas-container, .maplibregl-popup";
 const watched = new WeakSet();
 function watch(root) {
   if (!root) return;

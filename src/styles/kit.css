@@ -1,0 +1,205 @@
+/* Controls the Risk page and Explore share: a row of choices, the tooltip and
+   the readout beside the pointer. Made by src/scripts/chart-kit.js and
+   src/scripts/map-readout.js; tokens are in global.css. */
+
+/* ---- Shared controls ---------------------------------------------------- */
+
+/* A row of choices, one on at a time. */
+.ch-seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line-strong);
+  border-radius: 11px;
+}
+.ch-seg button,
+.ch-check {
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: var(--r-ctl);
+  background: none;
+  color: var(--text-2);
+  font: 500 13px/1.3 var(--font-sans);
+  cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+.ch-seg button:hover { color: var(--text-1); }
+.ch-seg button[aria-pressed="true"] { background: var(--ink-2); color: var(--text-1); }
+.ch-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 0;
+}
+.ch-check[hidden] { display: none; }
+.ch-check::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--text-3);
+  border-radius: 4px;
+  transition: background-color var(--dur-1) var(--ease), box-shadow var(--dur-1) var(--ease);
+}
+.ch-check:hover { color: var(--text-1); }
+.ch-check[aria-pressed="true"]::before { background: var(--text-1); border-color: var(--text-1); box-shadow: inset 0 0 0 3px var(--ink-0); }
+:is(.ch-seg button, .ch-check, .ch-table summary, .sk-row, .sk-period, .sk-open, .sg button, .eq-term, .eqs a, .st-go, .story-fold summary, .cf a, .cf select):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* The tooltip: one per figure, over the mark. */
+.ch-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  display: grid;
+  gap: 2px;
+  width: max-content;
+  max-width: min(280px, 100%);
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-ctl);
+  background: var(--ink-2);
+  color: var(--text-2);
+  font: 400 13px/1.4 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-1) var(--ease);
+}
+.ch-tip.is-on { opacity: 1; }
+.ch-tip-lead { color: var(--text-1); font-weight: 600; }
+
+/* ---- On the map: what is under the pointer -------------------------------- */
+
+.map-read {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 6;
+  display: grid;
+  gap: 2px;
+  width: max-content;
+  max-width: 260px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-ctl);
+  background: color-mix(in srgb, var(--ink-1) 94%, transparent);
+  color: var(--text-2);
+  font: 400 13px/1.4 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-1) var(--ease);
+}
+.map-read.is-on { opacity: 1; }
+.map-read > div { display: flex; align-items: center; gap: 8px; }
+.map-read i { flex: none; width: 10px; height: 10px; border-radius: 2px; }
+.map-read b { color: var(--text-1); font-weight: 600; }
+.map-read [hidden] { display: none; }
+.mr-near { padding-top: 4px; }
+.mr-hint { color: var(--text-3); font-size: 12px; }
+
+/* ---- Marks, as on the map: a line, a heat, the periods' colours ---------- */
+
+.sk-mark { display: grid; place-items: center; height: 14px; }
+.sk-line { width: 28px; height: var(--w); border-radius: 2px; background: var(--c); }
+.sk-line.is-dashed { background: repeating-linear-gradient(90deg, var(--c) 0 6px, transparent 6px 10px); }
+.sk-ring { width: 12px; height: 12px; border: 2.5px solid var(--c); border-radius: 50%; }
+.sk-disc { width: 14px; height: 14px; border: 1.5px solid #8fbcff; border-radius: 50%; background: color-mix(in srgb, var(--c) 60%, transparent); }
+.sk-strip { display: flex; gap: 2px; width: 100%; height: 10px; }
+.sk-strip i { flex: 1; border-radius: 2px; }
+.sk-dots { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+.sk-dots i { width: var(--d); height: var(--d); border-radius: 50%; background: var(--c); }
+.sk-discs { display: flex; align-items: center; justify-content: space-between; width: 100%; font-size: 12px; color: var(--text-3); }
+.sk-discs span { display: flex; align-items: center; gap: 6px; }
+.sk-discs i { width: var(--d); height: var(--d); border: 1.5px solid #8fbcff; border-radius: 50%; background: color-mix(in srgb, var(--c) 55%, transparent); }
+.sk-box { width: 20px; height: 12px; border: 2px solid var(--text-1); border-radius: 2px; }
+.sk-ramp { width: 28px; height: 10px; border-radius: 2px; background: linear-gradient(90deg, var(--g-ramp)); }
+.sk-heat { width: 28px; height: 10px; border-radius: 5px; background: linear-gradient(90deg, var(--risk-ramp)); }
+
+/* ---- The growth curve as a slider ------------------------------------------ */
+
+.gu-track { position: relative; height: var(--gu-h, 56px); margin-top: 16px; }
+.gu-curve { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gu-rest { fill: var(--line-strong); }
+/* The native slider lies over the curve; only its thumb shows. */
+.gu-track .gu-range {
+  position: absolute;
+  inset: 0 -8px;
+  width: calc(100% + 16px);
+  height: 100%;
+  margin: 0;
+  background: none;
+  appearance: none;
+  cursor: ew-resize;
+}
+.gu-range::-webkit-slider-runnable-track { height: var(--gu-h, 56px); background: none; }
+.gu-range::-moz-range-track { height: var(--gu-h, 56px); background: none; }
+.gu-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: var(--gu-h, 56px);
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(var(--text-1) 0 0) center / 2px 100% no-repeat;
+}
+.gu-range::-moz-range-thumb {
+  width: 16px;
+  height: var(--gu-h, 56px);
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(var(--text-1) 0 0) center / 2px 100% no-repeat;
+}
+.gu-range:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Under it, the periods: each strip of the curve opens out to its button. */
+.gu-fan { display: block; width: 100%; height: 22px; margin-top: 3px; }
+.gu-fan path { opacity: 0.32; transition: opacity var(--dur-2) var(--ease); }
+.gu-fan .is-on { opacity: 1; }
+.gu-jumps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.gu-jump {
+  min-height: 32px;
+  padding: 6px 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--text-3);
+  font: 400 12px/1.3 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: color var(--dur-1) var(--ease);
+}
+.gu-jump:is(:hover, .is-on) { color: var(--text-1); }
+.gu-jump:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---- The map's layers as a stack ------------------------------------------ */
+
+/* Five tilted planes, ground up (src/data/stack.js): the main page's Explore
+   card and Explore while it loads. --gap: how far apart they are. */
+.stack { position: relative; }
+.plane,
+.plane-name {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(calc(-50% - (var(--i) - 2) * var(--gap)));
+  transition: transform 320ms var(--ease), opacity 240ms var(--ease);
+}
+.plane { width: 100%; height: auto; }
+/* Over all five planes, each at the height of its own. */
+.plane-name {
+  left: -8px;
+  padding: 3px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-ctl);
+  background: var(--ink-1);
+  color: var(--text-1);
+  font: 400 0.75rem/1.3 var(--font-sans);
+  opacity: 0;
+}
+/* On the way into the map (Head.astro), the drawing goes without its names. */
+.stack[style*="opened"] .plane-name { display: none; }

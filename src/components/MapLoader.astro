@@ -1,0 +1,16 @@
+---
+// What Explore shows while its map loads: the five layers of the main page's
+// Explore card (a click on the card brings them here), each lit and named as
+// its data arrives. src/scripts/map-loader.js lays them out on the ground
+// where the map then appears. Styled in src/styles/explore.css.
+import { STACK } from "../data/stack.js";
+import { url } from "@lib/utils";
+---
+
+<div class="map-loader" data-map-loader>
+  <p class="sr-only" role="status">Loading the map</p>
+  <div class="stack" aria-hidden="true">
+    {STACK.map((l, i) => <img class="plane" style={`--i: ${i}`} data-source={l.source} src={url(`img/preview/stack-${l.id}.webp`)} alt="" width="1000" height="360" />)}
+    {STACK.map((l, i) => <span class="plane-name" style={`--i: ${i}`} data-source={l.source}>{l.label}</span>)}
+  </div>
+</div>

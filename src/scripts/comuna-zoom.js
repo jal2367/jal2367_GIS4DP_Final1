@@ -13,24 +13,33 @@ import bounds from "../data/comuna-bounds.json";
 const HOME = { center: [-70.7, -33.47], zoom: 10.5 };
 
 // The map's left padding: the layer rail plus whichever panel is open
-// beside it (the comuna info panel when a comuna is picked, which is twice
-// the side panel's width, else the side panel), so the comuna is centred in
-// the part of the window the panels leave open.
-function leftPadding(map, comunaOpen) {
-  const root = map.getContainer().closest("ml-map") || map.getContainer();
+// beside it (the comuna info panel when a comuna is picked, else the side
+// panel), so the comuna is centred in the part of the window left open.
+// (On phones both cover the map: no padding.)
+function leftPadding(root, comunaOpen) {
+  if (window.matchMedia("(max-width: 640px)").matches) return 0;
   const rail = root.querySelector(".layer-rail");
   const side = root.querySelector(".ml-map-chrome-top-left.side-panel");
-  const railW = rail ? rail.offsetWidth : 0;
-  if (comunaOpen) return railW + Math.min(520, window.innerWidth * 0.92);
-  return railW + (side && !side.classList.contains("is-collapsed") ? side.offsetWidth : 0);
+  const panel = root.querySelector(".comuna-panel");
+  const railW = rail ? rail.offsetLeft + rail.offsetWidth : 0;
+  // (The panel may not be open yet: its width as written then.)
+  if (comunaOpen) return railW + 8 + (panel ? panel.offsetWidth || parseFloat(getComputedStyle(panel).width) || 0 : 0);
+  return railW + (side && !side.classList.contains("is-collapsed") ? side.offsetWidth + 12 : 0);
 }
 
 function flyToComuna(map, name) {
+  const root = map.getContainer().closest("ml-map") || map.getContainer();
   const keep = { pitch: map.getPitch(), bearing: map.getBearing(), duration: 1600 };
   const box = bounds[name];
-  const padding = { ...map.getPadding(), left: leftPadding(map, !!box) };
+  const padding = { ...map.getPadding(), left: leftPadding(root, !!box) };
+  // The panels' own padding moves wait until the flight is over (map-panels.js).
+  const flight = (options) => {
+    map.flyTo(options);
+    root.dataset.flying = "1";
+    map.once("moveend", () => { delete root.dataset.flying; });
+  };
   if (!box) {
-    map.flyTo({ ...HOME, ...keep, padding });
+    flight({ ...HOME, ...keep, padding });
     return;
   }
   // Fit the comuna into the open area (padding animates with the flight).
@@ -43,7 +52,7 @@ function flyToComuna(map, name) {
   });
   // Centre on the comuna itself; the padding shifts it into the open area.
   const center = [(box[0][0] + box[1][0]) / 2, (box[0][1] + box[1][1]) / 2];
-  map.flyTo({ center, zoom: camera ? camera.zoom : map.getZoom(), ...keep, padding });
+  flight({ center, zoom: camera ? camera.zoom : map.getZoom(), ...keep, padding });
 }
 
 // Highlight a clicked comuna's boundary (the "highlight" state in

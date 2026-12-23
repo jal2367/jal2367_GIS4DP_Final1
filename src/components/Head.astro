@@ -2,21 +2,24 @@
 import "../styles/global.css";
 // Fonts, stored with the site (npm package, no requests to Google):
 //   Oxanium (variable, 200–800) for everything: body text, headings, the
-//   main page title and the years. Map labels keep their own JetBrains Mono
-//   file (public/fonts, declared in public/data/Basemap.GIS4DP.json).
+//   main page title, the years and the map labels (those from their own copy
+//   in public/fonts, declared in public/data/Basemap.GIS4DP.json).
 //   See src/styles/global.css.
 import "@fontsource-variable/oxanium/index.css";
 import oxanium from "@fontsource-variable/oxanium/files/oxanium-latin-wght-normal.woff2";
+import { url } from "@lib/utils";
 
 interface Props {
   title: string;
   description: string;
-  image?: string;
 }
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+// The title screen, drawn by tools/capture-previews.mjs: what shows when a
+// link to the site is shared.
+const share = new URL(url("img/preview/share.jpg"), Astro.site);
 
-const { title, description, image } = Astro.props;
+const { title, description } = Astro.props;
 ---
 
 <!-- Global Metadata -->
@@ -34,97 +37,42 @@ const { title, description, image } = Astro.props;
 
 <!-- Primary Meta Tags -->
 <title>{title}</title>
-<meta name="title" content={title} />
 <meta name="description" content={description} />
 
-<!-- Open Graph / Facebook -->
+<!-- Open Graph, and Twitter, which reads the same tags -->
 <meta property="og:type" content="website" />
-<meta property="og:url" content={Astro.url} />
+<meta property="og:url" content={canonicalURL} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
-{image && <meta property="og:image" content={new URL(image, Astro.url)} />}
+<meta property="og:image" content={share} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="The production of risk in Santiago, Chile: the word risk filled with the city's hexagons, purple where it is oldest, yellow where it is newest" />
+<meta name="twitter:card" content="summary_large_image" />
 
-<!-- Twitter -->
-<meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content={Astro.url} />
-<meta property="twitter:title" content={title} />
-<meta property="twitter:description" content={description} />
-{image && <meta property="twitter:image" content={new URL(image, Astro.url)} />}
+<!-- Page transitions, inline: a browser that finds the page's first styles
+     without this rule gives the transition up. Styled in global.css. -->
+<style is:inline>
+  @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+</style>
 
 <script is:inline>
-  function init() {
-    preloadTheme();
-    onScroll();
-    animate();
-
-    const backToTop = document.getElementById("back-to-top");
-    backToTop?.addEventListener("click", (event) => scrollToTop(event));
-
-    const backToPrev = document.getElementById("back-to-prev");
-    backToPrev?.addEventListener("click", () => window.history.back());
-
-    document.addEventListener("scroll", onScroll);
-  }
-
-  function animate() {
-    const animateElements = document.querySelectorAll(".animate");
-
-    animateElements.forEach((element, index) => {
-      setTimeout(() => {
-        element.classList.add("show");
-      }, index * 150);
-    });
-  }
-
-  function onScroll() {
-    if (window.scrollY > 0) {
-      document.documentElement.classList.add("scrolled");
-    } else {
-      document.documentElement.classList.remove("scrolled");
-    }
-  }
-
-  function scrollToTop(event) {
-    event.preventDefault();
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth"
-    });
-  }
-
-function toggleTheme(dark) {
-    const css = document.createElement("style");
-
-    css.appendChild(
-      document.createTextNode(
-        `* {
-             -webkit-transition: none !important;
-             -moz-transition: none !important;
-             -o-transition: none !important;
-             -ms-transition: none !important;
-             transition: none !important;
-          }
-        `,
-      )
-    );
-
-    document.head.appendChild(css);
-
-    if (dark) {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
-
-    void window.getComputedStyle(css).opacity; // forces a reflow so the theme change has no transition
-    document.head.removeChild(css);
-  }
-
-  // The site is dark only, to match the maps.
-  function preloadTheme() {
-    toggleTheme(true);
-  }
-
-  document.addEventListener("DOMContentLoaded", () => init());
-  preloadTheme();
+  // Opening a page from a card on the main page: the card's picture (the whole
+  // city, even if the card was still building it) goes to where that page
+  // keeps it (::view-transition-*(opened) in global.css). Browsers without
+  // page transitions just open it.
+  addEventListener("pageswap", (event) => {
+    const to = event.viewTransition && event.activation && new URL(event.activation.entry.url).pathname.replace(/\/+$/, "");
+    if (!to) return;
+    const link = [...document.querySelectorAll(".deck-item.is-front .deck-card, .explore-open")].find((a) => a.pathname.replace(/\/+$/, "") === to);
+    const map = link?.closest(".deck-card").querySelector("img.deck-map, .stack");
+    if (!map) return;
+    map.style.visibility = "visible";
+    map.style.viewTransitionName = "opened";
+  });
+  addEventListener("pagereveal", (event) => {
+    const from = event.viewTransition && window.navigation?.activation?.from?.url;
+    if (from && new URL(from).pathname.replace(/\/+$/, "") === document.documentElement.dataset.home && document.querySelector("[data-story-poster]:not([hidden]), [data-map-loader]")) event.viewTransition.types?.add("card");
+  });
+  addEventListener("pageshow", () => document.querySelectorAll("img.deck-map, .stack").forEach((el) => { el.style.viewTransitionName = ""; }));
 </script>

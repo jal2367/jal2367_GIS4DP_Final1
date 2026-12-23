@@ -5,27 +5,36 @@ import Head from "@components/Head.astro";
 import Header from "@components/Header.astro";
 import Footer from "@components/Footer.astro";
 import { SITE } from "@consts";
+import { url } from "@lib/utils";
 
 type Props = {
   title: string;
   description: string;
-  /** For pages that are one big map or story: no page padding, no footer. */
+  /** For pages that are one big map or story: no page padding, no header. */
   bleed?: boolean;
+  /** Which page this is, for the styles: on <html> and <body> as "on-story",
+   *  and so on. (Not read from what is in the page with :has(), which makes
+   *  the browser check the whole page again on every change to it.) */
+  page?: "home" | "story" | "explore" | "methodology" | "lost";
+  /** With the slim rail of the text pages. */
+  rail?: boolean;
 };
 
-const { title, description, bleed = false } = Astro.props;
+const { title, description, bleed = false, page, rail = false } = Astro.props;
+const on = page && `on-${page}`;
 ---
 
 <!doctype html>
-<html lang="en">
+<!-- Dark only, to match the maps. -->
+<html lang="en" class:list={["dark", on]} data-home={url("").replace(/\/+$/, "")}>
   <head>
     <Head title={`${title} | ${SITE.NAME}`} description={description} />
   </head>
-  <body id="top" class:list={{ bleed }}>
+  <body id="top" class:list={[on, { bleed, "has-rail": rail }]}>
     <Header />
     <main>
       <slot />
     </main>
-    {!bleed && <Footer />}
+    {page !== "explore" && <Footer />}
   </body>
 </html>

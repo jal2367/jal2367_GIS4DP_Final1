@@ -38,6 +38,7 @@ export function buildCompass(map, maxPx = 140) {
   scale.append(bar, label);
   box.append(north, scale);
 
+  let says = "";
   const update = () => {
     north.style.transform = `rotate(${-map.getBearing()}deg)`;
     // Ground distance across 100 px at the centre of the view (accounts for
@@ -49,7 +50,8 @@ export function buildCompass(map, maxPx = 140) {
     if (!isFinite(mPerPx) || mPerPx <= 0) return;
     const metres = niceDistance(mPerPx * maxPx);
     bar.style.width = `${Math.round(metres / mPerPx)}px`;
-    label.textContent = `${metres / 1000} km`;
+    const now = `${metres / 1000} km`;
+    if (now !== says) label.textContent = says = now;
   };
   // At most once a frame while the map moves.
   let queued = false;

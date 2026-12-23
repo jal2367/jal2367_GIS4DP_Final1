@@ -1,7 +1,8 @@
 // Risk page (the story): a thin rail on the far left with Home and Restart
 // buttons (the story's chapter dots are moved here and kept hidden). The
-// size legend sits in a small card at the bottom right; the north arrow and
-// scale bar sit on the map. Styled in src/styles/global.css (.story-panel).
+// map's key goes in a small card at the bottom right (.story-panel-foot,
+// filled by story-key.js); the north arrow and scale bar sit on the map.
+// Styled in src/styles/global.css (.story-panel).
 //
 // The panel lives inside <ml-scrollytelling> so the story keeps updating the
 // chapter dots it moves there.
@@ -18,8 +19,7 @@ function chapterTitles(story) {
 function build(story) {
   if (story.querySelector(".story-panel")) return true;
   const markers = story.querySelector(".chapter-markers");
-  const legend = document.getElementById("size-legend");
-  if (!markers || !legend) return false;
+  if (!markers) return false;
 
   const panel = document.createElement("aside");
   panel.className = "story-panel";
@@ -31,7 +31,7 @@ function build(story) {
   home.href = import.meta.env.BASE_URL;
   home.title = "Back to the main page";
   home.setAttribute("aria-label", "Home: back to the main page");
-  home.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>';
+  home.innerHTML = "<svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M19 12H5M12 19l-7-7 7-7\"/></svg>";
   panel.appendChild(home);
 
   // Restart: back to the opening screen of the story. A jump, not a smooth
@@ -41,10 +41,10 @@ function build(story) {
   restart.className = "story-home story-restart";
   restart.title = "Restart the story";
   restart.setAttribute("aria-label", "Restart the story");
-  restart.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>';
+  restart.innerHTML = "<svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 12a9 9 0 1 0 3-6.7\"/><path d=\"M3 4v5h5\"/></svg>";
   restart.addEventListener("click", () => {
     window.scrollTo({ top: 0, behavior: "instant" });
-    story.querySelector('.scrolly-chapter[data-chapter-id="intro"] .chapter-content')?.focus?.({ preventScroll: true });
+    story.querySelector(".scrolly-chapter[data-chapter-id=\"intro\"] .chapter-content")?.focus?.({ preventScroll: true });
   });
   panel.appendChild(restart);
 
@@ -62,12 +62,10 @@ function build(story) {
   progress.appendChild(markers);
   panel.appendChild(progress);
 
-  // Size legend: a small card at the bottom right, shown only while the
-  // hexagons it explains are on the map. The north arrow and scale bar sit
+  // The key's card, at the bottom right. The north arrow and scale bar sit
   // on the map itself, bottom left of the open part, and move with it.
   const foot = document.createElement("div");
   foot.className = "story-panel-foot";
-  foot.appendChild(legend);
   story.appendChild(foot);
   const compass = document.getElementById("map-compass");
   const mapBox = story.querySelector(":scope > .scrolly-map-container");

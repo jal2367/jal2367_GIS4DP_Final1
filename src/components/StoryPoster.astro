@@ -1,0 +1,20 @@
+---
+// The Risk page's first moment, before its map has loaded: the city as the
+// main page's Risk card draws it (a click on the card brings it here), set
+// where the map will be. src/scripts/story-growth.js starts the live map in
+// exactly this view, then tilts it into the relief. Styled in
+// src/styles/story.css.
+import { url } from "@lib/utils";
+// The map asks for its data only once its basemap is in. Asked for
+// meanwhile, the files are there when it does.
+const files = ["Hexa_sized", "hidrografia", "puntos_criticos_invierno", "sistema_colector", "puntos_por_periodo"].map((name) => url(`data/${name}.geojson`));
+---
+
+<img class="story-poster" data-story-poster src={url("img/preview/deck-risk.webp")} alt="" width="840" height="1050" fetchpriority="high" />
+<script is:inline>
+  // Not when the address opens the story further down (scrollytelling#scatter).
+  document.querySelector("[data-story-poster]").hidden = location.hash.length > 1 || scrollY > 40;
+</script>
+<script is:inline define:vars={{ files }}>
+  addEventListener("load", () => files.forEach((file) => fetch(file, { priority: "low" }).catch(() => {})));
+</script>

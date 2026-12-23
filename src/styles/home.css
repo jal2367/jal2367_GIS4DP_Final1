@@ -1,0 +1,428 @@
+/* The main page (src/pages/index.astro): the title screen, the research deck
+   and the Explore card. The Overview under them (.ov-*) is in global.css,
+   shared with Methodology; the marks beside Explore's questions are in
+   kit.css. */
+
+body.on-home { --header-site: 0px; background: var(--ink-0); }
+body.on-home header { display: none; }
+body.on-home main { padding: 0; }
+html.on-home { scroll-snap-type: y proximity; }
+
+/* ---- The title screen ------------------------------------------------------ */
+
+.title-screen {
+  position: relative;
+  scroll-snap-align: start;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 clamp(24px, 5vw, 80px);
+  box-sizing: border-box;
+  background: var(--ink-0);
+  isolation: isolate;
+  /* A finger dragged sideways carries the torch; up and down scrolls. */
+  touch-action: pan-y pinch-zoom;
+}
+.title-screen canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.title-text {
+  width: 100%;
+  /* "Risk" is sized by title-hexes.js to fill the width; this is until then. */
+  --fit: 24vw;
+}
+/* One left edge for every line; the energy comes from the jump in size.
+   "Risk" is a window onto the city. */
+.title-h1 {
+  margin: 0;
+  color: var(--text-1);
+  font: 800 1rem/1 var(--font-display);
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+.title-h1 :is(.t-a, .t-r, .t-c) { display: block; width: fit-content; }
+.title-h1 :is(.t-a, .t-c) { margin-left: 0.06em; font-size: clamp(1.25rem, 2.6vw, 2.5rem); line-height: 1; }
+.title-h1 .t-a { margin-bottom: 0.3em; }
+.title-h1 .t-r {
+  margin-left: -0.04em;
+  font-size: var(--fit);
+  line-height: 0.8;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.title-h1 .t-c { margin-top: 0.3em; color: var(--accent); }
+.title-torch :is(.t-a, .t-c) { visibility: hidden; }
+/* Once title-hexes.js has drawn the city at full colour it becomes the
+   letters' fill, lined up with the dim layer behind. */
+.title-screen.is-lit .title-h1 .t-r {
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  background-repeat: no-repeat;
+}
+/* The torch inside the letters: a copy of the title at full brightness,
+   shown only in a circle around the pointer. */
+.title-stack { position: relative; width: fit-content; max-width: 100%; }
+.title-torch {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(circle var(--torch, 140px) at var(--mx, -999px) var(--my, -999px), #000 30%, transparent);
+  mask-image: radial-gradient(circle var(--torch, 140px) at var(--mx, -999px) var(--my, -999px), #000 30%, transparent);
+}
+.title-screen.is-lit .title-torch { visibility: visible; }
+.title-sub {
+  max-width: 44ch;
+  margin: 24px 0 0 0.1em;
+  color: var(--text-2);
+  font-size: 1rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+/* The years, joined by the five periods' colours: the key to the city. */
+.title-year {
+  position: absolute;
+  right: clamp(24px, 5vw, 80px);
+  bottom: 40px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  color: var(--accent);
+  font-size: clamp(1.25rem, 2.2vw, 2rem);
+  font-weight: 500;
+  line-height: 1;
+}
+.title-ramp {
+  width: 3em;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--g1) 20%, var(--g2) 20% 40%, var(--g3) 40% 60%, var(--g4) 60% 80%, var(--g5) 80%);
+}
+/* What the torch shows. */
+.title-key {
+  position: absolute;
+  bottom: 48px;
+  left: clamp(24px, 5vw, 80px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--text-2);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+.title-key .sk-heat { flex: none; width: 48px; height: 6px; }
+.title-key .by-touch { display: none; }
+@media (hover: none) {
+  .title-key { position: static; margin: 24px 0 0 0.1em; }
+  .title-key .by-mouse { display: none; }
+  .title-key .by-touch { display: inline; }
+}
+@media (hover: hover) and (prefers-reduced-motion: reduce) { .title-key { display: none; } }
+
+/* Scroll cues: the word, then the arrow. */
+.title-cue,
+.hub-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--r-ctl);
+  color: var(--text-2);
+  font-size: 0.8125rem;
+  text-decoration: none;
+  transition: color var(--dur-1) var(--ease);
+}
+:is(.title-cue, .hub-cue):hover { color: var(--text-1); }
+.title-cue { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); }
+
+/* ---- Research and the map --------------------------------------------------- */
+
+/* --card-w sizes everything: the deck is 2.5 cards wide (four, each half over
+   the next), Explore one and a quarter, all of one height. */
+.hub {
+  --card-w: min(22.4vw, 520px, (100svh - 320px) * 0.8);
+  --card-h: calc(var(--card-w) * 1.25);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 28px;
+  min-height: 100svh;
+  padding: 48px clamp(24px, 5vw, 80px) 24px;
+  box-sizing: border-box;
+  scroll-snap-align: start;
+}
+.hub :is(h2, h3) { margin: 0; letter-spacing: 0; text-transform: none; }
+.hub-grid {
+  display: grid;
+  grid-template-columns: calc(var(--card-w) * 2.5) calc(var(--card-w) * 1.25);
+  justify-content: center;
+  align-items: start;
+  column-gap: clamp(40px, 5vw, 96px);
+}
+.hub-title { grid-column: 1 / -1; color: var(--text-1); font: 600 2rem/1.15 var(--font-display); }
+
+/* A card: research and Explore share one surface, one corner, one height. */
+.deck-card {
+  position: relative;
+  display: block;
+  height: var(--card-h);
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-card);
+  background-color: var(--ink-1);
+  color: var(--text-1);
+  text-decoration: none;
+}
+.deck-map { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.deck-map[hidden] { display: none; }
+/* A warm shade at the top and the foot of the map, and one as tall as the
+   words behind them, so the pill and the words read over any map. */
+a.deck-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(to bottom, rgba(21, 17, 13, 0.7) 0, rgba(21, 17, 13, 0) 22%),
+    linear-gradient(to top, rgba(21, 17, 13, 0.97) 0, rgba(21, 17, 13, 0) 48%);
+  pointer-events: none;
+}
+a.deck-card .deck-text::before {
+  content: "";
+  position: absolute;
+  inset: -72px -20px -20px;
+  z-index: -1;
+  background: linear-gradient(to top, rgba(21, 17, 13, 0.94) 0, rgba(21, 17, 13, 0.86) calc(100% - 80px), rgba(21, 17, 13, 0) 100%);
+  pointer-events: none;
+}
+/* Years or "In progress", with a dot in the colour of the card's data. */
+.deck-pill {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: rgba(21, 17, 13, 0.72);
+  color: var(--text-1);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.deck-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
+.deck-text { position: absolute; right: 20px; bottom: 20px; left: 20px; z-index: 2; }
+.deck-title { color: var(--text-1); font: 600 clamp(1.25rem, 1.7vw, 1.75rem)/1.1 var(--font-display); text-wrap: balance; }
+.deck-line { margin: 8px 0 0; color: var(--text-2); font-size: 0.875rem; line-height: 1.45; text-wrap: pretty; }
+/* What a click opens, in words: filled where there is a page to open,
+   outlined where there are only first findings. */
+.deck-open {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  margin-top: 12px;
+  padding: 0 14px;
+  border: 1px solid var(--text-1);
+  border-radius: var(--r-ctl);
+  background: var(--text-1);
+  color: var(--ink-0);
+  font: 500 0.875rem/1.2 var(--font-sans);
+  transition: background-color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
+}
+.deck-open.is-first { border-color: var(--line-strong); background: transparent; color: var(--text-1); }
+.deck-card:hover { border-color: var(--text-3); }
+.deck-card:hover .deck-open:not(.is-first) { border-color: #fff; background: #fff; }
+.deck-card:hover .deck-open.is-first { border-color: var(--text-3); background: var(--ink-2); }
+.hub :is(a, button):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* The deck: dealt in a row, each card half under the next and a little askew,
+   nearer cards over farther ones. The chosen card lifts and straightens in
+   front. */
+.deck { --step: calc(var(--card-w) * 0.5); }
+.deck-cards { display: grid; margin: 0; padding: 28px 0 0; list-style: none; touch-action: pan-y; }
+.deck-item {
+  --tilt: 0deg;
+  --drop: 0px;
+  grid-area: 1 / 1;
+  justify-self: start;
+  width: var(--card-w);
+  z-index: calc(10 - var(--dist));
+  transform: translate(calc(var(--i) * var(--step)), var(--drop)) rotate(var(--tilt));
+  transform-origin: 50% 100%;
+  transition: transform 420ms var(--ease);
+}
+.deck-item:nth-child(1) { --tilt: -2deg; --drop: 8px; }
+.deck-item:nth-child(2) { --tilt: 1.5deg; }
+.deck-item:nth-child(3) { --tilt: -1deg; --drop: 12px; }
+.deck-item:nth-child(4) { --tilt: 2deg; --drop: 4px; }
+.deck-item.is-front { transform: translate(calc(var(--i) * var(--step)), -8px); }
+.deck-card > * { transition: opacity 240ms var(--ease); }
+.deck-item .deck-card { transition: transform 260ms var(--ease), filter 360ms var(--ease), border-color var(--dur-1) var(--ease); }
+
+/* Behind: the map dimmed, and the card's name on the half that shows. */
+.deck-side {
+  position: absolute;
+  bottom: 24px;
+  z-index: 2;
+  width: calc(50% - 28px);
+  color: var(--text-1);
+  font: 500 1rem/1.25 var(--font-display);
+  text-wrap: balance;
+  opacity: 0;
+}
+[data-side="right"] .deck-side { right: 12px; }
+[data-side="left"] .deck-side { left: 16px; }
+.deck-item[aria-hidden] { cursor: pointer; }
+.deck-item[aria-hidden] .deck-card { filter: brightness(0.7); }
+.deck-item[aria-hidden] .deck-card > :is(.deck-text, .deck-pill) { opacity: 0; }
+.deck-item[aria-hidden] .deck-side { opacity: 1; }
+/* Pointed at, a card slides out from under the others. */
+@media (hover: hover) {
+  .deck-item[aria-hidden]:hover .deck-card { filter: none; border-color: var(--text-3); }
+  .deck-item[data-side="right"]:hover .deck-card { transform: translate(20px, -8px); }
+  .deck-item[data-side="left"]:hover .deck-card { transform: translate(-20px, -8px); }
+}
+/* A pile until it is seen, then spread out card by card. */
+.deck.is-pile .deck-item { transform: translate(calc(var(--i) * 4px), calc(var(--i) * -3px)) rotate(calc(var(--i) * 1.5deg - 2deg)); }
+.deck.is-pile .deck-side { opacity: 0; }
+.deck.is-dealing .deck-item { transition: transform 640ms var(--ease) calc(var(--i) * 70ms); }
+
+.deck-nav { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 24px; }
+.deck-step {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+  transition: color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
+}
+.deck-step:hover { color: var(--text-1); border-color: var(--text-3); }
+.deck-dots { display: flex; }
+.deck-dot { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.deck-dot::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); transition: background-color var(--dur-1) var(--ease); }
+.deck-dot:hover::before { background: var(--text-2); }
+.deck-dot[aria-current]::before { background: var(--text-1); }
+
+/* Explore: five planes of the map, ground up. Pointing at the card spreads
+   them and names them; pointing at a question lights the layer that answers
+   it. The whole card opens the map; the questions open it on themselves. */
+.explore-card { container: explore / inline-size; display: flex; flex-direction: column; margin-top: 20px; }
+.explore-open { color: inherit; text-decoration: none; }
+.explore-open::after { content: ""; position: absolute; inset: 0; z-index: 2; }
+.explore-open:focus-visible { outline: none !important; }
+.explore-card:has(.explore-open:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* Not positioned: the link's ::after has to reach the whole card. */
+.explore-card .deck-text { position: static; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; padding: 0 20px 20px; }
+.explore-card .deck-open { grid-area: 1 / 2; margin: 0; }
+.explore-card :is(.deck-line, .explore-asks) { grid-column: 1 / -1; }
+.explore-card .deck-title { align-self: center; }
+/* The planes are as large as the room left over the words allows; spreading,
+   they draw back a little so that all five still fit. */
+.explore-card .stack { container-type: size; flex: 1; margin: 16px 20px 8px; }
+.explore-card .stack > * { --w: min(100cqw, 100cqh / 0.58); --gap: calc(var(--w) * 0.055); }
+.explore-card .plane { left: 50%; width: var(--w); transform: translate(-50%, calc(-50% - (var(--i) - 2) * var(--gap))) scale(var(--k, 1)); }
+.explore-card .plane-name { padding-block: 1px; }
+.explore-card:is(:hover, :focus-within) .stack > * { --gap: min(var(--w) * 0.09, (100cqh - var(--w) * 0.317) / 4); }
+.explore-card:is(:hover, :focus-within) .plane { --k: 0.88; }
+.explore-card:is(:hover, :focus-within) .plane-name { opacity: 1; }
+.explore-asks {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 14px -8px -8px;
+  padding: 0;
+  list-style: none;
+}
+.explore-asks a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 8px;
+  border-radius: var(--r-ctl);
+  color: var(--text-2);
+  font-size: 0.8125rem;
+  line-height: 1.25;
+  text-decoration: none;
+  transition: background-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+.explore-asks a:hover { background: var(--ink-2); color: var(--text-1); }
+.explore-asks a:focus-visible { outline-offset: -2px; }
+.explore-asks .sk-mark { flex: none; }
+.explore-asks .sk-mark > * { width: 20px; }
+/* A narrow card: closer marks; on a phone, each mark above its question. */
+@container explore (max-width: 380px) {
+  .explore-card .explore-asks a { gap: 6px; padding-inline: 6px; }
+  .explore-card .explore-asks .sk-mark > * { width: 16px; }
+}
+@container explore (max-width: 342px) {
+  .explore-card .explore-asks a { flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; min-height: 52px; padding-inline: 8px; }
+  .explore-card .explore-asks .sk-mark > * { width: 20px; }
+}
+@media (min-width: 1100px) and (max-width: 1240px), (min-width: 1100px) and (max-height: 680px) { .explore-asks { display: none; } }
+.explore-card:has([data-ask]:is(:hover, :focus-visible)) .stack > * { opacity: 0.16; }
+.explore-card:has([data-ask="built"]:is(:hover, :focus-visible)) .stack > [data-for="built"],
+.explore-card:has([data-ask="drains"]:is(:hover, :focus-visible)) .stack > [data-for="drains"],
+.explore-card:has([data-ask="lives"]:is(:hover, :focus-visible)) .stack > [data-for="lives"],
+.explore-card:has([data-ask="floods"]:is(:hover, :focus-visible)) .stack > [data-for="floods"] { opacity: 1; }
+
+.hub-cue { align-self: center; }
+
+/* ---- Narrow screens ----------------------------------------------------------- */
+
+/* The deck as a stack: the front card shows its map, the ones behind a strip
+   of their colour, each a step higher and narrower. Explore under it. */
+@media (max-width: 1099.98px) {
+  .hub { --card-w: min(420px, 100vw - 48px); --card-h: min(calc(var(--card-w) * 1.25), 76svh); min-height: 0; padding-block: 48px 16px; }
+  .hub-grid { grid-template-columns: var(--card-w); row-gap: 24px; }
+  .deck { --peek: 16px; }
+  .deck-cards { padding-top: calc(3 * var(--peek)); }
+  .deck-item,
+  .deck-item.is-front {
+    z-index: calc(10 - var(--pos));
+    transform: translateY(calc(var(--pos) * var(--peek) * -1)) scale(calc(1 - var(--pos) * 0.05));
+    transform-origin: 50% 0;
+  }
+  .deck.is-pile .deck-item { transform: scale(calc(1 - var(--pos) * 0.05)); }
+  .deck-item[aria-hidden] .deck-card { border-color: transparent; background-color: color-mix(in srgb, var(--c) 50%, var(--ink-1)); filter: none; }
+  .deck-item[aria-hidden] .deck-card > *,
+  .deck-item[aria-hidden] .deck-card::before { opacity: 0; }
+  .deck-title { font-size: 1.5rem; }
+  .explore-card { height: auto; margin-top: 16px; }
+  /* No pointer to spread it with: the stack stays open, its layers named. */
+  .explore-card .stack { flex: none; height: calc(var(--card-w) * 0.72); }
+  .explore-card .stack > *,
+  .explore-card:is(:hover, :focus-within) .stack > * { --w: 100cqw; --gap: calc(var(--w) * 0.092); }
+  .explore-card:is(:hover, :focus-within) .plane { --k: 1; }
+  .plane-name { opacity: 1; }
+  .explore-asks a { min-height: 44px; }
+}
+@media (max-width: 900px) {
+  .title-screen { justify-content: flex-start; padding-top: 18svh; }
+  .title-year { right: 24px; bottom: 96px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.on-home { scroll-snap-type: none; }
+  .deck-item, .deck-card, .deck-card > *, .deck-open, .plane, .plane-name, .hub-cue { transition: none !important; }
+}

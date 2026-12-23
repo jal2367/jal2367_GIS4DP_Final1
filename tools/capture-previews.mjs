@@ -1,10 +1,15 @@
 // Draws the main page's preview images into public/img/preview/ from the
-// site's own data, so they can be redrawn whenever the data changes:
-//   - stack-*.png: the five tilted planes of the Explore stack (transparent)
-//   - deck-*.png:  the research cards' maps (840×1050, transparent), all in
-//                  one frame and at the title screen's angle (bearing 34°,
-//                  the city entering from the right edge), hexagons drawn
-//                  as on the title screen (src/scripts/title-hexes.js)
+// site's own data, so they can be redrawn whenever the data or the palette
+// (src/data/palette.js) changes:
+//   - stack-*.webp: the five tilted planes of the Explore stack (transparent)
+//   - deck-*.webp:  the research cards' maps (840×1050, transparent), all in
+//                   one frame and at the title screen's angle (bearing 34°,
+//                   the city entering from the right edge), hexagons drawn
+//                   as on the title screen (src/scripts/title-hexes.js)
+//   - share.jpg:    the title screen at 1200×630, the picture that shows when
+//                   a link to the site is shared (src/components/Head.astro)
+// The live maps open exactly where these pictures are, so it also checks the
+// pictures' geometry against PLANE and CARD in src/data/stack.js.
 //
 // Needs the dev server running (npm run dev) and Playwright with Chromium:
 //   npm i -g playwright && npx playwright install chromium
@@ -13,6 +18,8 @@ import { createRequire } from "node:module";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { DRAINS, PEOPLE, PERIODS, RISK, WATER } from "../src/data/palette.js";
+import { CARD, PLANE } from "../src/data/stack.js";
 
 const require = createRequire(import.meta.url);
 let chromium;
@@ -33,16 +40,14 @@ const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 await page.goto(BASE, { waitUntil: "domcontentloaded" });
 
 // Everything below runs in the page, so data and tiles load from the site.
-const images = await page.evaluate(async (base) => {
-  // Colours: keep in step with src/maps/full-page.yaml and src/stories/santiago.yaml.
-  const PERIODS = [[1751.45, "#9b00e8"], [1929.15, "#ff00ff"], [1964.15, "#ff4d94"], [1991.15, "#ffa31a"], [Infinity, "#ffff00"]];
-  const ISMT = ["#f0d9ff", "#d29bff", "#b05cf0", "#7a1fbf", "#45106b"]; // poorest fifth first
-  const WATER = { Rivers: ["#00d6a8", 1.6], Streams: ["#7fffd4", 0.9], Ravines: ["rgba(201,255,240,0.5)", 0.5] };
-  const COLLECTOR = "#b44cff";
-  const POINT_LEVEL = { "Muy Alto": "#ff7aff", Alto: "#ff00ff", Medio: "#b000b3", Bajo: "#6e0073" };
+const { images, geo } = await page.evaluate(async ({ base, palette }) => {
+  const ISMT = palette.PEOPLE; // poorest fifth first
+  const WATER = { Rivers: [palette.WATER.river, 1.6], Streams: [palette.WATER.stream, 0.9], Ravines: [palette.WATER.ravine + "80", 0.5] };
+  const COLLECTOR = palette.DRAINS.collector;
+  const POINT_LEVEL = palette.RISK;
   const LEVEL = { "Muy Alto": 2.6, Alto: 1.9, Medio: 1.4, Bajo: 1.0 };
-  const MESH = "rgba(143,176,200,0.6)";
-  const PLANE = "rgba(214,224,234,0.22)";
+  const MESH = "rgba(181,169,152,0.5)";
+  const PLANE = "rgba(236,226,214,0.24)";
 
   // Frame of the stack: the basin around the city.
   const BBOX_STACK = [-70.93, -33.66, -70.38, -33.16];
@@ -73,7 +78,7 @@ const images = await page.evaluate(async (base) => {
   const data = (name) => json(base + "data/" + name);
 
   function trace(ctx, P, geom) {
-    const ring = (coords) => coords.forEach(([lon, lat], i) => { const [x, y] = P.ll(lon, lat); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+    const ring = (coords) => coords.forEach(([lon, lat], i) => { const [x, y] = P.ll(lon, lat); ctx[i ? "lineTo" : "moveTo"](x, y); });
     const t = geom && geom.type;
     if (t === "LineString") ring(geom.coordinates);
     else if (t === "MultiLineString" || t === "Polygon") geom.coordinates.forEach(ring);
@@ -114,7 +119,7 @@ const images = await page.evaluate(async (base) => {
     const fs = [...d.features].sort((a, b) => order.indexOf(a.properties.nivel) - order.indexOf(b.properties.nivel));
     for (const f of fs) {
       const [x, y] = P.ll(...f.geometry.coordinates);
-      ctx.fillStyle = POINT_LEVEL[f.properties.nivel] || "#b000b3";
+      ctx.fillStyle = POINT_LEVEL[f.properties.nivel] || POINT_LEVEL.Medio;
       ctx.globalAlpha = f.properties.nivel === "Muy Alto" ? 1 : 0.85;
       ctx.beginPath(); ctx.arc(x, y, (LEVEL[f.properties.nivel] || 1) * k, 0, Math.PI * 2); ctx.fill();
     }
@@ -149,11 +154,11 @@ const images = await page.evaluate(async (base) => {
     ctx.strokeStyle = MESH; ctx.lineWidth = 0.7;
     ctx.beginPath();
     for (const row of pts) row.forEach(([x, y], c) => (c ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-    for (let c = 0; c <= cols; c++) pts.forEach((row, r) => { const [x, y] = row[c]; r ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+    for (let c = 0; c <= cols; c++) pts.forEach((row, r) => { const [x, y] = row[c]; ctx[r ? "lineTo" : "moveTo"](x, y); });
     ctx.stroke();
   }
 
-  const period = (y) => PERIODS.find(([max]) => y < max)[1];
+  const period = (y) => (palette.PERIODS.find((p) => y < p.to) || palette.PERIODS.at(-1)).color;
   const water = (p) => WATER[p.TIPO] || null;
 
   // Each drawing: what goes on a plane (or a card face).
@@ -166,29 +171,30 @@ const images = await page.evaluate(async (base) => {
     rivers: (ctx, P, k) => lines(ctx, P, "hidrografia.geojson", (p) => water(p) && [water(p)[0], water(p)[1] * k * 1.2]),
   };
 
-  const result = {};
+  const result = {}, geo = {};
   frame(BBOX_STACK);
-  // Stack planes: 720×260 px (360×130 CSS px at 2×), transparent.
+  geo.PLANE = { scale: projector(1000, 360, 0.42, 24).s / SPAN };
+  // Stack planes: 1000×360 px (up to 500×180 CSS px at 2×), transparent.
   for (const name of ["basin", "collectors", "urban", "social", "points"]) {
     const cv = document.createElement("canvas");
-    cv.width = 720; cv.height = 260;
+    cv.width = 1000; cv.height = 360;
     const ctx = cv.getContext("2d");
-    const P = projector(720, 260, 0.42, 24);
+    const P = projector(1000, 360, 0.42, 24);
     // the plane
-    ctx.strokeStyle = PLANE; ctx.lineWidth = 1.5;
+    ctx.strokeStyle = PLANE; ctx.lineWidth = 2;
     ctx.beginPath(); P.corners.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath();
-    ctx.fillStyle = "rgba(13,15,18,0.55)"; ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "rgba(21,17,13,0.6)"; ctx.fill(); ctx.stroke();
     if (name === "basin") {
-      await terrain(ctx, P, 40, 56, 52);
+      await terrain(ctx, P, 40, 56, 72);
       ctx.save(); ctx.clip();
-      await lines(ctx, P, "hidrografia.geojson", (p) => water(p) && [water(p)[0], water(p)[1] * 1.6]);
+      await lines(ctx, P, "hidrografia.geojson", (p) => water(p) && [water(p)[0], water(p)[1] * 2.2]);
       ctx.restore();
     } else {
       ctx.save(); ctx.clip();
-      await draw[name](ctx, P, name === "points" ? 1.1 : 2);
+      await draw[name](ctx, P, name === "points" ? 1.5 : 2.4);
       ctx.restore();
     }
-    result["stack-" + name] = cv.toDataURL("image/png");
+    result["stack-" + name] = cv.toDataURL("image/webp", 0.9);
   }
   // Research card maps. One frame for all four, fitted to the hexagon
   // layer: like the title screen but less cropped, so the whole city reads
@@ -203,9 +209,10 @@ const images = await page.evaluate(async (base) => {
     const box = { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
     const sc = Math.max((H * 0.98) / (box.y1 - box.y0), (W * 1.02) / (box.x1 - box.x0));
     const ox = W * 1.06 - box.x1 * sc, oy = H * 0.44 - ((box.y0 + box.y1) / 2) * sc;
+    geo.CARD = { scale: sc, x: ox, y: oy };
     const P = { ll: (lon, lat) => { const [x, y] = rot(mercX(lon), mercY(lat)); return [ox + x * sc, oy + y * sc]; } };
     const R = (radius / 360) * sc * 0.92;
-    const hex = (ctx, x, y, r) => { for (let k = 0; k < 6; k++) { const a = B + (Math.PI / 3) * k; const px = x + r * Math.cos(a), py = y + r * Math.sin(a); k ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.closePath(); };
+    const hex = (ctx, x, y, r) => { for (let k = 0; k < 6; k++) { const a = B + (Math.PI / 3) * k; const px = x + r * Math.cos(a), py = y + r * Math.sin(a); ctx[k ? "lineTo" : "moveTo"](px, py); } ctx.closePath(); };
     const hexFill = (ctx, items) => {
       const groups = new Map();
       for (const [x, y, c] of items) { if (!groups.has(c)) groups.set(c, new Path2D()); hex(groups.get(c), x, y, R); }
@@ -229,15 +236,27 @@ const images = await page.evaluate(async (base) => {
       cv.width = W; cv.height = H;
       const ctx = cv.getContext("2d");
       await fn(ctx);
-      result["deck-" + name] = cv.toDataURL("image/png");
+      result["deck-" + name] = cv.toDataURL("image/webp", 0.9);
     }
   }
-  return result;
-}, BASE);
+  return { images: result, geo };
+}, { base: BASE, palette: { DRAINS, PEOPLE, PERIODS, RISK, WATER } });
 
 for (const [name, url] of Object.entries(images)) {
-  writeFileSync(join(out, name + ".png"), Buffer.from(url.split(",")[1], "base64"));
-  console.log(name + ".png");
+  writeFileSync(join(out, name + ".webp"), Buffer.from(url.split(",")[1], "base64"));
+  console.log(name + ".webp");
 }
+for (const [name, used] of Object.entries({ PLANE, CARD })) for (const [k, now] of Object.entries(geo[name])) {
+  if (Math.abs(now - used[k]) > 0.01) console.warn(`${name}.${k} in src/data/stack.js is ${used[k]}, but the new pictures have ${now.toFixed(3)}: change it there`);
+}
+
+// The title screen, without what only makes sense on the page.
+await page.setViewportSize({ width: 1200, height: 630 });
+await page.goto(BASE, { waitUntil: "load" });
+await page.waitForSelector(".title-screen.is-lit");
+await page.addStyleTag({ content: ".title-cue, .title-key { display: none !important; }" });
+await page.waitForTimeout(500);
+await page.screenshot({ path: join(out, "share.jpg"), type: "jpeg", quality: 88 });
+console.log("share.jpg");
 
 await browser.close();

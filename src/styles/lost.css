@@ -1,0 +1,75 @@
+/* Not found (src/pages/404.astro): every page of the site, beside a map of
+   the 32 comunas with one of them come loose (src/scripts/lost-piece.js). */
+
+.lost {
+  display: grid;
+  grid-template: "text map" auto "pages map" 1fr / minmax(0, 480px) minmax(0, 1fr);
+  column-gap: clamp(32px, 6vw, 96px);
+  max-width: 1280px;
+  min-height: 100svh;
+  align-content: center;
+  margin: 0 auto;
+  padding: 64px 0 64px calc(56px + 40px);
+}
+body.on-lost { overflow-x: clip; }
+.lost-text { grid-area: text; }
+.lost-pages { grid-area: pages; align-content: start; }
+.lost-map { grid-area: map; align-self: center; margin: 0; }
+.lost h1 {
+  margin: 8px 0 16px !important;
+  font-family: var(--font-display) !important;
+  font-weight: 600 !important;
+  font-size: 2.5rem !important;
+  line-height: 1.15 !important;
+  color: var(--text-1);
+  text-wrap: balance;
+}
+.lost-lead { margin: 0 0 32px; font-size: 0.9375rem; line-height: 1.7; color: var(--text-2); }
+.lost-pages { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.lost-pages a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--ink-1);
+  color: var(--text-2) !important;
+  text-decoration: none;
+  transition: background-color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
+}
+.lost-pages a:hover { background: var(--ink-2); border-color: var(--line-strong); }
+.lost-pages b { font-weight: 500; color: var(--text-1); }
+.lost-pages span { grid-column: 1; font-size: 0.875rem; line-height: 1.5; }
+.lost-pages svg { grid-column: 2; grid-row: 1 / span 2; color: var(--text-3); transition: transform var(--dur-1) var(--ease); }
+.lost-pages a:hover svg { transform: translateX(2px); color: var(--text-1); }
+
+/* The map: a piece for each comuna. Pointed at, it takes the colour of the
+   period it was mostly built in; the loose one has it all along. */
+.lost-map svg { display: block; width: 100%; height: auto; max-height: 76svh; overflow: visible; }
+.lost-map path { fill: var(--ink-2); stroke: var(--text-3); stroke-opacity: 0.7; stroke-width: 1px; vector-effect: non-scaling-stroke; transition: fill var(--dur-1) var(--ease); }
+.lost-map a:is(:hover, :focus-visible) path { fill: var(--c); }
+.lost-map a:is(:focus, :focus-visible) { outline: none !important; }
+.lost-map a:focus-visible path { stroke: var(--accent); }
+/* The hole, and the piece that belongs in it. */
+.lost-hole { fill: none !important; stroke: var(--text-2) !important; stroke-opacity: 1 !important; stroke-width: 1.5px !important; stroke-dasharray: 4 5; }
+.lost-map .is-loose { cursor: grab; touch-action: none; }
+.lost-map .is-loose path { fill: var(--c); stroke: var(--text-1); stroke-opacity: 1; stroke-width: 1.5px; }
+.lost-map .is-loose { transition: transform 900ms cubic-bezier(0.3, 1.2, 0.5, 1); transform-box: fill-box; transform-origin: center; }
+.lost-map .is-loose.is-held { cursor: grabbing; transition: none; }
+.lost-map figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; min-height: 48px; margin-top: 16px; color: var(--text-2); font-size: 0.875rem; line-height: 1.5; }
+.lost-map figcaption b { color: var(--text-1); font-weight: 500; }
+.lost-map button { padding: 4px 0; border: 0; border-bottom: 1px solid var(--text-3); background: none; color: var(--text-1); font: inherit; line-height: 1.2; cursor: pointer; }
+.lost-map button[hidden] { display: none; }
+
+@media (max-width: 1000px) {
+  .lost { grid-template: "text" "map" "pages" / minmax(0, 1fr); min-height: 0; max-width: 640px; padding: 12vh 32px 8vh; }
+  .lost-map { margin: 0 0 32px; }
+  .lost-map svg { max-height: 60svh; }
+}
+@media (max-width: 640px) {
+  .lost { padding: 8vh 16px; }
+  .lost h1 { font-size: 2rem !important; }
+}
+@media (prefers-reduced-motion: reduce) { .lost-pages a, .lost-pages svg, .lost-map * { transition: none !important; } }

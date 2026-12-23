@@ -37,7 +37,7 @@ function render(map, box) {
   const note = box.querySelector("[data-scale-note]");
   if (!svg) return;
   // Draw in the page's accent colour (--map-accent, set in global.css).
-  const accent = getComputedStyle(box).getPropertyValue("--map-accent").trim() || "#c2d96b";
+  const accent = getComputedStyle(box).getPropertyValue("--map-accent").trim() || "#b5a998";
 
   const trueW = HEX_W_M / metresPerPixel(map);
   const k = trueW > MAX_PX ? MAX_PX / trueW : trueW < MIN_PX ? MIN_PX / trueW : 1;
@@ -87,10 +87,10 @@ function render(map, box) {
 
   if (note) {
     note.textContent = k < 1
-      ? `Drawn at ×${k.toFixed(2)} of map scale (zoomed in too far to fit).`
+      ? `Drawn smaller than on the map, where they are ${(1 / k).toFixed(1)} times this size.`
       : k > 1
-        ? `Drawn at ×${k.toFixed(1)} of map scale (zoomed out too far to read).`
-        : "True scale at the map centre.";
+        ? `Drawn ${k.toFixed(1)} times larger than on the map, to be readable.`
+        : "Drawn at the size they have in the middle of the map.";
   }
 }
 

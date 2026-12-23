@@ -1,0 +1,770 @@
+/* The Risk page's live pieces (src/components/StoryFigures.astro): charts
+   (.ch), the map's key (.sk), the reader's guess (.sg), the risk equation (.eq, .eqs), the
+   storms (.story-storms), the comuna finder (.cf). Tokens and the page's
+   own layout are in global.css. */
+
+/* ---- Charts ------------------------------------------------------------- */
+
+ml-scrollytelling .scrolly-chapter.align-full:not([data-chapter-id="intro"]) .chapter-description > figure.ch {
+  max-width: 1000px !important;
+  margin: 48px auto !important;
+}
+.ch-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 24px;
+}
+ml-scrollytelling .ch .ch-title { margin: 0; font: 600 16px/1.35 var(--font-sans); color: var(--text-1); }
+.ch-plot { position: relative; font-variant-numeric: tabular-nums; }
+ml-scrollytelling .ch .ch-axis { margin: 0; font: 400 12px/1.4 var(--font-sans); color: var(--text-3); }
+ml-scrollytelling .ch .ch-axis-y { margin-bottom: 8px; }
+ml-scrollytelling .ch .ch-reading { text-wrap: balance; max-width: 680px; margin: 20px 0 0; font: 400 15px/1.6 var(--font-sans); color: var(--text-1); }
+ml-scrollytelling .ch .ch-reading b { margin-right: 12px; color: var(--text-1); font-weight: 600; font-variant-numeric: tabular-nums; }
+ml-scrollytelling .ch .ch-guess { max-width: 680px; margin: 8px 0 0; font: 400 15px/1.6 var(--font-sans); color: var(--text-2); }
+ml-scrollytelling .ch .ch-guess[hidden] { display: none; }
+ml-scrollytelling .chapter-description .ch figcaption { max-width: 680px; margin: 12px 0 0; font: 400 12px/1.5 var(--font-sans); color: var(--text-3); }
+.ch-ramp {
+  display: inline-block;
+  width: 60px;
+  height: 8px;
+  margin: 0 4px 0 6px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--g-ramp));
+}
+
+/* Its numbers, folded under it. */
+.ch-table { margin-top: 12px; color: var(--text-2); }
+.ch-table summary,
+.story-fold summary {
+  width: max-content;
+  border-radius: 4px;
+  color: var(--text-2);
+  font: 500 13px/1.5 var(--font-sans);
+  cursor: pointer;
+}
+.ch-table summary:hover,
+.story-fold summary:hover { color: var(--text-1); }
+.ch-table-scroll {
+  max-height: 320px;
+  margin-top: 12px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-ctl);
+  overscroll-behavior: contain;
+}
+.ch-table table { width: 100%; border-collapse: collapse; font: 400 13px/1.4 var(--font-sans); font-variant-numeric: tabular-nums; }
+.ch-table :is(th, td) { padding: 6px 12px; border-top: 1px solid var(--line); text-align: right; font-weight: 400; white-space: nowrap; }
+.ch-table :is(th, td):first-child { text-align: left; color: var(--text-1); }
+.ch-table thead th { position: sticky; top: 0; border-top: 0; background: var(--ink-1); color: var(--text-3); vertical-align: bottom; white-space: normal; }
+
+/* Grid lines, values at the left. */
+.ch-grid { position: absolute; inset: 0 0 auto; height: var(--h); }
+.ch-grid i { position: absolute; left: 0; right: 0; height: 1px; background: var(--line); }
+.ch-grid span { position: absolute; left: 0; bottom: 2px; font: 400 12px/1 var(--font-sans); color: var(--text-3); }
+
+/* Columns: the whole column answers the pointer; the bar grows from its
+   base by clipping, so nothing is laid out again. */
+.ch-cols,
+.wh-bars { position: relative; display: grid; height: var(--h); container-type: size; }
+.ch-cols { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+.ch-plot { --h: 280px; }
+.ch-col {
+  position: relative;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: default;
+}
+.ch-col:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 4px; }
+.ch-bar {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: min(48px, 100% - 6px);
+  translate: -50% 0;
+  background: var(--c);
+  clip-path: inset(calc((1 - var(--v, 0)) * 100%) 0 0 round 4px 4px 0 0);
+  transition: clip-path 700ms var(--ease), opacity var(--dur-1) var(--ease);
+}
+.ch:not(.is-drawn) .ch-bar { clip-path: inset(100% 0 0 round 4px 4px 0 0); }
+.ch-value {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  translate: -50% calc(var(--v, 0) * -100cqh);
+  font: 600 14px/1 var(--font-sans);
+  color: var(--text-1);
+  opacity: 0;
+  transition: translate 700ms var(--ease), opacity var(--dur-1) var(--ease);
+}
+.ch:not(.is-drawn) .ch-value { translate: -50% 0; opacity: 0; }
+.ch-col:is(.is-named, :hover, :focus-visible) .ch-value { opacity: 1; }
+.ch-cols:has(.ch-col:hover) .ch-col:not(:hover) .ch-bar { opacity: 0.45; }
+
+/* Age: years under the columns, then the five periods as brackets. */
+.ag-years { position: relative; height: 20px; margin-top: 6px; }
+.ag-years span { position: absolute; translate: -50% 0; font: 400 12px/1.4 var(--font-sans); color: var(--text-3); }
+.ag-years span:first-child { translate: 0 0; }
+.ag-years span:last-child { translate: -100% 0; }
+.ag-periods { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin-top: 8px; }
+.ag-period {
+  position: relative;
+  margin: 0 3px;
+  padding: 8px 0 0;
+  border-top: 3px solid var(--c);
+  text-align: center;
+  font: 500 12px/1.4 var(--font-sans);
+  color: var(--text-2);
+}
+.ag-guess {
+  display: none;
+  width: max-content;
+  margin: 6px auto 0;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.ag-period.is-guess { color: var(--text-1); }
+.ag-period.is-guess .ag-guess { display: block; }
+
+/* Causes: one bar per period, the key doubles as the filter. */
+.cs-key { display: flex; flex-wrap: wrap; gap: 4px; margin-inline: -8px; }
+.cs-key button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--r-ctl);
+  background: none;
+  color: var(--text-2);
+  font: 400 13px/1.3 var(--font-sans);
+  cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+.cs-key button:hover { color: var(--text-1); }
+.cs-key button[aria-pressed="true"] { background: var(--ink-2); color: var(--text-1); }
+.cs-key button:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
+.cs-key i,
+.wh-key i,
+.wh-label i,
+.cs-label i { flex: none; width: 10px; height: 10px; border-radius: 2px; }
+.cs-row { display: grid; grid-template-columns: 148px minmax(0, 1fr); align-items: center; gap: 16px; }
+.cs-row + .cs-row { margin-top: 8px; }
+.cs-row.is-outside { margin-top: 20px; }
+ml-scrollytelling .ch .cs-label { display: grid; grid-template-columns: 10px 1fr; align-items: center; column-gap: 8px; margin: 0; font: 500 13px/1.35 var(--font-sans); color: var(--text-1); }
+.cs-label span { grid-column: 2; }
+.cs-label small { grid-column: 2; font: 400 12px/1.35 var(--font-sans); color: var(--text-3); }
+.cs-bar {
+  display: flex;
+  gap: 2px;
+  height: 36px;
+  clip-path: inset(0 0 0 0 round 4px);
+  transition: clip-path 900ms var(--ease);
+}
+.ch:not(.is-drawn) .cs-bar { clip-path: inset(0 100% 0 0 round 4px); }
+.cs-seg {
+  flex: 0 1 0;
+  min-width: 4px;
+  padding: 0;
+  border: 0;
+  background: var(--c);
+  color: var(--ink-0);
+  font: 600 13px/1 var(--font-sans);
+  overflow: hidden;
+  cursor: default;
+  transition: opacity var(--dur-2) var(--ease);
+}
+.cs-seg[data-cause="4"] { color: var(--text-1); }
+.cs-seg.is-tight span { opacity: 0; }
+.cs-seg:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.cs-plot.is-picking .cs-seg:not(.is-picked) { opacity: 0.16; }
+.cs-plot.is-picking .cs-seg.is-picked.is-tight { overflow: visible; }
+
+/* Who: each period's bar parts into thirds. */
+.wh-groups { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; padding-left: 24px; }
+.wh-bars { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 168px; margin-inline: auto; }
+.wh-col .ch-bar { width: 100%; left: 0; translate: 0 0; background: var(--p); transition: clip-path 800ms var(--ease), scale 800ms var(--ease), background-color 500ms var(--ease) 200ms; }
+.wh-plot.is-split .wh-col .ch-bar { scale: 0.88 1; background: var(--c); }
+.wh-plot:not(.is-split) .wh-col .ch-bar { clip-path: inset(calc((1 - var(--v, 0)) * 100%) -1px 0); }
+.ch:not(.is-drawn) .wh-plot .wh-col .ch-bar { clip-path: inset(100% -1px 0); }
+.wh-plot.is-split .wh-col .ch-value { opacity: 1; transition: translate 800ms var(--ease), opacity var(--dur-2) var(--ease) 400ms; }
+.wh-plot:not(.is-split) .wh-col .ch-value { opacity: 0; }
+.wh-whole {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  translate: -50% calc(var(--v) * -100cqh);
+  font: 600 14px/1 var(--font-sans);
+  color: var(--text-1);
+  transition: opacity var(--dur-2) var(--ease);
+}
+.wh-plot.is-split .wh-whole,
+.ch:not(.is-drawn) .wh-whole { opacity: 0; }
+ml-scrollytelling .ch .wh-label { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 10px 0 0; font: 500 13px/1.35 var(--font-sans); color: var(--text-1); }
+ml-scrollytelling .ch .wh-key { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: -8px 0 20px; font: 400 13px/1.5 var(--font-sans); color: var(--text-2); transition: opacity 400ms var(--ease); }
+ml-scrollytelling .ch .wh-key.is-off { opacity: 0; }
+.wh-key span { display: inline-flex; align-items: center; gap: 8px; }
+
+/* Scatter: 32 comunas. Places are translations in the plot's own units, so
+   a change of axis glides. */
+.sc-area { position: relative; height: 420px; margin: 0 0 0 24px; container-type: size; border-bottom: 1px solid var(--line-strong); }
+.sc-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.sc-line { stroke: var(--text-2); stroke-width: 1.5px; stroke-dasharray: 6 5; }
+.sc-ytick { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--line); font: 400 12px/1 var(--font-sans); color: var(--text-3); text-indent: -20px; }
+.sc-xticks { position: relative; height: 24px; margin-left: 24px; }
+.sc-xticks span { position: absolute; top: 8px; translate: -50% 0; font: 400 12px/1 var(--font-sans); color: var(--text-3); }
+.sc-plot > .ch-axis:last-of-type { margin-left: 24px !important; text-align: right; }
+.sc-mark { position: absolute; left: 0; bottom: 0; translate: calc(var(--x, 0) * 100cqw) calc(var(--y, 0) * -100cqh); transition: translate 700ms var(--ease), opacity var(--dur-2) var(--ease); }
+.sc-dot { position: absolute; display: grid; place-items: center; width: 24px; height: 24px; margin: -12px; padding: 0; border: 0; background: none; cursor: default; }
+.sc-dot::before { content: ""; width: 11px; height: 11px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px var(--ink-0); transition: scale var(--dur-1) var(--ease); }
+.sc-dot:is(:hover, :focus-visible)::before { scale: 1.45; }
+.sc-dot:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; border-radius: 50%; }
+.sc-mark:is(:hover, :focus-within) { z-index: 2; }
+.sc-mark.is-out { opacity: 0.18; }
+.sc-name { position: absolute; font: 400 12px/16px var(--font-sans); color: var(--text-2); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity var(--dur-2) var(--ease); }
+.sc-area.is-settled .sc-mark.is-named .sc-name { opacity: 1; }
+.sc-mark[data-at="right"] .sc-name { left: 11px; top: -8px; }
+.sc-mark[data-at="left"] .sc-name { right: 11px; top: -8px; }
+.sc-mark[data-at="top"] .sc-name { left: 0; bottom: 8px; translate: -50% 0; }
+.sc-mark[data-at="bottom"] .sc-name { left: 0; top: 9px; translate: -50% 0; }
+
+@media (max-width: 640px) {
+  .ch-head { gap: 12px; }
+  .ch-plot { --h: 220px; }
+  .ch-seg { width: 100%; }
+  .ch-seg button { flex: 1 1 auto; padding-inline: 6px; font-size: 12.5px; }
+  .sc-area { height: 320px; }
+  .ag-years span:is(:nth-child(even):not(:last-child), :nth-child(9)) { display: none; }
+  .ag-period { margin: 0 1px; }
+  .ag-guess { padding: 2px 4px; }
+  .cs-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .cs-row + .cs-row { margin-top: 12px; }
+  ml-scrollytelling .ch .cs-label { display: flex; }
+  .wh-groups { gap: 12px; padding-left: 16px; }
+  .ch-value { font-size: 12px; }
+  ml-scrollytelling .ch .wh-label { font-size: 12px; gap: 4px; }
+}
+
+/* ---- On the map: the key and its spotlight -------------------------------- */
+
+ml-scrollytelling > .story-panel-foot { width: 248px; padding: 12px !important; }
+ml-scrollytelling:not(.has-key) > .story-panel-foot { opacity: 0 !important; pointer-events: none; }
+ml-scrollytelling.has-key > .story-panel-foot { opacity: 1; pointer-events: auto; }
+.sk-open { display: none; }
+.sk-head { margin: 0 0 8px; font: 600 13px/1.4 var(--font-sans); color: var(--text-1); }
+.sk-rows { display: grid; gap: 2px; }
+.sk-row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 10px;
+  min-height: 28px;
+  margin-inline: -6px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-2);
+  font: 400 13px/1.35 var(--font-sans);
+  text-align: left;
+  cursor: default;
+  transition: background-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+.sk-row:is(:hover, :focus-visible) { background: var(--ink-2); color: var(--text-1); }
+.sk-row.has-ends .sk-mark { grid-column: 1 / -1; grid-row: 2; width: 100%; }
+.sk-row.has-ends .sk-heat { width: 100%; }
+.sk-row.has-ends .sk-label { grid-column: 1 / -1; grid-row: 1; }
+.sk-ends { grid-column: 1 / -1; display: flex; justify-content: space-between; font-size: 12px; color: var(--text-3); }
+.sk-ends i { font-style: normal; }
+.sk-periods { margin-top: 6px; }
+.sk-cells { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; }
+.sk-period {
+  display: grid;
+  gap: 4px;
+  padding: 6px 0 2px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--text-3);
+  text-align: left;
+  cursor: default;
+}
+.sk-period i { height: 10px; border-radius: 2px; background: var(--c); transition: opacity var(--dur-1) var(--ease); }
+.sk-period small { font: 400 12px/1 var(--font-sans); font-variant-numeric: tabular-nums; }
+.sk-period:disabled i { background: none; box-shadow: inset 0 0 0 1px var(--line-strong); }
+.sk-cells:has(.sk-period:is(:hover, :focus-visible):not(:disabled)) .sk-period:not(:hover, :focus-visible) i { opacity: 0.3; }
+.sk-period:is(:hover, :focus-visible) { color: var(--text-1); }
+.sk-say { min-height: 16px; margin: 4px 0 0; font: 400 12px/1.35 var(--font-sans); color: var(--text-3); }
+.sk-sizes { margin-top: 4px; }
+.sk-hexes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; }
+.sk-hexes span { display: grid; grid-template-rows: 32px auto; gap: 4px; justify-items: center; }
+.sk-hexes i { align-self: center; width: calc(var(--k) * 36px); aspect-ratio: 577 / 500; background: var(--text-2); clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+.sk-hexes small { font: 400 12px/1 var(--font-sans); color: var(--text-3); font-variant-numeric: tabular-nums; }
+.sk-sizes .sk-say { min-height: 0; }
+
+/* Phones: a button at the end of the top bar; the key drops under it. */
+@media (max-width: 640px) {
+  ml-scrollytelling > .story-panel-foot {
+    display: block !important;
+    top: 8px;
+    right: 12px;
+    bottom: auto;
+    z-index: 60;
+    width: auto;
+    padding: 0 !important;
+    border: 0 !important;
+    background: none;
+  }
+  ml-scrollytelling > .story-panel-foot .sk-open {
+    display: block;
+    height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-ctl);
+    background: var(--ink-1);
+    color: var(--text-1);
+    font: 500 13px/1 var(--font-sans);
+  }
+  .sk-body { display: none; }
+  .is-open > .sk-body {
+    display: block;
+    position: absolute;
+    top: 48px;
+    right: 0;
+    width: 260px;
+    padding: 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-card);
+    background: var(--ink-1);
+  }
+  ml-scrollytelling.has-key .story-progress-line { right: 104px; }
+  .story-progress-line { transition: right var(--dur-2) var(--ease); }
+}
+
+/* Words that light their place on the map. */
+ml-scrollytelling .on-map {
+  border-radius: 2px;
+  color: var(--text-1);
+  text-decoration: underline dotted var(--text-3) 1px;
+  text-underline-offset: 4px;
+  cursor: help;
+  transition: background-color var(--dur-1) var(--ease);
+}
+ml-scrollytelling .on-map:is(:hover, :focus-visible) { background: var(--ink-2); text-decoration-color: var(--text-1); }
+@media (max-width: 640px) { ml-scrollytelling .on-map { color: inherit; text-decoration: none; cursor: auto; } }
+
+/* ---- 2026: each storm belongs to a marker ---------------------------------- */
+
+ml-scrollytelling .chapter-description .story-storms { margin: 16px 0; padding: 0; list-style: none; }
+ml-scrollytelling .chapter-description .story-storms li {
+  position: relative;
+  margin: 0 -12px;
+  padding: 12px 12px 12px 32px;
+  border-radius: var(--r-ctl);
+  font-size: 14px;
+  line-height: 1.55;
+  transition: background-color var(--dur-2) var(--ease);
+}
+.story-storms li::before {
+  content: "";
+  position: absolute;
+  top: 17px;
+  left: 12px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--storm);
+  border-radius: 50%;
+  transition: background-color var(--dur-2) var(--ease);
+}
+.story-storms li.is-on { background: var(--ink-2); }
+.story-storms li.is-on::before { background: var(--storm); }
+.story-storms li > b { display: block; }
+.story-storms li > span { display: block; margin-bottom: 4px; color: var(--text-3); font-size: 13px; }
+.st-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--text-1);
+  font: 600 15px/1.4 var(--font-sans);
+  cursor: pointer;
+}
+.st-go svg { color: var(--text-3); transition: color var(--dur-1) var(--ease); }
+.st-go:hover svg,
+.st-go[aria-pressed="true"] svg { color: var(--storm); }
+
+/* ---- The growing city: its curve is the slider ------------------------------ */
+
+ml-scrollytelling .growth-slot { min-height: 212px; }
+ml-scrollytelling .growth-ui { margin: 20px 0 28px; }
+.gu-read { display: flex; align-items: center; gap: 16px; }
+ml-scrollytelling .gu-read p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; margin: 0; }
+ml-scrollytelling .growth-ui .gu-year { font: 600 44px/1 var(--font-sans) !important; letter-spacing: -0.02em !important; }
+ml-scrollytelling .growth-ui .gu-area { margin: 0; font: 400 15px/1.4 var(--font-sans); color: var(--text-2) !important; font-variant-numeric: tabular-nums; }
+ml-scrollytelling .growth-ui .gu-play {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50% !important;
+  transition: background-color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
+}
+ml-scrollytelling .growth-ui .gu-play:hover { border-color: var(--text-1) !important; }
+ml-scrollytelling .growth-ui .gu-note { margin: 8px 0 0; font-size: 12px; line-height: 1.5; }
+
+/* Phones: the cards cover the map, so the two chapters that need it first
+   have a tall screen of map of their own. What the scroll leads there stands
+   on a card at the bottom, over the scale and the credits. */
+.map-screen.only-phone { display: none; }
+@media (max-width: 640px) {
+  ml-scrollytelling .scrolly-chapter.align-left > .map-screen.only-phone { display: flex; flex-direction: column; justify-content: flex-end; height: 340vh; padding: 0; }
+  ml-scrollytelling .growth-slot { min-height: 0; }
+  ml-scrollytelling .map-screen > :is(.growth-ui, .st-line) {
+    position: sticky;
+    bottom: 56px;
+    margin: 0 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-ctl);
+    background: var(--ink-1);
+  }
+  ml-scrollytelling .map-screen > .growth-ui { padding: 12px 14px; pointer-events: auto; }
+  ml-scrollytelling .map-screen > .growth-ui .gu-note { display: none; }
+  ml-scrollytelling .map-screen > .growth-ui .gu-jump { font-size: 11.5px; }
+  .map-screen > .growth-ui .gu-track { --gu-h: 48px; margin-top: 12px; }
+  /* The storms of 2026, one at a time as the screen scrolls (story-key.js). */
+  ml-scrollytelling .scrolly-chapter.align-left > .map-screen[data-for="storms"] { height: 300vh; }
+  ml-scrollytelling .map-screen > .st-line {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 12px;
+    padding: 10px 14px;
+    color: var(--text-1);
+    font: 400 14px/1.4 var(--font-sans);
+    opacity: 0;
+    transition: opacity 300ms var(--ease);
+  }
+  ml-scrollytelling .map-screen > .st-line.is-on { opacity: 1; }
+  .st-line b { font-weight: 600; }
+  .st-line span { color: var(--text-2); font-variant-numeric: tabular-nums; }
+  .st-line small { grid-column: 1 / -1; color: var(--text-2); font-size: 13px; }
+}
+
+/* ---- The reader's guess ------------------------------------------------------ */
+
+ml-scrollytelling .story-guess {
+  margin: 24px -12px 0;
+  padding: 16px 12px 12px;
+  border-radius: var(--r-ctl);
+  background: var(--ink-2);
+}
+ml-scrollytelling .chapter-description > .story-guess { margin-bottom: 28px; }
+ml-scrollytelling .story-guess .sg-ask { margin: 0 0 12px; color: var(--text-1); font: 500 15px/1.5 var(--font-sans); }
+.sg-options { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.sg-options button {
+  display: grid;
+  gap: 8px;
+  padding: 8px 0 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-2);
+  font: 400 12px/1.3 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: border-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+.sg-options i { height: 20px; margin: 0 4px; border-radius: 4px; background: var(--c); transition: opacity var(--dur-1) var(--ease); }
+.sg-options button:hover { color: var(--text-1); border-color: var(--line-strong); }
+.sg-options button[aria-pressed="true"] { color: var(--text-1); border-color: var(--accent); }
+.is-answered .sg-options button:not([aria-pressed="true"], :hover, :focus-visible) i { opacity: 0.35; }
+ml-scrollytelling .story-guess .sg-reply { margin: 12px 0 0; font: 400 13px/1.5 var(--font-sans); color: var(--text-3); }
+
+/* "Risk today": five bars that fill in, one chapter at a time. */
+ml-scrollytelling .story-risk {
+  margin: 0 0 20px;
+  padding: 0;
+  border: 0;
+  color: var(--text-1) !important;
+}
+ml-scrollytelling .story-risk > b { color: var(--text-1); font-size: inherit; }
+.rt { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; height: 108px; margin-top: 16px; }
+.rt-bar { position: relative; display: block; border-bottom: 1px solid var(--line-strong); height: 88px; }
+.rt-bar i { position: absolute; inset: 20px 0 0; background: var(--c); clip-path: inset(calc((1 - var(--v)) * 100%) 0 0 round 4px 4px 0 0); }
+.rt-bar b { position: absolute; left: 0; right: 0; bottom: 0; translate: 0 calc(var(--v) * -68px - 4px); font: 500 12px/1 var(--font-sans); text-align: center; color: var(--text-2) !important; font-variant-numeric: tabular-nums; }
+.rt-bar small { position: absolute; top: 100%; left: 0; right: 0; padding-top: 6px; font: 400 12px/1 var(--font-sans); text-align: center; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.rt-bar:not(.is-now, .is-next) i { opacity: 0.55; }
+.rt-bar.is-now b { font: 600 15px/1 var(--font-sans); color: var(--text-1) !important; }
+.rt-bar.is-now small { color: var(--text-1); }
+.rt-bar.is-guess::after { content: "Your guess"; position: absolute; left: 50%; bottom: 4px; translate: -50% 0; padding: 2px 6px; border-radius: 4px; background: var(--accent); color: var(--accent-ink); font: 600 11px/1.3 var(--font-sans); white-space: nowrap; }
+@media (prefers-reduced-motion: no-preference) {
+  .rt-bar.is-now i { transition: clip-path 900ms var(--ease) 300ms; }
+  .rt-bar.is-now b { transition: translate 900ms var(--ease) 300ms, opacity 300ms var(--ease) 900ms; }
+  .chapter-content:not(.is-seen) .rt-bar.is-now i { clip-path: inset(100% 0 0 round 4px 4px 0 0); }
+  .chapter-content:not(.is-seen) .rt-bar.is-now b { translate: 0 -4px; opacity: 0; }
+}
+
+/* ---- The risk equation -------------------------------------------------------- */
+
+/* As switches, on "What is risk?". */
+ml-scrollytelling .chapter-description > .story-equation.eq {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 40px auto 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+}
+.eq-terms { display: contents; }
+.eq-sign { color: var(--text-3); font: 400 22px/1 var(--font-sans); }
+.eq-risk { position: relative; display: grid; place-items: center; width: 104px; height: 90px; margin-right: 4px; }
+.eq-risk svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.eq-edge { fill: none; stroke: var(--text-3); stroke-width: 0.75; }
+.eq-fill { fill: var(--risk); transform-origin: 50% 50%; transition: transform 500ms var(--ease), opacity 500ms var(--ease); }
+.eq-risk b { position: relative; font: 600 20px/1 var(--font-sans) !important; color: var(--ink-0) !important; transition: color 300ms var(--ease); }
+.eq-risk.is-gone .eq-fill { transform: scale(0); opacity: 0; }
+.eq-risk.is-gone b { color: var(--text-3) !important; text-decoration: line-through; }
+.eq-term {
+  min-height: 48px;
+  padding: 8px 18px;
+  border: 1px solid var(--text-3);
+  border-radius: var(--r-ctl);
+  background: var(--ink-2);
+  color: var(--text-1);
+  font: 500 16px/1.3 var(--font-sans);
+  cursor: pointer;
+  transition: background-color var(--dur-2) var(--ease), border-color var(--dur-2) var(--ease), color var(--dur-2) var(--ease);
+}
+.eq-term:hover { border-color: var(--text-1); }
+.eq-term[aria-pressed="false"] { background: none; border-color: var(--line-strong); border-style: dashed; color: var(--text-3); text-decoration: line-through; }
+ml-scrollytelling .chapter-description > .eq-reading { max-width: 680px !important; min-height: 48px; margin: 20px auto 32px !important; text-align: center; font-size: 15px; }
+ml-scrollytelling .story-model .sm-card { transition: opacity var(--dur-2) var(--ease); }
+ml-scrollytelling .story-model .sm-card.is-gone { opacity: 0.3; }
+ml-scrollytelling .story-model .sm-eg { margin-top: 0; padding-top: 8px; border-top: 1px solid var(--line); }
+
+/* Phones: one term a line, its sign before it. */
+@media (max-width: 640px) {
+  ml-scrollytelling .chapter-description > .story-equation.eq { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 8px 12px; }
+  .eq-risk { grid-column: 1 / -1; justify-self: center; margin: 0; }
+  .eq-sign { text-align: center; }
+}
+
+/* As the chapter label: which part of it is read here. */
+ml-scrollytelling .story-kicker.eqs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+  margin: 0 0 16px !important;
+  opacity: 1;
+  font: 400 13px/1.5 var(--font-sans) !important;
+  color: var(--text-3) !important;
+}
+.eqs i { font-style: normal; }
+ml-scrollytelling .scrolly-chapter .chapter-description .eqs a { border-radius: 2px; color: var(--text-3); text-decoration: none; transition: color var(--dur-1) var(--ease); }
+ml-scrollytelling .scrolly-chapter .chapter-description .eqs a:hover { color: var(--text-1); text-decoration: underline; text-underline-offset: 4px; }
+ml-scrollytelling .scrolly-chapter .chapter-description .eqs .is-on { color: var(--text-1); font-weight: 600; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+ml-scrollytelling .scrolly-chapter.align-full .story-kicker.eqs { font-size: 14px !important; }
+
+/* The last page opens on what the whole story found. */
+ml-scrollytelling .scrolly-chapter.align-full:not([data-chapter-id="intro"]) .chapter-description > .story-claim {
+  max-width: 680px !important;
+  margin: 12px auto 64px !important;
+  font: 500 clamp(26px, 2.6vw, 38px)/1.24 var(--font-sans);
+  letter-spacing: -0.01em;
+  color: var(--text-1);
+  text-wrap: pretty;
+}
+/* Put back together under it: Risk, and what was read of each term. */
+ml-scrollytelling .scrolly-chapter.align-full:not([data-chapter-id="intro"]) .chapter-description > .story-answer {
+  display: grid;
+  grid-template-columns: 104px repeat(4, minmax(0, 1fr));
+  gap: 0;
+  max-width: 1040px !important;
+  margin: 40px auto 48px !important;
+}
+.story-answer > div { position: relative; padding: 0 0 0 40px; }
+.story-answer > div + div::before { content: "×"; position: absolute; left: 14px; top: 1px; color: var(--text-3); font: 400 20px/1.2 var(--font-sans); }
+.story-answer > .sa-risk + div::before { content: "="; }
+.story-answer > .sa-risk { display: grid; place-items: center; height: 90px; margin-top: -32px; padding: 0; background: var(--risk); clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+ml-scrollytelling .chapter-description .story-answer > .sa-risk b { color: var(--ink-0) !important; font-size: 20px; }
+.story-answer b { font: 600 18px/1.3 var(--font-sans); color: var(--text-1); }
+ml-scrollytelling .story-answer p { margin: 8px 0 0; font-size: 15px; }
+@media (max-width: 640px) { ml-scrollytelling .scrolly-chapter.align-left .story-kicker.eqs { gap: 2px 4px; font-size: 12.5px !important; } }
+@media (max-width: 900px) {
+  ml-scrollytelling .scrolly-chapter.align-full:not([data-chapter-id="intro"]) .chapter-description > .story-answer { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .story-answer > div { padding-left: 32px; }
+  .story-answer > div + div::before { left: 4px; }
+  .story-answer > .sa-risk { width: 104px; margin: 0; }
+}
+
+/* Named points as rows: the name in its own column, what it says beside it. */
+ml-scrollytelling .scrolly-chapter .chapter-description .story-rows { margin: 8px 0 32px; padding: 0; border-bottom: 1px solid var(--line); list-style: none; }
+ml-scrollytelling .scrolly-chapter .chapter-description .story-rows > li { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 4px 24px; margin: 0; padding: 14px 0; border-top: 1px solid var(--line); }
+@media (max-width: 640px) { ml-scrollytelling .scrolly-chapter .chapter-description .story-rows > li { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---- Find your comuna ------------------------------------------------------------ */
+
+ml-scrollytelling .scrolly-chapter.align-full:not([data-chapter-id="intro"]) .chapter-description > .story-comuna { max-width: 920px !important; margin: 56px auto !important; }
+.cf { padding: 28px; border: 1px solid var(--line-strong); border-radius: var(--r-card); background: var(--ink-1); }
+ml-scrollytelling .chapter-description .cf h3 { margin: 0 0 4px; }
+ml-scrollytelling .cf p { margin: 0; }
+.cf-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 24px; margin-bottom: 24px; }
+.cf select {
+  min-width: 220px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-ctl);
+  background: var(--ink-2);
+  color: var(--text-1);
+  font: 500 15px/1 var(--font-sans);
+  cursor: pointer;
+}
+ml-scrollytelling .cf .cf-say { min-height: 72px; max-width: 680px; margin-bottom: 20px; color: var(--text-1); }
+.cf-strip { display: grid; grid-template-columns: 220px minmax(0, 1fr) 148px; align-items: center; gap: 4px 20px; padding: 12px 0; border-top: 1px solid var(--line); }
+.cf-strip > span:first-child { color: var(--text-2); font-size: 14px; line-height: 1.4; }
+.cf-track { position: relative; height: 32px; margin: 0 8px; }
+.cf-track::before { content: ""; position: absolute; left: -8px; right: -8px; top: 50%; height: 1px; background: var(--line-strong); }
+.cf-tick { position: absolute; top: 0; left: calc(var(--x) * 100%); width: 14px; height: 32px; margin-left: -7px; padding: 0; border: 0; background: none; cursor: pointer; }
+.cf-tick::before { content: ""; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; translate: -50% -50%; border-radius: 50%; background: var(--c); opacity: 0.65; transition: opacity var(--dur-1) var(--ease), scale var(--dur-1) var(--ease); }
+.cf-tick:hover::before { opacity: 1; scale: 1.4; }
+.cf.is-picked .cf-tick:not(.is-on, :hover)::before { opacity: 0.35; }
+.cf-tick.is-on { z-index: 2; }
+.cf-tick.is-on::before { width: 14px; height: 14px; opacity: 1; box-shadow: 0 0 0 2px var(--ink-1), 0 0 0 4px var(--accent); }
+.cf-strip output { color: var(--text-1); font: 600 15px/1.35 var(--font-sans); font-variant-numeric: tabular-nums; }
+.cf-strip output small { display: block; color: var(--text-3); font: 400 12px/1.4 var(--font-sans); }
+.cf-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-top: 12px; padding-top: 16px; border-top: 1px solid var(--line); }
+ml-scrollytelling .cf .cf-note { font-size: 12px; line-height: 1.5; color: var(--text-3); }
+ml-scrollytelling .cf .cf-go {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--r-ctl);
+  background: var(--text-1);
+  color: var(--ink-0);
+  font: 600 15px/1 var(--font-sans);
+  text-decoration: none;
+  transition: background-color var(--dur-1) var(--ease);
+}
+ml-scrollytelling :is(.cf .cf-go):hover { background: #fff; color: var(--ink-0); }
+@media (max-width: 720px) {
+  .cf { padding: 20px 16px; }
+  .cf-strip { grid-template-columns: minmax(0, 1fr) auto; }
+  .cf-track { grid-column: 1 / -1; grid-row: 2; }
+  .cf-strip output { text-align: right; }
+  .cf select { width: 100%; }
+}
+
+/* ---- Three moments of space (story-moments.js) ------------------------------------ */
+
+ml-scrollytelling .scrolly-chapter.align-full:not([data-chapter-id="intro"]) .chapter-description > .story-moments {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px 48px;
+  max-width: 800px !important;
+  min-height: 320px;
+  margin: 32px auto 40px !important;
+}
+.mo-sheets { width: 100%; height: auto; overflow: visible; }
+.mo-sheet { translate: 0 84px; transition: translate 900ms var(--ease), opacity var(--dur-2) var(--ease); }
+.is-open .mo-sheet { translate: 0 calc(var(--i) * 84px); }
+.is-open.is-picking .mo-sheet { transition-duration: 320ms, var(--dur-2); opacity: 0.35; }
+.is-open.is-picking .mo-sheet.is-up { translate: 0 calc(var(--i) * 84px - 8px); opacity: 1; }
+.mo-ground { fill: var(--ink-1); fill-opacity: 0.86; stroke: var(--line-strong); }
+.mo-sheet line { stroke: var(--text-3); stroke-width: 0.8; }
+.mo-plaza { fill: var(--text-2); }
+ml-scrollytelling .story-moments .mo-head { margin: 0 0 12px; font: 600 16px/1.35 var(--font-sans); color: var(--text-1); }
+ml-scrollytelling .chapter-description .story-moments ol { margin: 0; padding: 0; list-style: none; }
+ml-scrollytelling .chapter-description .story-moments li { margin: 0; padding: 14px 0; border-top: 1px solid var(--line); }
+ml-scrollytelling .scrolly-chapter .chapter-description .story-moments li p { margin: 0; }
+ml-scrollytelling .chapter-description .story-moments li .mo-here { color: var(--text-1); }
+@media (max-width: 720px) {
+  ml-scrollytelling .scrolly-chapter.align-full:not([data-chapter-id="intro"]) .chapter-description > .story-moments { grid-template-columns: minmax(0, 1fr); }
+  .mo-sheets { max-width: 260px; margin-inline: auto; }
+}
+
+/* ---- Historic plans: one frame, a date each (story-plans.js) ------------------------ */
+
+ml-scrollytelling .story-plans { margin: 28px 0 0; padding-top: 20px; border-top: 1px solid var(--line); }
+.pl-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+ml-scrollytelling .story-plans .pl-title { margin: 0; font: 600 15px/1.35 var(--font-sans); color: var(--text-1); }
+.pl-head .ch-seg { font-variant-numeric: tabular-nums; }
+.pl-head .ch-seg button { padding-inline: 10px; }
+.pl-head .ch-seg button[aria-selected="true"] { background: var(--ink-2); color: var(--text-1); }
+.pl-head .ch-seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* All in the same place, so the card keeps the height of the tallest. */
+.pl-panels { display: grid; margin-top: 16px; }
+.pl-panel { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity 400ms var(--ease), visibility 0s 400ms; }
+.pl-panel.is-on { opacity: 1; visibility: visible; transition: opacity 400ms var(--ease); }
+ml-scrollytelling .scrolly-chapter.align-left .story-plans .story-map { margin: 0 0 12px; }
+ml-scrollytelling .scrolly-chapter.align-left .story-plans .story-map img { display: block; width: 100%; height: 384px; max-height: none !important; object-fit: contain; object-position: 50% 50%; background: var(--ink-0); }
+ml-scrollytelling .scrolly-chapter.align-left .story-plans p { margin-bottom: 0; }
+
+/* ---- Text -------------------------------------------------------------------------- */
+
+/* Full pages use the whole width: the library keeps a gutter for its own
+   rail of dots, which this page does not show. */
+@media (max-width: 768px) { ml-scrollytelling.has-markers .scrolly-chapter.align-full { padding-right: 0 !important; } }
+/* Links and lists in the text: the page's inks, no browser blue. */
+ml-scrollytelling .scrolly-chapter.theme-dark .chapter-description a { --chapter-link: var(--text-1); --chapter-link-hover: var(--text-1); }
+ml-scrollytelling .scrolly-chapter .chapter-description ul:not([class]) { margin: 16px 0; padding: 0; list-style: none; }
+ml-scrollytelling .scrolly-chapter .chapter-description ul:not([class]) > li { position: relative; margin: 0 0 12px; padding-left: 20px; }
+ml-scrollytelling .scrolly-chapter .chapter-description ul:not([class]) > li::before { content: ""; position: absolute; left: 2px; top: 9px; width: 6px; height: 6px; border-radius: 1px; background: var(--text-3); }
+ml-scrollytelling .chapter-description > .story-lead { font: 500 22px/1.4 var(--font-sans); color: var(--text-1); text-wrap: balance; }
+/* Period chapters: the period on the city's whole time, 1576 to 2024
+   (story-years.js). */
+ml-scrollytelling .story-years { font-weight: 400 !important; }
+ml-scrollytelling .story-years b { margin-right: 8px; font-weight: 600; color: var(--pc); }
+.sy-line { display: flex; gap: 2px; height: 6px; margin-bottom: 12px; }
+.sy-line i { flex: var(--w) 1 0; border-radius: 1px; background: var(--line-strong); }
+.sy-line .is-past { background: color-mix(in oklab, var(--c) 45%, var(--ink-1)); }
+.sy-line .is-now { background: linear-gradient(var(--c) 0 0) no-repeat 0 / 0% 100% var(--line-strong); transition: background-size 900ms var(--ease) 200ms; }
+.is-drawn > .sy-line .is-now { background-size: 100% 100%; }
+ml-scrollytelling .chapter-description .story-fold { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); }
+ml-scrollytelling .story-fold summary { font: 600 18px/1.3 var(--font-sans); color: var(--text-1); }
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.ch, .cf, .sg, .eq, .story-storms, .story-panel-foot, .story-years) *,
+  :is(.ch, .cf, .sg, .eq, .story-storms, .story-panel-foot) *::before,
+  :is(.ch, .cf, .sg, .eq, .story-storms, .story-panel-foot) *::after { transition: none !important; }
+}
+
+/* ---- The opening ----------------------------------------------------------- */
+
+/* The city as the main page's card draws it, until the live map takes over in
+   the same view (story-growth.js). Its middle is the opening view's: the
+   clear part right of the text, or under it on a phone (the padding of the
+   chapter "intro" in src/stories/santiago.yaml). */
+.story-poster {
+  position: fixed;
+  top: calc(50vh + 20px);
+  left: calc(50vw + 310px);
+  width: auto;
+  height: 88vh;
+  aspect-ratio: 840 / 1050;
+  translate: -59.84% -50.93%;
+  pointer-events: none;
+  view-transition-name: opened;
+  transition: opacity 400ms var(--ease);
+  -webkit-mask-image: linear-gradient(90deg, #000 86%, transparent);
+  mask-image: linear-gradient(90deg, #000 86%, transparent);
+}
+.story-poster[hidden] { display: none; }
+.story-poster.is-gone { opacity: 0; }
+ml-scrollytelling.from-poster > .scrolly-map-container { transition-duration: 0.6s; }
+@media (max-width: 640px) { .story-poster { top: calc(71vh - 20px); left: 50vw; height: 45vh; } }

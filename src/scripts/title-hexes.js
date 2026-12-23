@@ -1,23 +1,17 @@
 // Title screen (src/pages/index.astro): Santiago's hexagons as faint outlines
 // in their period colours, entering from the right edge at a slight angle
 // and running behind the title. The giant "Risk" is a window onto the same
-// city at full colour. The cursor is a torch (mouse only; off for reduced
-// motion): under it the hexagons show risk instead of age, the risk-weighted
-// kernel density of the 2026 winter critical points, in the Explore map's
-// magenta ramp, inside "Risk" too.
+// city at full colour. The cursor is a torch: under it the hexagons show risk
+// instead of age, the risk-weighted kernel density of the 2026 winter
+// critical points, in the Explore map's magenta ramp, inside "Risk" too. On
+// a touch screen the finger holds it: a tap lights the spot for a moment, a
+// sideways drag carries it along (up and down still scrolls the page).
 // Data: public/data/title_hexes.json (tools/build-title-hexes.mjs).
+import { periodOf } from "../data/palette.js";
 
-const PERIODS = [
-  [1751.45, "#9b00e8"],
-  [1929.15, "#ff00ff"],
-  [1964.15, "#ff4d94"],
-  [1991.15, "#ffa31a"],
-  [Infinity, "#ffff00"],
-];
-const periodColor = (y) => PERIODS.find(([max]) => y < max)[1];
 // The Explore map's heatmap ramp (src/maps/full-page.yaml, pc-density), by
 // density 0-1: [stop, r, g, b, alpha].
-const RISK = [[0, 110, 0, 115, 0], [0.15, 110, 0, 115, 0.45], [0.4, 176, 0, 179, 1], [0.7, 255, 0, 255, 1], [1, 255, 122, 255, 1]];
+const RISK = [[0, 122, 42, 128, 0], [0.15, 122, 42, 128, 0.5], [0.4, 183, 39, 187, 1], [0.7, 255, 82, 255, 1], [1, 255, 220, 255, 1]];
 const RISK_MIN = 0.05; // below this a hexagon stays dark under the torch
 function riskColor(k) {
   let i = 1;
@@ -41,11 +35,9 @@ const torchTitle = root?.querySelector(".title-torch");
 
 if (root && base && glow) start();
 
-const clamp01 = (v) => Math.min(1, Math.max(0, v));
 
 async function start() {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
   const res = await fetch(root.dataset.titleHexes);
   if (!res.ok) return;
   const { radius, hexes } = await res.json();
@@ -55,7 +47,7 @@ async function start() {
   const my = (lat) => { const r = (lat * Math.PI) / 180; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2; };
   const pts = hexes.map(([lon, lat, yMin, yMean, risk = 0]) => {
     const x = mx(lon), y = my(lat);
-    return { x: x * Math.cos(BEARING) - y * Math.sin(BEARING), y: x * Math.sin(BEARING) + y * Math.cos(BEARING), yMin, yMean, color: periodColor(yMean), risk, riskColor: riskColor(risk) };
+    return { x: x * Math.cos(BEARING) - y * Math.sin(BEARING), y: x * Math.sin(BEARING) + y * Math.cos(BEARING), yMin, yMean, color: periodOf(yMean).color, risk, riskColor: riskColor(risk) };
   });
   const r0 = radius / 360; // hexagon radius in mercator units
   const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
@@ -87,7 +79,7 @@ async function start() {
     for (let k = 0; k < 6; k++) {
       const a = BEARING + (Math.PI / 3) * k;
       const px = x + r * Math.cos(a), py = y + r * Math.sin(a);
-      k ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+      ctx[k ? "lineTo" : "moveTo"](px, py);
     }
     ctx.closePath();
   }
@@ -229,14 +221,18 @@ async function start() {
     }
   }
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(drawGlow); } };
-  if (finePointer && !reduce) {
-    root.addEventListener("pointermove", (e) => {
-      const b = root.getBoundingClientRect();
-      pointer = [e.clientX - b.left, e.clientY - b.top];
-      queue();
-    });
-    root.addEventListener("pointerleave", () => { pointer = null; queue(); });
-  }
+  const hold = (e) => {
+    const b = root.getBoundingClientRect();
+    pointer = [e.clientX - b.left, e.clientY - b.top];
+    queue();
+  };
+  const drop = () => { pointer = null; queue(); };
+  let dropTimer;
+  root.addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse" || !reduce) { clearTimeout(dropTimer); hold(e); } });
+  root.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") { clearTimeout(dropTimer); hold(e); } });
+  root.addEventListener("pointerup", (e) => { if (e.pointerType !== "mouse") dropTimer = setTimeout(drop, 1600); });
+  root.addEventListener("pointercancel", drop);
+  root.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") drop(); });
 
   let resizeTimer;
   window.addEventListener("resize", () => {
