@@ -10,6 +10,7 @@
 // and comes back in squares.
 import { PERIODS } from "../data/palette.js";
 import { reduced } from "./chart-kit.js";
+import "./map-start.js";
 
 const FADE = 700; // ms
 const GROUPS = {

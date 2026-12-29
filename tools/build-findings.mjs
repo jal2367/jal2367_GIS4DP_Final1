@@ -2,7 +2,8 @@
 // from the map data, and writes them to src/data/findings.json. Also writes
 // public/data/puntos_por_periodo.geojson: the puntos críticos inside the
 // hexagons, each with the growth period (1 to 5) of the hexagon it falls in,
-// which light up on the map in the period chapters.
+// which light up on the map in the period chapters; and src/data/frames.json:
+// what Explore's map frames, the built ground of the 32 comunas and of each.
 //
 //   node tools/build-findings.mjs
 //
@@ -155,3 +156,26 @@ writeFileSync(new URL("../src/data/findings.json", import.meta.url), `${JSON.str
 
 const table = (rows) => rows.map((r) => `${r.label.padEnd(12)} ${String(r.risk).padStart(5)}  ${String(r.points).padStart(4)} points  ${String(r.hexagons).padStart(4)} hexagons  ${String(r.km2).padStart(6)} km²  ${r.causes.join("/")}`).join("\n");
 console.log(`${table(periods)}\n\n${table(ages)}\n\noutside the hexagons: ${loose.length} (${out.outside.causes.join("/")})\n${list.length} comunas\npoints by period: ${[1, 2, 3, 4, 5].map((n) => inPeriods.filter((f) => f.properties.period === n).length).join(", ")}`);
+
+// What the map frames (src/scripts/explore-view.js), as convex outlines: the
+// city is the hexagons of the 32 comunas; a comuna is its own hexagons and the
+// part of its boundary within 1.5 km of them, so the mountains that belong to
+// Lo Barnechea or La Florida don't push the built ground into a corner.
+const hull = (pts) => {
+  const p = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const half = (points) => {
+    const line = [];
+    for (const q of points) { while (line.length > 1 && cross(line.at(-2), line.at(-1), q) <= 0) line.pop(); line.push(q); }
+    return line.slice(0, -1);
+  };
+  return [...half(p), ...half([...p].reverse())].map(([x, y]) => [round(x, 4), round(y, 4)]);
+};
+const km = (a, b) => Math.hypot((a[0] - b[0]) * 92.9, (a[1] - b[1]) * 110.9); // at 33.4° south
+const frames = { city: hull(cells.filter((h) => h.COMUNA).flatMap((h) => h.ring)), comunas: {} };
+for (const c of comunas) {
+  const own = cells.filter((h) => h.COMUNA === c.properties.COMUNA).map((h) => h.ring[0]);
+  const edge = (c.geometry.type === "Polygon" ? [c.geometry.coordinates] : c.geometry.coordinates).flatMap((p) => p[0]);
+  frames.comunas[c.properties.COMUNA] = hull([...own, ...edge.filter((e) => own.some((o) => km(e, o) < 1.5))]);
+}
+writeFileSync(new URL("../src/data/frames.json", import.meta.url), `${JSON.stringify(frames)}\n`);

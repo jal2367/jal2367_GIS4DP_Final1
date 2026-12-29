@@ -1,7 +1,6 @@
 import PageLayout from "@layouts/PageLayout.astro";
 import { SITE } from "@consts";
 import { FullPageMap, loadMapConfig } from "@maplibre-yaml/astro";
-import ComunaZoom from "@components/ComunaZoom.astro";
 import SizeLegend from "@components/SizeLegend.astro";
 import MapPanels from "@components/MapPanels.astro";
 import ExploreLenses from "@components/ExploreLenses.astro";
@@ -28,13 +27,10 @@ export const map = await loadMapConfig("./src/maps/full-page.yaml");
   </FullPageMap>
 </PageLayout>
 
-{/* Flies the map to a comuna picked in the dropdown or clicked on the map. */}
-<ComunaZoom />
-
 {/* Draws the size legend at true scale as you zoom. */}
 <SizeLegend />
 
-{/* Puts the layer panel in the left column and the periods in pill buttons. */}
+{/* The list of layers, their settings and the panel of a comuna. */}
 <MapPanels />
 
 {/* Four questions at the foot of the map, and what is under the pointer. */}

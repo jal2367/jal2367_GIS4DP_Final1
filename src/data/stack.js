@@ -1,14 +1,16 @@
+import { NAMES } from "./layers.js";
+
 // Five layers of the map from the ground up: hazard, infrastructure,
 // exposure, vulnerability, and where it failed in 2026. Drawn as a stack on
 // the main page's Explore card and, while it loads, on Explore itself.
 //   answers: the question (questions.js) that lights the layer
 //   source:  its data on the Explore map (src/maps/full-page.yaml)
 export const STACK = [
-  { id: "basin", label: "Terrain and rivers", answers: "floods", source: "hidrografia" },
-  { id: "collectors", label: "Storm collectors", answers: "drains", source: "colector" },
-  { id: "urban", label: "The city by age", answers: "built", source: "hexa_sized" },
-  { id: "social", label: "Its households", answers: "lives", source: "hexa_ismt" },
-  { id: "points", label: "Puntos críticos", answers: "floods", source: "puntos_criticos" },
+  { id: "basin", label: NAMES.natural, answers: "floods", source: "hidrografia" },
+  { id: "collectors", label: NAMES.drains, answers: "drains", source: "colector" },
+  { id: "urban", label: NAMES.city, answers: "built", source: "hexa_sized" },
+  { id: "social", label: NAMES.people, answers: "lives", source: "hexa_ismt" },
+  { id: "points", label: NAMES.points, answers: "floods", source: "puntos_criticos" },
 ];
 
 // How the two kinds of picture sit on the ground (both drawn by

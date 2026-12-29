@@ -28,7 +28,7 @@ function build(story) {
   // Home: back to the main page (the site header is hidden here).
   const home = document.createElement("a");
   home.className = "story-home";
-  home.href = import.meta.env.BASE_URL;
+  home.href = `${import.meta.env.BASE_URL}#research`; // the cards this page was opened from
   home.title = "Back to the main page";
   home.setAttribute("aria-label", "Home: back to the main page");
   home.innerHTML = "<svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M19 12H5M12 19l-7-7 7-7\"/></svg>";

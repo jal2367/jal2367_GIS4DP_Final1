@@ -7,45 +7,38 @@
 type: map
 id: full-page
 config:
-  # Explore's own copy of the basemap (warm dark earth, stronger relief,
-  # hairline roads, satellite off); the story keeps Basemap.GIS4DP.json.
-  mapStyle: "/data/Basemap.Explore.json"
-  center: [-70.70, -33.47]   # middle of the hexagons in the 32 comunas
-  zoom: 10.5
+  # The basemap (public/data/Basemap.Explore.json: warm dark earth, strong
+  # relief, hairline roads, satellite off) with the data of the opening view
+  # already in it, so both load at once (src/pages/data/Map.Explore.json.ts).
+  mapStyle: "/data/Map.Explore.json"
+  # The page opens flat, laid out by the layers that stood in for the map while
+  # it loaded, then tilts (src/scripts/explore.js), and frames the city in the
+  # part of the window the panels leave open (src/scripts/explore-view.js).
+  center: [-70.66, -33.47]
+  zoom: 10
   minZoom: 9.7    # farthest zoom-out: fits the Province of Santiago (32 comunas)
   maxBounds: [[-71.25, -33.85], [-69.9, -32.9]]   # panning stays around the province
-  pitch: 55      # camera tilt in degrees (0 = flat, max 85)
+  pitch: 0
   bearing: -20   # rotation in degrees (0 = north up)
 
 # No colour legend: the period pill buttons in the layer panel show the colours
 # (src/scripts/map-panels.js). The size legend is drawn on the page.
 legend: false
 
-# Inside of the hexagons, one pattern per period: a very dense square grid in
-# the period colour, so it reads almost as a solid colour with a fine screen
-# texture up close (3 px PNG tiles in public/img/, drawn at pixelRatio 2:
-# lines 1.5 px apart on screen).
-# A pattern replaces the fill colour, so the colour is baked into each image.
+# Inside of the hexagons, one pattern per period (grid-1 to grid-5, made by
+# src/scripts/map-start.js): a very dense square grid in the period colour,
+# lines 1.5 px apart, so it reads almost as a solid colour with a fine screen
+# texture up close.
 # The bright glowing edges are the hexa-line-* and hexa-glow-* layers below.
-images:
-  grid-1: { url: "/img/grid-1.png", pixelRatio: 2 }
-  grid-2: { url: "/img/grid-2.png", pixelRatio: 2 }
-  grid-3: { url: "/img/grid-3.png", pixelRatio: 2 }
-  grid-4: { url: "/img/grid-4.png", pixelRatio: 2 }
-  grid-5: { url: "/img/grid-5.png", pixelRatio: 2 }
 
-# Comuna picker: the dropdown at the top of the layer rail. Picking a comuna
-# works exactly like clicking it on the map: the map flies there, the comuna
-# is outlined, everything outside it is dimmed (comuna-mask) and its info
-# panel opens (src/scripts/comuna-zoom.js, map-panels.js). Hexagons are not
-# filtered; all stay visible under the mask.
+# Comuna picker: the dropdown at the top of the list of layers. Picking a
+# comuna there works exactly like clicking it on the map: the map flies to it
+# (src/scripts/explore-view.js), it is outlined, everything outside it is
+# dimmed (comuna-mask) and its panel opens (src/scripts/comuna-panel.js).
+# Hexagons are not filtered; all stay visible under the mask.
 state:
   comuna:
     default: "All comunas"
-  # The comuna last clicked on the map (set by src/scripts/comuna-zoom.js);
-  # its boundary is highlighted like the dropdown choice. No control.
-  highlight:
-    default: ""
   # "Urbanization rate" on/off: a checkbox in the layer panel. On = each hexagon
   # scaled by its urbanization rate (built ha per year); off = all full size.
   sizes:
@@ -213,6 +206,21 @@ sources:
   colector:
     type: geojson
     url: "/data/sistema_colector.geojson"
+  colector_density:
+    type: geojson
+    url: "/data/colector_density.geojson"
+  comunas_labels:
+    type: geojson
+    url: "/data/comunas_labels.geojson"
+  comunas_metro:
+    type: geojson
+    url: "/data/comunas_metro.geojson"
+  comunas_metro_labels:
+    type: geojson
+    url: "/data/comunas_metro_labels.geojson"
+  comuna_masks:
+    type: geojson
+    url: "/data/comuna_masks.geojson"
 
 
 layers:
@@ -514,15 +522,12 @@ layers:
   # the hexagons and saved in comunas.geojson.
   - id: comunas-fill
     type: fill
-    source:
-      type: geojson
-      url: "/data/comunas.geojson"
+    source: comunas_lines
     paint:
       fill-color: "#ffffff"
       fill-opacity: 0
     legend: false
-    # No popup: a click opens the comuna's info panel in place of the side
-    # panel (src/scripts/map-panels.js) and flies there (comuna-zoom.js).
+    # No popup: a click opens the comuna's panel (src/scripts/comuna-panel.js).
     interactive:
       hover:
         cursor: pointer
@@ -740,7 +745,7 @@ layers:
     filter: ["==", ["get", "nivel"], "Bajo"]
     paint:
       circle-color: "#7a2a80"
-      circle-radius: ["interpolate", ["linear"], ["zoom"], 10, 2, 15, 3.5]
+      circle-radius: ["interpolate", ["linear"], ["zoom"], 9, 1.2, 10, 2, 15, 3.5]
       circle-opacity: 0.85
       circle-stroke-color: "#0a0a0a"
       circle-stroke-width: 0.6
@@ -775,7 +780,7 @@ layers:
     filter: ["==", ["get", "nivel"], "Medio"]
     paint:
       circle-color: "#b727bb"
-      circle-radius: ["interpolate", ["linear"], ["zoom"], 10, 2.6, 15, 4.5]
+      circle-radius: ["interpolate", ["linear"], ["zoom"], 9, 1.6, 10, 2.6, 15, 4.5]
       circle-opacity: 0.9
       circle-stroke-color: "#0a0a0a"
       circle-stroke-width: 0.6
@@ -789,7 +794,7 @@ layers:
     filter: ["==", ["get", "nivel"], "Alto"]
     paint:
       circle-color: "#ff52ff"
-      circle-radius: ["interpolate", ["linear"], ["zoom"], 10, 3.2, 15, 5.5]
+      circle-radius: ["interpolate", ["linear"], ["zoom"], 9, 2, 10, 3.2, 15, 5.5]
       circle-opacity: 0.95
       circle-stroke-color: "#0a0a0a"
       circle-stroke-width: 0.6
@@ -803,7 +808,7 @@ layers:
     filter: ["==", ["get", "nivel"], "Muy Alto"]
     paint:
       circle-color: "#ffdcff"
-      circle-radius: ["interpolate", ["linear"], ["zoom"], 10, 9, 15, 16]
+      circle-radius: ["interpolate", ["linear"], ["zoom"], 9, 5, 10, 9, 15, 16]
       circle-blur: 1
       circle-opacity: 0.45
     legend: false
@@ -815,7 +820,7 @@ layers:
     filter: ["==", ["get", "nivel"], "Muy Alto"]
     paint:
       circle-color: "#ffdcff"
-      circle-radius: ["interpolate", ["linear"], ["zoom"], 10, 4, 15, 7]
+      circle-radius: ["interpolate", ["linear"], ["zoom"], 9, 2.4, 10, 4, 15, 7]
       circle-opacity: 1
       circle-stroke-color: "#0a0a0a"
       circle-stroke-width: 0.6
@@ -823,9 +828,8 @@ layers:
     interactive: *pc-popup
 
   # Comuna boundaries for the 32 comunas, from caracena/chile-geojson on
-  # GitHub (Región Metropolitana file). The comuna picked in the dropdown is
-  # (or clicked on the map) is drawn thicker and in white; picking it also flies the map there (see
-  # src/scripts/comuna-zoom.js).
+  # GitHub (Región Metropolitana file). The comuna picked is drawn thicker and
+  # in white.
   # Collector density per comuna: km of collector network (Sistema Colector)
   # inside the comuna divided by its built area in 2024 (km per km2 built),
   # one point per comuna (colector_density.geojson, made by a script). Drawn
@@ -834,12 +838,10 @@ layers:
   - id: colector-density-glow
     type: circle
     layout: { visibility: none }
-    source:
-      type: geojson
-      url: "/data/colector_density.geojson"
+    source: colector_density
     paint:
       circle-color: "#2f8fff"
-      circle-radius: ["interpolate", ["linear"], ["zoom"], 10, ["*", 17, ["sqrt", ["get", "Density_km_per_km2"]]], 13, ["*", 46, ["sqrt", ["get", "Density_km_per_km2"]]]]
+      circle-radius: ["interpolate", ["linear"], ["zoom"], 9, ["*", 8, ["sqrt", ["get", "Density_km_per_km2"]]], 10, ["*", 17, ["sqrt", ["get", "Density_km_per_km2"]]], 13, ["*", 46, ["sqrt", ["get", "Density_km_per_km2"]]]]
       circle-blur: 1
       circle-opacity: 0.4
       circle-pitch-alignment: map
@@ -848,12 +850,10 @@ layers:
   - id: colector-density
     type: circle
     layout: { visibility: none }
-    source:
-      type: geojson
-      url: "/data/colector_density.geojson"
+    source: colector_density
     paint:
       circle-color: "#2f8fff"
-      circle-radius: ["interpolate", ["linear"], ["zoom"], 10, ["*", 8, ["sqrt", ["get", "Density_km_per_km2"]]], 13, ["*", 22, ["sqrt", ["get", "Density_km_per_km2"]]]]
+      circle-radius: ["interpolate", ["linear"], ["zoom"], 9, ["*", 4, ["sqrt", ["get", "Density_km_per_km2"]]], 10, ["*", 8, ["sqrt", ["get", "Density_km_per_km2"]]], 13, ["*", 22, ["sqrt", ["get", "Density_km_per_km2"]]]]
       circle-blur: 0.15
       circle-opacity: 0.55
       circle-stroke-color: "#8fbcff"
@@ -868,9 +868,7 @@ layers:
   # comunas.geojson (caracena/chile-geojson, Región Metropolitana).
   - id: comunas-metro-outline
     type: line
-    source:
-      type: geojson
-      url: "/data/comunas_metro.geojson"
+    source: comunas_metro
     paint:
       line-color: "#cbbdac"
       line-width: ["interpolate", ["linear"], ["zoom"], 9, 1.2, 13, 2]
@@ -880,9 +878,7 @@ layers:
 
   - id: comunas-metro-labels
     type: symbol
-    source:
-      type: geojson
-      url: "/data/comunas_metro_labels.geojson"
+    source: comunas_metro_labels
     layout:
       text-field: ["get", "COMUNA"]
       text-font: ["Oxanium", "Noto Sans Regular"]
@@ -913,8 +909,8 @@ layers:
     label: Comuna boundaries
     source: comunas_lines
     paint:
-      line-color: ["case", ["any", ["==", ["get", "COMUNA"], ["global-state", "comuna"]], ["==", ["get", "COMUNA"], ["global-state", "highlight"]]], "#ffffff", "#a8998a"]
-      line-width: ["case", ["any", ["==", ["get", "COMUNA"], ["global-state", "comuna"]], ["==", ["get", "COMUNA"], ["global-state", "highlight"]]], 3, 1.3]
+      line-color: ["case", ["==", ["get", "COMUNA"], ["global-state", "comuna"]], "#ffffff", "#a8998a"]
+      line-width: ["case", ["==", ["get", "COMUNA"], ["global-state", "comuna"]], 3, 1.3]
       line-opacity: 0.95
     legend: false
 
@@ -923,9 +919,7 @@ layers:
   - id: comunas-labels
     type: symbol
     label: Comuna names
-    source:
-      type: geojson
-      url: "/data/comunas_labels.geojson"
+    source: comunas_labels
     layout:
       text-field: ["get", "COMUNA"]
       # Oxanium (the site's font): declared under "font-faces" in public/data/Basemap.GIS4DP.json
@@ -942,14 +936,12 @@ layers:
   # Comuna highlight: when a comuna is picked (dropdown) or clicked, everything
   # outside it is dimmed with a feathered edge: rings 0-1,950 m outside its
   # boundary get gradually darker (opacity easing up to 0.66), then the rest
-  # (comuna_masks.geojson, made by a script). A click takes precedence over
-  # the dropdown. Drawn last, so it dims every layer outside the comuna.
+  # (comuna_masks.geojson, made by a script). Drawn last, so it dims every
+  # layer outside the comuna.
   - id: comuna-mask
     type: fill
-    source:
-      type: geojson
-      url: "/data/comuna_masks.geojson"
-    filter: ["case", ["!=", ["global-state", "highlight"], ""], ["==", ["get", "COMUNA"], ["global-state", "highlight"]], ["==", ["get", "COMUNA"], ["global-state", "comuna"]]]
+    source: comuna_masks
+    filter: ["==", ["get", "COMUNA"], ["global-state", "comuna"]]
     paint:
       fill-color: "#0b0907"
       fill-opacity: ["get", "op"]

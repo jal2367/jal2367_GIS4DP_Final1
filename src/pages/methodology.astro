@@ -2,6 +2,7 @@
 import PageLayout from "@layouts/PageLayout.astro";
 import { SITE } from "@consts";
 import { url } from "@lib/utils";
+import { NAMES } from "../data/layers.js";
 import { DRAINS, PEOPLE, PERIODS, RISK, WATER } from "../data/palette.js";
 import findings from "../data/findings.json";
 import "../styles/kit.css";
@@ -9,8 +10,8 @@ import "../styles/method.css";
 
 // Methodology: how each layer group on the Explore map was made. Each
 // side-panel section on Explore links here (#urbanization, #hydrography...).
-// Items marked "To fill" (dashed amber, .todo-tag) are for the author to
-// complete: data origins, citations and steps done outside this site.
+// What only the author can still add (data origins, citations) is in one
+// closing section, #still-open.
 //
 // The page reads like the Overview on the main page (contents on the left,
 // text on the right) and keeps the Risk page's rail: one back arrow. It opens
@@ -19,17 +20,16 @@ import "../styles/method.css";
 // Each group carries the swatch its layers have on the Explore map
 // (src/scripts/layer-rail.js): one colour, or two side by side.
 const groups = [
-  { id: "urbanization", title: "Urbanization", swatch: [PERIODS[0].color, PERIODS[4].color] },
+  { id: "urbanization", title: NAMES.city, swatch: [PERIODS[0].color, PERIODS[4].color] },
   { id: "hydrography", title: "Hydrography", swatch: [WATER.river, DRAINS.collector] },
   { id: "puntos-criticos", title: "Puntos críticos and risk hotspots", swatch: [RISK.Medio, RISK["Muy Alto"]] },
+  { id: "households", title: NAMES.people, swatch: [PEOPLE[3], PEOPLE[0]] },
   { id: "base-map", title: "Base map", swatch: ["#8fb0c8", "#9aa4ac"] },
-  { id: "social", title: "Social", swatch: [PEOPLE[3], PEOPLE[0]] },
-  { id: "criticos-placeholder", title: "Planned layer", swatch: [] },
+  { id: "still-open", title: "Still open", swatch: [] },
 ];
-// No colour yet (the planned layer): a dashed "to fill" outline instead.
 const swatch = (id: string) => {
   const c = groups.find((g) => g.id === id)?.swatch ?? [];
-  if (!c.length) return "background: transparent; border: 1px dashed var(--todo)";
+  if (!c.length) return "background: none"; // no layer of its own
   return `background: ${c.length > 1 ? `linear-gradient(90deg, ${c[0]} 50%, ${c[1]} 50%)` : c[0]}`;
 };
 const num = (id: string) => String(groups.findIndex((g) => g.id === id) + 1).padStart(2, "0");
@@ -45,13 +45,14 @@ const lines = [
   { name: "Reservoirs", color: DRAINS.reservoir, width: 1.5, note: "Engineered" },
 ];
 const weights = [
-  { level: "Bajo", weight: 0.5 },
-  { level: "Medio", weight: 1 },
-  { level: "Alto", weight: 3 },
-  { level: "Muy Alto", weight: 8, hot: true },
+  { level: "Bajo", name: "Low", weight: 0.5 },
+  { level: "Medio", name: "Medium", weight: 1 },
+  { level: "Alto", name: "High", weight: 3 },
+  { level: "Muy Alto", name: "Very high", weight: 8, hot: true },
 ] as const;
+const levelName = (level: string) => weights.find((w) => w.level === level)?.name;
 const dot = (weight: number) => `${(Math.sqrt(weight) * 18).toFixed(1)}px`;
-const fifths = ["Poorest fifth", "Second", "Third", "Fourth", "Richest fifth"].map((name, i) => ({
+const fifths = ["Poorest fifth", "Second", "Middle", "Fourth", "Richest fifth"].map((name, i) => ({
   name, color: PEOPLE[i], range: ["under 0.759", "0.759–0.785", "0.785–0.815", "0.815–0.871", "over 0.871"][i],
 }));
 
@@ -67,8 +68,8 @@ const points = [
 // A step's `uses` names the input it draws on besides the step before it.
 const flow = {
   inputs: [
-    { title: "MapBiomas Chile", text: "Land cover rasters 2000, 2005, 2010, 2015, 2020, 2024", todo: "collection" },
-    { title: "Historic Growth", text: "Urban growth 1541–2000 (crecimiento)", todo: "source", pending: true },
+    { title: "MapBiomas Chile", text: "Land cover rasters 2000, 2005, 2010, 2015, 2020, 2024" },
+    { title: "Historic Growth", text: "Maps of the city's growth, 1541–2000 (crecimiento)" },
     { title: "Hexagons and comunas", text: "500 m hexagon grid; 32 comunas, Province of Santiago" },
   ],
   steps: [
@@ -100,7 +101,6 @@ const flow = {
     <div class="ov-head">
       <h1 id="m-title" class="ov-title">Methodology</h1>
       <p class="m-lead">How the Explore map's layers were made: the steps, the decisions behind them and where the data comes from.</p>
-      <p class="todo-legend"><span class="todo-tag">To fill</span> marks sources and steps the author still has to complete.</p>
     </div>
     <aside class="ov-panel" aria-label="Contents">
       <nav class="ov-toc" aria-label="Layer groups">
@@ -123,8 +123,7 @@ const flow = {
     <section id="urbanization" class="m-section">
       <h2><span class="toc-num">{num("urbanization")}</span><i class="m-sw" style={swatch("urbanization")} aria-hidden="true"></i>Urbanization</h2>
       <p>
-        How the city's built footprint grew: a 500 m hexagon grid summarizing the
-        built-area layers by the year each area was first built: the Historic Growth classes (<code>crecimiento</code>, 1541–2000) and built area for 2000, 2005, 2010, 2015, 2020 and 2024 (<code>year</code>) extracted from MapBiomas Chile land cover.
+        How the city's built footprint grew. A grid of 500 m hexagons holds the built area by the year it was first built, from maps of the city's growth (1541–2000, field <code>crecimiento</code>) and from MapBiomas Chile land cover (2000, 2005, 2010, 2015, 2020 and 2024, field <code>year</code>).
       </p>
 
       <h3>One hexagon, from the ground to the map</h3>
@@ -137,11 +136,10 @@ const flow = {
       <figure class="m-flow" aria-labelledby="urb-flow-cap">
         <ul class="m-flow-inputs" aria-label="Inputs">
           {flow.inputs.map((n) => (
-            <li class:list={["m-node", "is-input", { "is-pending": n.pending }]}>
+            <li class="m-node is-input">
               <span class="m-node-kind">Input</span>
               <b class="m-node-title">{n.title}</b>
               <span class="m-node-text">{n.text}</span>
-              {n.todo && <span class="m-node-todo"><span class="todo-tag">To fill</span> {n.todo}</span>}
             </li>
           ))}
         </ul>
@@ -163,7 +161,7 @@ const flow = {
           <span class="m-ramp" role="img" aria-label="Coloured by five periods: 1576–1751, 1752–1929, 1930–1964, 1965–1991, 1992–2024"></span>
         </div>
         <figcaption id="urb-flow-cap">
-          The urbanization layer, from its three inputs through steps 0 to 7 to the map. Dashed: a source still to fill in.
+          The urbanization layer, from its three inputs through steps 0 to 7 to the map.
         </figcaption>
       </figure>
       </details>
@@ -172,20 +170,20 @@ const flow = {
       <table class="m-sources">
         <thead><tr><th>Data</th><th>Source</th><th>Notes</th></tr></thead>
         <tbody>
-          <tr class="todo-row">
+          <tr>
             <td>Historic Growth (crecimiento 1541–2000)</td>
-            <td><span class="todo-tag">To fill</span> author, year, title, link</td>
+            <td>Maps of the city's growth, 1541 to 2000</td>
             <td>Supplied by the author (Historic Growth.geojson, EPSG:8951).</td>
           </tr>
-          <tr class="todo-row">
+          <tr>
             <td>Built_Only 2000, 2005, 2010, 2015, 2020, 2024</td>
-            <td>MapBiomas Chile, annual land cover and land use maps (Landsat-based, about 30 m). <span class="todo-tag">To fill</span> collection/version, access date, link</td>
-            <td>Prepared by the author in QGIS: class 24 (infrastructure) extracted, sieved, polygonized and fixed (see step 0). <span class="todo-tag">To fill</span> sieve threshold.</td>
+            <td>MapBiomas Chile, annual land cover and land use maps (Landsat-based, about 30 m), <a href="https://chile.mapbiomas.org">chile.mapbiomas.org</a></td>
+            <td>Prepared by the author in QGIS: class 24 (infrastructure) extracted, sieved, polygonized and fixed (see step 0).</td>
           </tr>
           <tr>
             <td>Comuna boundaries (32 comunas + 11 commuter-belt comunas)</td>
-            <td>caracena, <em>chile-geojson</em>, Región Metropolitana file (13.geojson), GitHub: github.com/caracena/chile-geojson</td>
-            <td>Downloaded for this site. <span class="todo-tag">To fill</span> check the original agency and license.</td>
+            <td>caracena, <em>chile-geojson</em>, Región Metropolitana file (13.geojson), <a href="https://github.com/caracena/chile-geojson">github.com/caracena/chile-geojson</a></td>
+            <td>Downloaded for this site. The repository names neither the original agency nor a licence.</td>
           </tr>
           <tr>
             <td>500 m hexagon grid</td>
@@ -242,7 +240,6 @@ const flow = {
         <li>Hexagon counts and mean years per comuna assign each hexagon to the comuna containing its centre (built areas do not: they clip the polygons).</li>
         <li>The 500 m rule is measured on the 2024 city: a town that joins the city later is in the map for all its years, and one still separate in 2024 is left out entirely, even if it is old.</li>
         <li>Road detection is geometric (strips under 150 m wide on a 25 m grid), not from a road network: roads inside dense fabric stay in, and narrow rows of buildings along a road (one block deep) are cut with it. The 150 m width and the 50 m edge kept along the fabric are judgement calls.</li>
-        <li><span class="todo-tag">To fill</span> other limitations (e.g. accuracy of the source maps).</li>
       </ul>
     </section>
 
@@ -284,14 +281,14 @@ const flow = {
       <table class="m-sources">
         <thead><tr><th>Data</th><th>Source</th><th>Notes</th></tr></thead>
         <tbody>
-          <tr class="todo-row">
-            <td>Hydrography (Hydrografia2)</td>
-            <td><span class="todo-tag">To fill</span> agency, dataset, date, link</td>
-            <td>Supplied by the author as a CAD-derived GeoJSON (EPSG:4326), 25,025 lines.</td>
+          <tr>
+            <td>Rivers, streams, ravines, canals and reservoirs (Hydrografia2)</td>
+            <td>A CAD drawing of the region's water, layer by layer</td>
+            <td>Supplied by the author as GeoJSON (EPSG:4326), 25,025 lines.</td>
           </tr>
-          <tr class="todo-row">
+          <tr>
             <td>Collector network (Sistema Colector)</td>
-            <td>Dirección de Obras Hidráulicas (DOH). <span class="todo-tag">To fill</span> dataset name, date, link</td>
+            <td>Dirección de Obras Hidráulicas (DOH), updated 28 November 2016 and, for 121 of the 1,265 lines used, 5 February 2018</td>
             <td>Supplied by the author (EPSG:4326), 2,937 lines nationwide.</td>
           </tr>
         </tbody>
@@ -306,12 +303,12 @@ const flow = {
         {weights.map((w) => (
           <div>
             <i class:list={["m-dot", { "is-hot": "hot" in w }]} style={`--c: ${RISK[w.level]}; --d: ${dot(w.weight)}`} aria-hidden="true"></i>
-            <p><b>{w.level}</b><span>Weighs {w.weight}</span></p>
+            <p><b>{w.name}</b><span>{w.level}, weighs {w.weight}</span></p>
           </div>
         ))}
         <div class="m-equal">
           <p aria-hidden="true">{Array.from({ length: 16 }, () => <i class="m-dot" style={`--c: ${RISK.Bajo}; --d: ${dot(0.5)}`}></i>)}</p>
-          <p><b>16 Bajo</b><span>Weigh as much as one Muy Alto</span></p>
+          <p><b>16 low</b><span>Weigh as much as one very high</span></p>
         </div>
       </div>
 
@@ -319,15 +316,15 @@ const flow = {
       <ol class="m-steps">
         <li><b>Download</b> from SENAPRED's public ArcGIS service, filtered to the Región Metropolitana: 2,320 of 15,552 points nationwide, already in EPSG:4326.</li>
         <li><b>Keep the fields used:</b> risk level (<code>nivel_de_riesgo</code>), comuna, sector, cause, main action and solution type.</li>
-        <li><b>Points:</b> one layer per risk level, graduated magenta from dim and small (Bajo) to white-hot and large with a glow (Muy Alto).</li>
-        <li><b>Risk Hotspots:</b> a kernel density surface of the points (MapLibre heatmap), weighted by risk level, in the same magenta ramp.</li>
+        <li><b>Points:</b> one layer per risk level, graduated magenta from dim and small (low) to white-hot and large with a glow (very high).</li>
+        <li><b>Risk hotspots:</b> a kernel density surface of the points (MapLibre heatmap), weighted by risk level, in the same magenta ramp.</li>
         <li><b>Comuna counts:</b> points inside each comuna's boundary, by risk level, shown in the comuna panel.</li>
         <li><b>Hexagon counts (Risk page):</b> points inside each of the 5,159 urbanization hexagons, as risk-weighted points per km² of built area, grouped by the hexagon's mean year built and by cause (collector collapse, flooded roads and underpasses, river overflow, slopes, other).</li>
       </ol>
 
       <h3>Key decisions</h3>
       <ul class="m-decisions">
-        <li><details><summary>Risk-weighted density</summary><p>Each point counts by its risk level: Bajo 0.5, Medio 1, Alto 3, Muy Alto 8. One Muy Alto point outweighs 16 Bajo ones, so hotspots show where serious risk concentrates rather than simply where points are numerous.</p></details></li>
+        <li><details><summary>Risk-weighted density</summary><p>Each point counts by its risk level: low 0.5, medium 1, high 3, very high 8. One very high point weighs as much as 16 low ones, so hotspots show where serious risk concentrates rather than simply where points are numerous.</p></details></li>
         <li><details><summary>Kernel radius grows with zoom</summary><p>From about 16 px at zoom 9 to 68 px at zoom 15, so the surface stays smooth at every scale.</p></details></li>
         <li><details><summary>Point-in-polygon for comunas</summary><p>Comuna counts and the study-area table test each point against the 32 comuna boundaries, rather than trusting the comuna name in the source.</p></details></li>
         <li><details><summary>Off at start</summary><p>The points and hotspots start hidden, so the opening map focuses on urbanization and water.</p></details></li>
@@ -339,7 +336,7 @@ const flow = {
           <figcaption>{p.name}: <b>{p.total.toLocaleString("en-US")}</b> points</figcaption>
           <ul>
             {p.levels.map(([level, n]) => (
-              <li style={`--c: ${RISK[level]}; --n: ${n}`}><i aria-hidden="true"></i><b>{n}</b><span>{level}</span></li>
+              <li style={`--c: ${RISK[level]}; --n: ${n}`}><i aria-hidden="true"></i><b>{n}</b><span>{levelName(level)}</span></li>
             ))}
           </ul>
         </figure>
@@ -374,53 +371,13 @@ const flow = {
       <ul>
         <li>Points mark reported problem locations, not measured flood extents, and municipalities may report differently: counts vary widely between neighbouring comunas.</li>
         <li>A collector can only collapse where there is one, so drainage-failure points partly follow the network itself.</li>
-        <li><span class="todo-tag">To fill</span> how SENAPRED assigns risk levels.</li>
+        <li>Each point's level is the one SENAPRED's list gives it, drawn up with the municipalities. The criteria behind the levels do not come with the data.</li>
       </ul>
     </section>
 
-    <section id="base-map" class="m-section">
-      <h2><span class="toc-num">{num("base-map")}</span><i class="m-sw" style={swatch("base-map")} aria-hidden="true"></i>Base map</h2>
-      <p>Dark, low-contrast context under the data layers: terrain, optional satellite imagery and comuna boundaries.</p>
 
-      <h3>Key decisions</h3>
-      <ul class="m-decisions">
-        <li><details><summary>Dark, desaturated base</summary><p>Satellite imagery in grayscale at 25% brightness, rising slightly (to 40%) when zoomed in; hill shading darkened; road and ground vector layers hidden and 3D buildings removed, so the data layers carry the map.</p></details></li>
-        <li><details><summary>Terrain exaggerated 1.5×</summary><p>Elevation is stretched so the Andes and the valley can be read.</p></details></li>
-        <li><details><summary>Most recent satellite imagery</summary><p>Esri World Imagery (WorldView-2, 0.5 m, captured 11 September 2025 over Santiago) in place of MapTiler satellite, whose acquisition date is not published; satellite starts off.</p></details></li>
-        <li><details><summary>Study area and context</summary><p>The 32 comunas of the Province of Santiago in solid lines (clickable, filterable); 11 commuter-belt comunas outside the province (Puente Alto, San Bernardo, Padre Hurtado, Pirque, Colina, Lampa, Calera de Tango, Buin, Paine, Talagante, Peñaflor) dashed, for context only. San José de Maipo is left out: its boundary covers a large stretch of the Andes.</p></details></li>
-        <li><details><summary>Map limits</summary><p>Zoom-out stops at the Province of Santiago and panning stays around it.</p></details></li>
-      </ul>
-
-      <h3>Sources</h3>
-      <table class="m-sources">
-        <thead><tr><th>Data</th><th>Source</th><th>Notes</th></tr></thead>
-        <tbody>
-          <tr>
-            <td>Satellite imagery</td>
-            <td>Esri World Imagery; imagery © Esri, Vantor, Earthstar Geographics, and the GIS User Community</td>
-            <td>Over Santiago: WorldView-2, 0.5 m, captured 11 September 2025 (Esri release Raster Basemaps 2026.R03).</td>
-          </tr>
-          <tr>
-            <td>Terrain, base style and fonts</td>
-            <td>MapTiler (terrain-rgb-v2), © MapTiler © OpenStreetMap contributors</td>
-            <td></td>
-          </tr>
-          <tr>
-            <td>Comuna boundaries and labels</td>
-            <td>caracena, <em>chile-geojson</em>, Región Metropolitana file, github.com/caracena/chile-geojson</td>
-            <td>Label points made from the boundaries. <span class="todo-tag">To fill</span> original agency and license.</td>
-          </tr>
-          <tr>
-            <td>Map label typeface</td>
-            <td>Oxanium (SIL Open Font License), self-hosted</td>
-            <td></td>
-          </tr>
-        </tbody>
-      </table>
-    </section>
-
-    <section id="social" class="m-section">
-      <h2><span class="toc-num">{num("social")}</span><i class="m-sw" style={swatch("social")} aria-hidden="true"></i>Social</h2>
+    <section id="households" class="m-section">
+      <h2><span class="toc-num">{num("households")}</span><i class="m-sw" style={swatch("households")} aria-hidden="true"></i>Households</h2>
       <p>Who lives in each part of the city: the socio-material index (ISMT) of the households in each hexagon and comuna, used to ask "for whom" each period of growth was built and who carries its risk.</p>
 
       <div class="m-key m-wide" role="group" aria-label="The five classes of the index, each a fifth of the households">
@@ -462,8 +419,8 @@ const flow = {
         <tbody>
           <tr>
             <td>Índice Socio-Material Territorial (ISMT)</td>
-            <td>Observatorio de Ciudades UC, from the 2017 Census (INE); served as layer 10 of the ArcGIS FeatureServer <code>services9.arcgis.com/kKJR3Qt68ohAWuet/ArcGIS/rest/services/Capas_Base_Grupo_Compensación/FeatureServer/10</code>, accessed 7 December 2026.</td>
-            <td><span class="todo-tag">To fill</span> original OCUC reference and year, and the source of the socio-economic group (GSE) counts in the same layer.</td>
+            <td>Observatorio de Ciudades UC (2019), from the 2017 Census (INE), <a href="https://ideocuc-ocuc.hub.arcgis.com/datasets/6ed956450cfc4293b7d90df3ce3474e4/about">ideocuc-ocuc.hub.arcgis.com</a>; served as layer 10 of the ArcGIS FeatureServer <code>services9.arcgis.com/kKJR3Qt68ohAWuet/ArcGIS/rest/services/Capas_Base_Grupo_Compensación/FeatureServer/10</code>, accessed 7 December 2026.</td>
+            <td>The same layer holds the households by socio-economic group (ABC1 to E).</td>
           </tr>
         </tbody>
       </table>
@@ -476,9 +433,57 @@ const flow = {
       </ul>
     </section>
 
-    <section id="criticos-placeholder" class="m-section m-pending">
-      <h2><span class="toc-num">{num("criticos-placeholder")}</span><i class="m-sw" style={swatch("criticos-placeholder")} aria-hidden="true"></i>Planned layer</h2>
-      <p class="todo-block"><span class="todo-tag">To fill</span> A further puntos críticos layer, not yet on the Explore map: data, sources and steps to come.</p>
+    <section id="base-map" class="m-section">
+      <h2><span class="toc-num">{num("base-map")}</span><i class="m-sw" style={swatch("base-map")} aria-hidden="true"></i>Base map</h2>
+      <p>Dark, low-contrast context under the data layers: terrain, optional satellite imagery and comuna boundaries.</p>
+
+      <h3>Key decisions</h3>
+      <ul class="m-decisions">
+        <li><details><summary>Dark, desaturated base</summary><p>Satellite imagery in grayscale at 25% brightness, rising slightly (to 40%) when zoomed in; hill shading darkened; road and ground vector layers hidden and 3D buildings removed, so the data layers carry the map.</p></details></li>
+        <li><details><summary>Terrain exaggerated 1.5×</summary><p>Elevation is stretched so the Andes and the valley can be read.</p></details></li>
+        <li><details><summary>Most recent satellite imagery</summary><p>Esri World Imagery (WorldView-2, 0.5 m, captured 11 September 2025 over Santiago) in place of MapTiler satellite, whose acquisition date is not published; satellite starts off.</p></details></li>
+        <li><details><summary>Study area and context</summary><p>The 32 comunas of the Province of Santiago in solid lines (clickable, filterable); 11 commuter-belt comunas outside the province (Puente Alto, San Bernardo, Padre Hurtado, Pirque, Colina, Lampa, Calera de Tango, Buin, Paine, Talagante, Peñaflor) dashed, for context only. San José de Maipo is left out: its boundary covers a large stretch of the Andes.</p></details></li>
+        <li><details><summary>Map limits</summary><p>Zoom-out stops at the Province of Santiago and panning stays around it.</p></details></li>
+      </ul>
+
+      <h3>Sources</h3>
+      <table class="m-sources">
+        <thead><tr><th>Data</th><th>Source</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Satellite imagery</td>
+            <td>Esri World Imagery; imagery © Esri, Vantor, Earthstar Geographics, and the GIS User Community</td>
+            <td>Over Santiago: WorldView-2, 0.5 m, captured 11 September 2025 (Esri release Raster Basemaps 2026.R03).</td>
+          </tr>
+          <tr>
+            <td>Terrain, base style and fonts</td>
+            <td>MapTiler (terrain-rgb-v2), © MapTiler © OpenStreetMap contributors</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>Comuna boundaries and labels</td>
+            <td>caracena, <em>chile-geojson</em>, Región Metropolitana file, <a href="https://github.com/caracena/chile-geojson">github.com/caracena/chile-geojson</a></td>
+            <td>Label points made from the boundaries.</td>
+          </tr>
+          <tr>
+            <td>Map label typeface</td>
+            <td>Oxanium (SIL Open Font License), self-hosted</td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="still-open" class="m-section">
+      <h2><span class="toc-num">{num("still-open")}</span>Still open</h2>
+      <p>These references are not complete yet:</p>
+      <ul class="m-open">
+        <li><b>Historic growth maps</b><span>Their author, year and title.</span></li>
+        <li><b>MapBiomas Chile</b><span>The collection used, when it was downloaded and the threshold of the sieve.</span></li>
+        <li><b>Rivers, canals and reservoirs</b><span>The agency behind the drawing, the name of the dataset and its date.</span></li>
+        <li><b>Storm collectors</b><span>The name of the DOH dataset and where it is published.</span></li>
+        <li><b>Households by group</b><span>Where the ABC1 to E counts that come with the ISMT are from.</span></li>
+      </ul>
     </section>
       </div>
     </div>

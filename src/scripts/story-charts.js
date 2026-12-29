@@ -214,7 +214,7 @@ function age(figure) {
     title: "Puntos críticos by when the ground under them was built",
     controls: segmented("Measure", Object.entries(AGE_VIEWS).map(([k, v]) => [k, v.label]), view, (k) => { view = k; draw(); }),
     plot, reading,
-    note: "Puntos críticos de invierno inside the hexagons. Risk weights each by its level (Bajo 0.5, Medio 1, Alto 3, Muy Alto 8) and divides by the km² built. A hexagon counts whole in the years it was built on average, so these km² are not the ones the growing city adds up year by year. The same peak appears with other weights.",
+    note: "Puntos críticos de invierno inside the hexagons. Risk weights each by its level (low 0.5, medium 1, high 3, very high 8) and divides by the km² built. A hexagon counts whole in the years it was built on average, so these km² are not the ones the growing city adds up year by year. The same peak appears with other weights.",
     table: tableView(["Built", "Risk per km²", "Puntos críticos", "km² built"], ages.map((a) => [a.label, num(a.risk, 1), num(a.points), num(a.km2, 1)])),
   });
   reading.after(answer);

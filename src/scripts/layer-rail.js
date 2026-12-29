@@ -1,17 +1,21 @@
-// Layer rail (Santiago Map): a dark frosted panel on the far left with the
-// site name and page links on top, then the map's layers drawn as a tilted,
-// exploded stack, data on top and the basemap at the bottom. Each card draws
-// that layer's real geometry; clicking a card shows or hides the layer on the
-// map. Styled in src/styles/global.css (.layer-rail), set up by
-// src/scripts/map-panels.js.
+// The list of layers on Explore: the map's layers drawn as a tilted stack, data
+// on top and the base map at the bottom, each with its name over the left end
+// of its plane. A drawing is that layer's real geometry. Pressing a card shows
+// the layer and opens its settings; the swatch before the name only switches
+// it. Styled in src/styles/explore.css (the card that holds the list, in
+// global.css), set up by src/scripts/map-panels.js.
+//
+// Also how strongly each layer is drawn (strength).
 
+import { NAMES } from "../data/layers.js";
 import { DRAINS, PEOPLE, periodOf, PERIODS as GROWTH, RISK, WATER } from "../data/palette.js";
+import { dissolve, redrape, showRelief } from "./relief.js";
 
 // Common footprint for every card, so the planes line up like one stack.
 const BBOX = [-70.97, -33.645, -70.16, -33.08]; // west, south, east, north: the Province of Santiago (32 comunas)
 const BEARING = -20; // the maps' bearing, so the drawings face the same way
 const SQUASH = 0.42; // vertical squash of the tilted plane
-const CARD_H = 104; // CSS px per card (drawn size; collapsed cards show the middle 74 px)
+const CARD_H = 104; // CSS px drawn per card; its middle 74 px show (explore.css)
 // Every card draws the province at the same scale: the plane fits this height
 // (inside the 74 px a collapsed card shows), whatever the card's state.
 const PLANE_H = 72;
@@ -23,8 +27,8 @@ const ISMT_FIFTHS = ["Poorest fifth", "Second", "Middle", "Fourth", "Richest fif
 
 // The cards for each map, top to bottom. `layers` are map layer ids (a
 // function for layers found by name); `draw` says what to draw and how.
-const SATELLITE = { label: "Satellite", swatch: "#bfc3c8", section: "base", layers: ["satellite"], startOff: true, draw: { kind: "satellite" } };
-const TERRAIN = { label: "Terrain", swatch: "#8fb0c8", section: "base", layers: ["hillshade"], terrain: true, draw: { kind: "terrain" } };
+const SATELLITE = { label: NAMES.satellite, swatch: "#bfc3c8", section: "base", layers: ["satellite"], startOff: true, draw: { kind: "satellite" } };
+const TERRAIN = { label: NAMES.terrain, swatch: "#8fb0c8", section: "base", layers: ["hillshade"], terrain: true, draw: { kind: "terrain" } };
 // Santiago Map (src/maps/full-page.yaml): growth, then hydrography, then
 // the base layers. Hydrography colours as in the map file: aquamarines for
 // natural water (deepest for rivers to palest for ravines), electric blues
@@ -32,34 +36,19 @@ const TERRAIN = { label: "Terrain", swatch: "#8fb0c8", section: "base", layers: 
 // reservoirs). Cards with `parts` get a pill per part (in the side panel).
 // `section` ties a card to a side-panel section (growth, hydro or base):
 // its on/off switch and its colour.
-// No card uses it today; it is exported so it stays at hand for the planned
-// layer (see the note in STACK).
-export function placeholderGroup(section, count, swatch, color) {
-  return Array.from({ length: count }, (_, i) => ({
-    label: `Layer ${i + 1}`, swatch, section, placeholder: true, layers: [],
-    draw: { kind: "placeholder", color },
-  }));
-}
 const STACK = [
-  // Placeholders for layers still to come: no data yet, so each card shows
-  // an empty grid plane and its switch changes nothing on the map. Each
-  // placeholder group has its own sub-layer cards ("Layer 1"...),
-  // stacked closer together like Hydrography's two cards. To make one real,
-  // give it a name, `layers` (map layer ids) and a `draw` like the others.
   // Socio-material index (ISMT, 2017 Census) per hexagon, by fifth city-wide:
   // a pill per fifth, poorest brightest, as the map layers ismt-q1...q5.
   {
-    label: "Socio-material (ISMT)", swatch: [PEOPLE[3], PEOPLE[0]], section: "social",
+    label: NAMES.people, swatch: [PEOPLE[3], PEOPLE[0]], section: "social",
     parts: ISMT_FIFTHS.map(([label, color], i) => ({
       label, color, layers: [`ismt-q${i + 1}`, ...(i ? [] : ["ismt-q1-glow"])], drawLayer: `ismt-q${i + 1}`, where: (p) => p.ISMT_q === i + 1, width: 0.5,
     })),
   },
-  // ...placeholderGroup("criticos", 1, "#ffa31a", "#ffa31a"), hidden until
-  // the critical points layer it stands for has data.
   // Puntos críticos de invierno (SENAPRED 2026): graduated magenta by nivel
   // de riesgo, white-hot for the worst, a pill per level.
   {
-    label: "Puntos críticos, winter 2026", swatch: [RISK.Medio, RISK["Muy Alto"]], section: "hash",
+    label: NAMES.points, swatch: [RISK.Medio, RISK["Muy Alto"]], section: "hash",
     parts: [
       { label: "Very high", color: RISK["Muy Alto"], layers: ["pc-muy-alto", "pc-muy-alto-glow"], drawLayer: "pc-muy-alto", where: (p) => p.nivel === "Muy Alto", width: 1.6 },
       { label: "High", color: RISK.Alto, layers: ["pc-alto"], drawLayer: "pc-alto", where: (p) => p.nivel === "Alto", width: 1.3 },
@@ -70,18 +59,18 @@ const STACK = [
   // Risk hotspots: risk-weighted kernel density of the puntos críticos (map
   // layer pc-density), its own card in the same group.
   {
-    label: "Risk hotspots", swatch: [RISK.Medio, RISK["Muy Alto"]], section: "hash",
+    label: NAMES.heat, swatch: [RISK.Medio, RISK["Muy Alto"]], section: "hash",
     parts: [
       { label: "Risk-weighted density", color: RISK.Alto, layers: ["pc-density"], drawLayer: "pc-density", heat: true },
     ],
   },
   {
-    label: "Urbanization", swatch: [GROWTH[0].color, GROWTH[4].color], section: "growth",
+    label: NAMES.city, swatch: [GROWTH[0].color, GROWTH[4].color], section: "growth",
     layers: (map) => map.getLayersOrder().filter((id) => id.startsWith("hexa-")),
     draw: { kind: "vector", layer: "hexa-sized-1576-1751", width: 0.6, glow: true, color: (p) => periodColor(p.Year_Mean) },
   },
   {
-    label: "Natural features", swatch: [WATER.river, WATER.ravine], section: "hydro",
+    label: NAMES.natural, swatch: [WATER.river, WATER.ravine], section: "hydro",
     parts: [
       { label: "Rivers", color: WATER.river, layers: ["hydro-rivers", "hydro-rivers-glow"], drawLayer: "hydro-rivers", where: (p) => p.TIPO === "Rivers", width: 0.9 },
       { label: "Streams", color: WATER.stream, layers: ["hydro-streams", "hydro-streams-glow"], drawLayer: "hydro-streams", where: (p) => p.TIPO === "Streams", width: 0.7 },
@@ -89,7 +78,7 @@ const STACK = [
     ],
   },
   {
-    label: "Engineered features", swatch: [DRAINS.collector, DRAINS.reservoir], section: "hydro",
+    label: NAMES.drains, swatch: [DRAINS.collector, DRAINS.reservoir], section: "hydro",
     parts: [
       { label: "Collector", color: DRAINS.collector, layers: ["sistema-colector", "sistema-colector-glow"], drawLayer: "sistema-colector", width: 0.8 },
       { label: "Canals", color: DRAINS.canal, layers: ["hydro-canals", "hydro-canals-glow"], drawLayer: "hydro-canals", where: (p) => p.TIPO === "Canals", width: 0.6 },
@@ -99,13 +88,13 @@ const STACK = [
   // Collector density per comuna (km of collector per km2 built): glowing
   // circles in the collectors' blue, area proportional to the density.
   {
-    label: "Collector density", swatch: DRAINS.collector, section: "hydro",
+    label: NAMES.density, swatch: DRAINS.collector, section: "hydro",
     parts: [
       { label: "km per km² built", color: DRAINS.collector, layers: ["colector-density", "colector-density-glow"], drawLayer: "colector-density", bubbles: true },
     ],
   },
   {
-    label: "Comunas", swatch: "#9aa4ac", section: "base",
+    label: NAMES.comunas, swatch: "#9aa4ac", section: "base",
     layers: ["comunas-fill", "comunas-shadow", "comunas-outline", "comunas-labels", "comunas-metro-outline", "comunas-metro-labels"],
     draw: { kind: "vector", layer: "comunas-outline", width: 0.7, color: () => "#b8c0c6" },
   },
@@ -335,34 +324,32 @@ async function drawHeat(ctx, proj, map, part) {
   return true;
 }
 
-// Bubble preview: a feathered circle per point, area proportional to its
-// collector density, like the map layer.
+// Bubble preview: a circle per comuna lying on the plane, area in proportion
+// to its collector density, like the map layer.
 async function drawBubbles(ctx, proj, map, part) {
   const data = await layerData(map, part.drawLayer);
   if (!data || !data.features || !data.features.length) return false;
-  ctx.save();
-  ctx.globalCompositeOperation = "lighter";
+  ctx.fillStyle = hexAlpha(part.color, 0.45);
+  ctx.strokeStyle = part.color;
+  ctx.lineWidth = 0.9;
   for (const f of data.features) {
     const [x, y] = proj.lonLat(f.geometry.coordinates[0], f.geometry.coordinates[1]);
-    const r = 2.6 * Math.sqrt(f.properties.Density_km_per_km2 || 0);
-    const g = ctx.createRadialGradient(x, y, 0, x, y, r * 1.8);
-    g.addColorStop(0, part.color);
-    g.addColorStop(0.45, part.color + "aa");
-    g.addColorStop(1, part.color + "00");
-    ctx.fillStyle = g;
+    const r = 2.8 * Math.sqrt(f.properties.Density_km_per_km2 || 0);
     ctx.beginPath();
-    ctx.arc(x, y, r * 1.8, 0, Math.PI * 2);
+    ctx.ellipse(x, y, r, r * SQUASH, 0, 0, Math.PI * 2);
     ctx.fill();
+    ctx.stroke();
   }
-  ctx.restore();
   return true;
 }
 
-// A card with parts draws only the parts switched on, each in its colour.
+// A card with parts draws those switched on, each in its colour. With all of
+// them off it draws them all: the card is faint then (explore.css).
 async function drawParts(ctx, proj, map, parts) {
   let ok = true;
+  const some = parts.some((p) => p.on);
   for (const part of parts) {
-    if (!part.on) continue;
+    if (some && !part.on) continue;
     if (part.bubbles) { const drew = await drawBubbles(ctx, proj, map, part); ok = ok && drew !== false; continue; }
     if (part.heat) { const drew = await drawHeat(ctx, proj, map, part); ok = ok && drew !== false; continue; }
     const color = part.alpha ? hexAlpha(part.color, part.alpha) : part.color;
@@ -376,26 +363,6 @@ async function drawParts(ctx, proj, map, parts) {
 function hexAlpha(hex, a) {
   const n = parseInt(hex.slice(1), 16);
   return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
-}
-
-// Placeholder card: a faint grid on the plane in the layer's colour.
-function drawPlaceholder(ctx, proj, color) {
-  const N = 8;
-  ctx.lineWidth = 0.6;
-  ctx.strokeStyle = color;
-  ctx.globalAlpha = 0.6;
-  ctx.setLineDash([2, 3]);
-  ctx.beginPath();
-  for (let i = 1; i < N; i++) {
-    const t = i / N;
-    const a = proj.merc(X0 + t * (X1 - X0), Y0), b = proj.merc(X0 + t * (X1 - X0), Y1);
-    const c = proj.merc(X0, Y0 + t * (Y1 - Y0)), d = proj.merc(X1, Y0 + t * (Y1 - Y0));
-    ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]);
-    ctx.moveTo(c[0], c[1]); ctx.lineTo(d[0], d[1]);
-  }
-  ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.globalAlpha = 1;
 }
 
 async function drawSatellite(ctx, proj, map) {
@@ -424,11 +391,12 @@ async function drawSatellite(ctx, proj, map) {
 }
 
 async function drawTerrain(ctx, proj, map) {
+  // Drawn from the map's own files, so after them.
   const src = map.getSource("terrain");
-  if (!src || !src.url) return;
+  if (!src?.url || !map.isSourceLoaded("terrain")) return false;
   const tilejson = await getJSON(src.url);
   const template = tilejson.tiles && tilejson.tiles[0];
-  if (!template) return;
+  if (!template) return true;
   const m = await mosaic(template, 9, 512);
   const sample = sampler(m);
   const elev = (mx, my) => {
@@ -452,6 +420,7 @@ async function drawTerrain(ctx, proj, map) {
   for (let r = 0; r <= ROWS; r++) pts[r].forEach(([x, y], c) => (c ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
   for (let c = 0; c <= COLS; c++) pts.forEach((row, r) => { const [x, y] = row[c]; ctx[r ? "lineTo" : "moveTo"](x, y); });
   ctx.stroke();
+  return true;
 }
 
 // Draws one card; resolves true once its layer's data was there to draw
@@ -482,8 +451,7 @@ async function drawCard(canvas, map, spec) {
     if (spec.kind === "vector") ok = await drawVector(ctx, proj, map, spec);
     else if (spec.kind === "parts") ok = await drawParts(ctx, proj, map, spec.parts);
     else if (spec.kind === "satellite") await drawSatellite(ctx, proj, map);
-    else if (spec.kind === "terrain") await drawTerrain(ctx, proj, map);
-    else if (spec.kind === "placeholder") drawPlaceholder(ctx, proj, spec.color);
+    else if (spec.kind === "terrain") ok = await drawTerrain(ctx, proj, map);
   } catch (err) {
     console.warn("Layer rail: could not draw", spec, err);
     ok = false;
@@ -499,112 +467,70 @@ function layerIds(map, group) {
     : typeof group.layers === "function" ? group.layers(map) : group.layers;
   return ids.filter((id) => map.getLayer(id));
 }
-function setGroupVisible(map, group, visible, savedTerrain) {
+function setGroupVisible(map, group, visible) {
   for (const id of layerIds(map, group)) map.setLayoutProperty(id, "visibility", visible ? "visible" : "none");
   // (The dark lines between the people hexagons: on with any fifth.)
   if (map.getLayer("ismt-gap") && layerIds(map, group).some((id) => id.startsWith("ismt-q"))) {
     const any = [1, 2, 3, 4, 5].some((i) => map.getLayoutProperty(`ismt-q${i}`, "visibility") !== "none");
     map.setLayoutProperty("ismt-gap", "visibility", any ? "visible" : "none");
   }
-  if (group.terrain) map.setTerrain(visible ? savedTerrain : null);
+  if (group.terrain) showRelief(map, visible);
 }
 
-// ---- spotlight: hovering a card dims the other layers on the map ----
+// ---- how strongly each layer is drawn ----
 
 const OPACITY = {
   line: "line-opacity", fill: "fill-opacity", circle: "circle-opacity", heatmap: "heatmap-opacity",
   raster: "raster-opacity", symbol: "text-opacity", "fill-extrusion": "fill-extrusion-opacity",
 };
-let dimmed = null; // layer id -> [paint property, original value]
-// Over 3D terrain, MapLibre keeps the draped layers as cached textures and
-// redraws them only when the camera, the data or the set of visible layers
-// changes, not when a paint value does. Flipping an empty helper layer on or
-// off changes that set, so the textures are redrawn with the new opacity.
-export function redrape(map) {
-  const id = "rail-redrape";
-  if (!map.getLayer(id)) {
-    const order = map.getLayersOrder();
-    map.addLayer({ id, type: "background", paint: { "background-opacity": 0 } }, order[1]);
-    return;
+// Three things make a layer fainter than the map file has it: a question that
+// draws the city under its own layer ("question"), the list dimming the others
+// while one is pointed at ("list"), and the years, which hide the hexagons
+// still to come ("years"). Each only says what it wants, a share from 0 to 1
+// or a rule that rewrites the opacity (null takes it back), and the result is
+// always worked out from the file's own value, so none undoes another.
+const strengths = new Map(); // layer id -> { prop, file: its value there, why }
+export function strength(map, ids, reason, want) {
+  for (const id of ids) {
+    const prop = OPACITY[map.getLayer(id)?.type];
+    if (!prop) continue;
+    if (!strengths.has(id)) strengths.set(id, { prop, file: map.getPaintProperty(id, prop), why: new Map() });
+    const layer = strengths.get(id);
+    if ((layer.why.get(reason) ?? null) === want) continue;
+    if (want === null) layer.why.delete(reason); else layer.why.set(reason, want);
+    let value = layer.file;
+    for (const w of layer.why.values()) value = typeof w === "function" ? w(value) : fainter(value, w);
+    map.setPaintProperty(id, `${prop}-transition`, { duration: 0, delay: 0 }); // textures don't animate
+    map.setPaintProperty(id, prop, value);
   }
-  const vis = map.getLayoutProperty(id, "visibility") === "none" ? "visible" : "none";
-  map.setLayoutProperty(id, "visibility", vis);
 }
-function setOpacity(map, id, prop, value) {
-  map.setPaintProperty(id, `${prop}-transition`, { duration: 0, delay: 0 }); // textures don't animate
-  map.setPaintProperty(id, prop, value);
-}
-// Draws a layer fainter than the map file has it, so another reads over it
-// (k = 1 puts it back). Zoom-based opacities keep their shape.
-const written = new Map(); // layer id -> the opacity in the map file
 function fainter(value, k) {
   if (value == null) return k;
   if (typeof value === "number") return value * k;
-  if (Array.isArray(value) && value[0] === "interpolate") return value.map((v, i) => (i > 3 && i % 2 === 0 && typeof v === "number" ? v * k : v));
+  if (!Array.isArray(value)) return value;
+  if (value[0] === "interpolate") return value.map((v, i) => (i > 3 && i % 2 === 0 ? fainter(v, k) : v));
+  if (value[0] === "case") return [value[0], value[1], fainter(value[2], k), fainter(value[3], k)];
   return value;
 }
+/** Draws a group fainter, so another reads over it (1: as in the map file). */
 export function quiet(map, group, k) {
-  for (const id of layerIds(map, group)) {
-    const prop = OPACITY[map.getLayer(id).type];
-    if (!prop) continue;
-    if (!written.has(id)) written.set(id, map.getPaintProperty(id, prop));
-    setOpacity(map, id, prop, fainter(written.get(id), k));
-  }
+  strength(map, layerIds(map, group), "question", k === 1 ? null : k);
   redrape(map);
 }
-// Over 3D terrain a layer can only pop on or off, so a change of layers is
-// covered by a picture of the map as it was, which then fades away.
-export function dissolve(map, change) {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { change(); return; }
-  let begun = false;
-  const begin = () => {
-    if (begun) return;
-    begun = true;
-    const canvas = map.getCanvas(), holder = map.getCanvasContainer();
-    const was = document.createElement("canvas");
-    was.className = "map-dissolve";
-    was.width = canvas.width;
-    was.height = canvas.height;
-    was.getContext("2d")?.drawImage(canvas, 0, 0);
-    holder.querySelectorAll(".map-dissolve").forEach((c) => c.remove());
-    holder.append(was);
-    change();
-    let over = false;
-    const fade = () => {
-      if (over) return;
-      over = true;
-      was.classList.add("is-gone");
-      setTimeout(() => was.remove(), 500);
-    };
-    // (After this frame, so the map has begun to load what the change needs.)
-    requestAnimationFrame(() => { map.once("idle", fade); map.once("movestart", fade); });
-    setTimeout(fade, 1500);
-  };
-  map.once("render", begin);
-  map.triggerRepaint();
-  setTimeout(begin, 200); // no frame drawn (a hidden tab)
-}
+// Pointing at a card in the list dims the other layers on the map.
+let dimmed = null; // their ids
 function unspot(map) {
   if (!dimmed) return;
-  for (const [id, [prop, value]] of dimmed) if (map.getLayer(id)) setOpacity(map, id, prop, value);
+  strength(map, dimmed, "list", null);
   dimmed = null;
   redrape(map);
 }
 function spot(map, groups, focus) {
   unspot(map);
   const keep = new Set(layerIds(map, focus));
-  dimmed = new Map();
-  for (const g of groups) {
-    if (g === focus || !g.isOn()) continue;
-    for (const id of layerIds(map, g)) {
-      const prop = OPACITY[map.getLayer(id).type];
-      if (keep.has(id) || !prop || map.getLayoutProperty(id, "visibility") === "none") continue;
-      const value = map.getPaintProperty(id, prop);
-      dimmed.set(id, [prop, value]);
-      // (A zoom-based opacity can't be scaled, so it gets a flat low value.)
-      setOpacity(map, id, prop, typeof value === "number" ? value * 0.2 : 0.15);
-    }
-  }
+  dimmed = groups.filter((g) => g !== focus && g.isOn()).flatMap((g) => layerIds(map, g))
+    .filter((id) => !keep.has(id) && map.getLayoutProperty(id, "visibility") !== "none");
+  strength(map, dimmed, "list", 0.2);
   redrape(map);
 }
 
@@ -619,7 +545,6 @@ export function buildLayerRail(root, onLayout) {
   if (!map || root.querySelector(".layer-rail")) return null;
   const stack = map.getLayer("comunas-fill") ? STACK : null;
   if (!stack) return null;
-  const savedTerrain = map.getTerrain ? map.getTerrain() : null;
 
   const rail = document.createElement("aside");
   rail.className = "layer-rail";
@@ -653,37 +578,40 @@ export function buildLayerRail(root, onLayout) {
     // The group gains isOn(), reset(), setOn() and, with parts, setParts()
     // below, for the side panel and the questions (explore.js).
     const group = /** @type {typeof entry & { isOn: () => boolean, reset: () => void, setOn: (on: boolean) => void, setParts?: (test: (label: string) => boolean) => void }} */ (entry);
-    // A card: the drawing (a button that switches the whole group), and for
-    // groups with parts, a row of pills that switch each part on its own.
+    // A card: the drawing with its name (a button: the layer and its settings)
+    // and the swatch before the name (a switch: the layer on or off, nothing
+    // else). Groups with parts also have a pill for each in their settings.
     const card = document.createElement("div");
     card.className = "rail-card";
-    // Top of the stack paints over the planes below (as on the main page);
-    // --i drives the hover spread (global.css).
+    // Top of the stack paints over the planes below (as on the main page),
+    // and the names over them all; --i drives the hover spread (explore.css).
     card.style.setProperty("--i", String(list.children.length));
-    card.style.zIndex = String(stack.length - list.children.length);
+    card.style.setProperty("--z", String(stack.length - list.children.length));
     // Colours the label like its side-panel section (global.css).
     if (group.section) card.dataset.section = group.section;
-    if (group.label === "Engineered features") card.dataset.group = "engineered";
+    if (group.label === NAMES.drains) card.dataset.group = "engineered";
     const main = document.createElement("button");
     main.type = "button";
     main.className = "rail-card-main";
-    main.title = `Show or hide: ${group.label}`;
     const label = document.createElement("span");
     label.className = "rail-card-label";
-    const sw = document.createElement("i");
+    label.textContent = group.label;
+    const sw = document.createElement("button");
+    sw.type = "button";
+    sw.className = "rail-card-switch";
+    sw.setAttribute("role", "switch");
+    sw.setAttribute("aria-label", `${group.label} on the map`);
     // One colour, or two side by side for a card with two kinds of line.
-    sw.style.background = Array.isArray(group.swatch)
-      ? `linear-gradient(90deg, ${group.swatch[0]} 50%, ${group.swatch[1]} 50%)`
-      : group.swatch;
-    label.append(sw, document.createTextNode(group.label));
+    const colors = [group.swatch].flat(), swatch = colors.length > 1 ? `linear-gradient(90deg, ${colors[0]} 50%, ${colors[1]} 50%)` : colors[0];
+    sw.append(document.createElement("i"));
+    sw.style.cssText = `--sw: ${swatch}; --sw-line: ${colors[0]}`;
     const canvas = document.createElement("canvas");
-    canvas.style.height = `${CARD_H}px`;
     canvas.setAttribute("aria-hidden", "true");
     main.append(label, canvas);
-    card.appendChild(main);
+    card.append(main, sw);
     list.appendChild(card);
     // Layers that start hidden on this page (the style shares them with the story).
-    if (group.startOff) setGroupVisible(map, group, false, savedTerrain);
+    if (group.startOff) setGroupVisible(map, group, false);
     // On unless its layers are hidden (layers still loading count as on).
     main.setAttribute("aria-pressed", String(isOn(layerIds(map, group))));
     rail.groups.push(group);
@@ -718,7 +646,7 @@ export function buildLayerRail(root, onLayout) {
       const head = document.createElement("div");
       head.className = "rail-pills-head";
       const hsw = document.createElement("i");
-      hsw.style.background = sw.style.background;
+      hsw.style.background = swatch;
       head.append(hsw, document.createTextNode(group.label));
       // One block per group, tagged with its section so the side panel can
       // put it in the right place (map-panels.js).
@@ -757,14 +685,24 @@ export function buildLayerRail(root, onLayout) {
       group.reset = () => group.setOn(initial);
       group.setOn = (on) => {
         main.setAttribute("aria-pressed", String(on));
-        setGroupVisible(map, group, on, savedTerrain);
+        setGroupVisible(map, group, on);
         changed();
       };
     }
-    // Clicking a card whose layer is off shows the layer, and its settings
-    // in the side panel. With the layer on, the first click opens its
-    // settings and the next one switches it off.
-    main.title = `${group.label}: show it on the map, or open its settings`;
+    // Pressing a card whose layer is off shows the layer, and its settings in
+    // the side panel. With the layer on, the first press opens its settings
+    // and the next one switches it off. The swatch only switches it.
+    const settingsOpen = () => root.dataset.activeSection === group.section && !root.matches(".side-hidden, .has-comuna");
+    const say = () => {
+      const on = group.isOn();
+      sw.setAttribute("aria-checked", String(on));
+      sw.title = on ? `Take ${group.label} off the map` : `Put ${group.label} on the map`;
+      main.title = !on ? `Show ${group.label} and its settings` : settingsOpen() ? `Take ${group.label} off the map` : `Settings of ${group.label}`;
+    };
+    for (const type of ["rail-change", "rail-select"]) root.addEventListener(type, say);
+    main.addEventListener("pointerenter", say);
+    say();
+    sw.addEventListener("click", () => { leave(); dissolve(map, () => group.setOn(!group.isOn())); });
     // Hover (or keyboard focus) a layer that is on: the other layers dim on
     // the map for a moment, so its drawing is easy to find.
     let spotTimer = 0;
@@ -781,9 +719,8 @@ export function buildLayerRail(root, onLayout) {
     main.addEventListener("blur", leave);
     main.addEventListener("click", () => {
       leave();
-      const open = root.dataset.activeSection === group.section && !root.classList.contains("side-hidden");
       if (!group.isOn()) dissolve(map, () => group.setOn(true));
-      else if (open) { dissolve(map, () => group.setOn(false)); return; }
+      else if (settingsOpen()) { dissolve(map, () => group.setOn(false)); return; }
       selectSection(root, group.section);
     });
     cards.push([canvas, group]);
@@ -792,10 +729,11 @@ export function buildLayerRail(root, onLayout) {
   // Draw once the rail is laid out (each canvas needs its width). Redraw when
   // the rail's width or the screen's pixel density changes, and retry any
   // card whose data was still loading each time the map settles.
-  const drawn = new Set();
+  const drawn = new Set(), late = new Set();
   let lastKey = "";
   // Cards are drawn one at a time, each when the browser is idle, so drawing
-  // never freezes the page or the map while it loads.
+  // never freezes the page or the map while it loads. The layers that are off
+  // wait until the map has opened and lies still.
   const idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 50));
   let running = false;
   const drawAll = (force) => {
@@ -803,21 +741,23 @@ export function buildLayerRail(root, onLayout) {
     if (force || key !== lastKey) { drawn.clear(); lastKey = key; }
     if (running) return;
     running = true;
+    late.clear();
     const next = () => {
-      const item = cards.find(([canvas]) => !drawn.has(canvas));
+      const left = cards.filter(([canvas]) => !drawn.has(canvas) && !late.has(canvas));
+      const item = left.find(([, group]) => group.isOn()) ?? (root.classList.contains("is-rising") || map.isMoving() ? null : left[0]);
       if (!item) { running = false; return; }
       const [canvas, group] = item;
       drawn.add(canvas);
       drawCard(canvas, map, group.draw).then((ok) => {
-        if (!ok) { drawn.delete(canvas); running = false; return; } // retry when the map settles
-        canvas.closest(".rail-card")?.classList.add("is-drawn");
+        if (ok) canvas.closest(".rail-card")?.classList.add("is-drawn");
+        else { drawn.delete(canvas); late.add(canvas); } // again when the map settles
         idle(next);
       });
     };
     idle(next);
   };
   new ResizeObserver(() => drawAll(false)).observe(list);
-  map.on("idle", () => { if (drawn.size < cards.length) drawAll(false); });
+  for (const type of ["idle", "moveend"]) map.on(type, () => { if (drawn.size < cards.length) drawAll(false); });
   drawAll(true);
 
   root.classList.add("has-layer-rail");
@@ -826,9 +766,9 @@ export function buildLayerRail(root, onLayout) {
   return rail;
 }
 
-/** Make one group (section key) the active one: its rail cards open at full
- *  size and brightness, the others stay collapsed and dimmed; fires
- *  "rail-select" on the map element so the side panel can follow. */
+/** Makes one section the active one: its settings show in the side panel and
+ *  its cards get the brighter frame. Fires "rail-select" on the map element,
+ *  which the panel follows. */
 export function selectSection(root, key) {
   if (!key) return;
   root.dataset.activeSection = key;

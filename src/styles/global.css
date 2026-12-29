@@ -566,7 +566,6 @@ body.bleed .layer-rail {
 .layer-rail.is-collapsed {
   transform: translateX(calc(var(--rail-strip) - 100%));
 }
-/* The layer section's title (the map's name): click to fold the cards. */
 .layer-rail-list {
   flex: 1;
   overflow-y: auto;
@@ -575,54 +574,7 @@ body.bleed .layer-rail {
 .layer-rail.is-collapsed .layer-rail-list {
   visibility: hidden;
 }
-/* The strip left showing when retracted: the whole strip is the button. */
-.rail-card {
-  position: relative;
-}
-.rail-card-main {
-  position: relative;
-  display: block;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  text-align: left;
-  color: inherit;
-  font: inherit;
-  transition: opacity 0.2s ease, background-color 0.2s ease;
-}
-.rail-card-main canvas {
-  display: block;
-  width: 100%;
-}
-.rail-card-main:hover {
-  background: color-mix(in srgb, var(--map-accent) 6%, transparent);
-}
-.rail-card-main[aria-pressed="false"] {
-  opacity: 0.3;
-}
-.rail-card-main[aria-pressed="false"] .rail-card-label {
-  color: #d4d7db;
-}
-.rail-card-label {
-  position: absolute;
-  top: 6px;
-  left: 0;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  font-weight: 600;
-  pointer-events: none;
-}
-.rail-card-label i {
-  width: 12px;
-  height: 2px;
-  flex: none;
-  border-radius: 1px;
-}
-:is(.layer-rail, .side-panel) :is(.rail-card-main, .rail-pill):focus-visible {
+.side-panel .rail-pill:focus-visible {
   outline: 2px solid var(--map-accent);
   outline-offset: -2px;
 }
@@ -707,7 +659,6 @@ body.bleed .layer-rail {
     transition: none;
   }
 }
-
 
 /* Explore: the site's yellow accent for the shared parts (rail, page links,
    buttons, scale bar); each side-panel section has its own colour:
@@ -862,46 +813,8 @@ body.bleed .side-panel-tab {
   width: 2px;
   height: 44px;
 }
-/* Rail card labels: bottom left, overlapping the drawing a little, on a
-   square translucent tag in the colour of the card's side-panel section
-   (growth pink, hydrography aquamarine, base map yellow). */
-.rail-card[data-section="growth"] { --sec: #ff0080; }
-.rail-card[data-section="hydro"] { --sec: #00ffff; }
-.rail-card[data-section="base"] { --sec: #c6ff33; }
-.rail-card-main {
-  padding-bottom: 10px;
-}
-.rail-card-label {
-  top: auto;
-  bottom: 4px;
-  left: 6px;
-  padding: 2px 7px;
-  border: 1px solid color-mix(in srgb, var(--sec, var(--map-accent)) 50%, transparent);
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--sec, var(--map-accent)) 20%, rgba(10, 10, 10, 0.55));
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-  color: var(--sec, var(--map-accent));
-}
-.rail-card-main[aria-pressed="false"] .rail-card-label {
-  color: var(--sec, #d4d7db);
-}
 /* Tighter stack: previews closer together, labels further up into the
    drawing, and a square layer symbol. */
-.rail-card + .rail-card {
-  margin-top: -22px;
-}
-.rail-card-main {
-  padding-bottom: 0;
-}
-.rail-card-label {
-  bottom: 14px;
-}
-.rail-card-label i {
-  width: 8px;
-  height: 8px;
-  border-radius: 1px;
-}
 .rail-pills-head i {
   width: 9px;
   height: 9px;
@@ -921,50 +834,6 @@ body.bleed .side-panel-tab {
   padding-bottom: 12px !important;
 }
 
-/* Comuna dropdown in the layer rail, above the layer cards. */
-.rail-comuna {
-  flex: none;
-  padding: 10px 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-}
-.rail-comuna .ml-map-params-row {
-  display: flex !important;
-  flex-direction: column;
-  gap: 4px;
-  margin: 0 !important;
-}
-.rail-comuna .ml-map-params-label {
-  font: 600 12px var(--font-sans);
-  color: var(--map-accent);
-}
-.rail-comuna select {
-  width: 100%;
-  background: rgba(25, 27, 30, 0.7);
-  color: var(--map-accent);
-  border: 1px solid color-mix(in srgb, var(--map-accent) 45%, transparent);
-  border-radius: 6px;
-  padding: 3px 4px;
-  font: 13px var(--font-sans);
-}
-.rail-comuna select option {
-  background: #2b2d30;
-  color: var(--map-accent);
-}
-.rail-comuna select:focus-visible {
-  outline: 2px solid var(--map-accent);
-  outline-offset: 1px;
-}
-/* No "Comuna" caption above the dropdown in the rail (its first option,
-   "All comunas", says what it is; screen readers still get the label). */
-.rail-comuna .ml-map-params-label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
 /* Body text at Oxanium's regular weight, the same on every page. */
 body,
 .side-panel,
@@ -973,7 +842,6 @@ body,
 }
 /* Layer names in the title font: rail card labels, sub-layer pills
    and their group headings. */
-.rail-card-label,
 .rail-pill,
 .rail-pills-head {
   font-family: var(--font-display) !important;
@@ -1044,22 +912,6 @@ body,
 .side-panel .panel-section .panel-section-title {
   font-family: var(--font-display) !important;
 }
-
-/* A layer switched off: its preview flattens slightly (the drawing is
-   squashed to a shorter height) and dims, and the stack tightens up around
-   it; it springs back when switched on. */
-.rail-card-main canvas {
-  transition: height 0.25s ease, opacity 0.25s ease;
-}
-.rail-card-main[aria-pressed="false"] canvas {
-  height: 74px !important;
-}
-@media (prefers-reduced-motion: reduce) {
-  .rail-card-main canvas {
-    transition: none;
-  }
-}
-
 
 /* Findings page: side panel on the far left like Explore's layer rail
    (src/scripts/story-panel.js): page links, chapter progress, then the size
@@ -1165,26 +1017,6 @@ body.on-explore ml-map::before {
   pointer-events: none;
 }
 
-/* Placeholder layers at the top of the rail (no data yet): Social in a deep
-   neon blue, Puntos críticos in neon green. */
-.rail-card[data-section="social"] { --sec: #9b00e8; }
-.rail-card[data-section="criticos"] { --sec: #ffa31a; }
-.rail-card[data-section="social"] .rail-card-label {
-  color: #c070ff;
-}
-
-/* Comuna dropdown in the rail: slimmer when closed. */
-.rail-comuna {
-  padding: 8px 12px;
-}
-.rail-comuna select {
-  height: 24px;
-  padding: 0 6px;
-  font-size: 12px;
-  line-height: 22px;
-  border-radius: 5px;
-}
-
 /* Thin scrollbars that take the main colour of each panel's contents:
    the layer rail, Findings and Overview panels and the Overview page in the
    site's yellow; the Explore side panel runs pink, aquamarine, yellow like
@@ -1287,66 +1119,9 @@ body.on-explore ml-map::before {
 
 /* Engineered features' rail tag uses the Hydrography cyan, like Natural
    features (its drawing keeps the violet water colours). */
-
-/* Rail cards: the active group's cards (picked by clicking) open at full
-   size and brightness; every other card stays collapsed and slightly dim,
-   whether its layer is on or off. A layer switched off is dimmer still. */
-.rail-card .rail-card-main canvas {
-  height: 74px !important;
-}
-.rail-card.is-active .rail-card-main canvas {
-  height: 104px !important;
-}
-.rail-card .rail-card-main,
-.rail-card .rail-card-main[aria-pressed="false"] {
-  opacity: 0.6;
-}
-.rail-card .rail-card-main[aria-pressed="false"] {
-  opacity: 0.35;
-}
-.rail-card.is-active .rail-card-main {
-  opacity: 1;
-}
-.rail-card.is-active .rail-card-main[aria-pressed="false"] {
-  opacity: 0.6;
-}
-.rail-card-main:hover {
-  opacity: 0.9 !important;
-}
 /* Only the active group's section is shown in the side panel. */
 .panel-section[hidden] {
   display: none !important;
-}
-/* Brightness split between drawing and label: labels of layers that are on
-   (and of the selected group) stay full bright like before; a layer that is
-   off has a dim label. Drawings: selected group full, others dimmed. */
-.rail-card .rail-card-main,
-.rail-card .rail-card-main[aria-pressed="false"],
-.rail-card.is-active .rail-card-main,
-.rail-card.is-active .rail-card-main[aria-pressed="false"] {
-  opacity: 1;
-}
-.rail-card .rail-card-main canvas {
-  opacity: 0.55;
-}
-.rail-card .rail-card-main[aria-pressed="false"] canvas {
-  opacity: 0.25;
-}
-.rail-card.is-active .rail-card-main canvas {
-  opacity: 1;
-}
-.rail-card.is-active .rail-card-main[aria-pressed="false"] canvas {
-  opacity: 0.45;
-}
-.rail-card .rail-card-label {
-  opacity: 1;
-}
-.rail-card .rail-card-main[aria-pressed="false"] .rail-card-label {
-  opacity: 0.4;
-}
-.rail-card-main:hover canvas,
-.rail-card-main:hover .rail-card-label {
-  opacity: 1 !important;
 }
 
 /* Pills (periods, sub-layers, base map) with the same 3 px corners as the
@@ -1385,16 +1160,8 @@ ml-map .ml-map-params .period-pill,
 /* Purple group (Puntos críticos invierno) in the hexagons' magenta #ff00ff;
    Social in their violet #9b00e8, Puntos críticos in their orange #ffa31a. (Was:
    tint so it reads on the dark panel). */
-.rail-card[data-section="hash"] { --sec: #ff00ff; }
-.rail-card[data-section="hash"] .rail-card-label { color: #ff00ff; }
 .panel-section[data-section="hash"] { --map-accent: #ff00ff; }
 .has-layer-rail[data-active-section="hash"] { --tab: #ff00ff; }
-/* Cards of the same group (Natural + Engineered, Comunas + Satellite +
-   Terrain) stack closer; the gap between groups stays as is. */
-.rail-card[data-section="hydro"] + .rail-card[data-section="hydro"],
-.rail-card[data-section="base"] + .rail-card[data-section="base"] {
-  margin-top: -42px;
-}
 
 /* Findings page: pink accent, like the hexagon layer (Growth Periods). */
 html body:where(.on-story) {
@@ -1406,13 +1173,6 @@ html body:where(.on-story) {
 }
 .rail-pills.rail-pills-list > .rail-pill {
   justify-self: start;
-}
-
-/* Placeholder groups' sub-layer cards stack closer, like the other groups. */
-.rail-card[data-section="social"] + .rail-card[data-section="social"],
-.rail-card[data-section="criticos"] + .rail-card[data-section="criticos"],
-.rail-card[data-section="hash"] + .rail-card[data-section="hash"] {
-  margin-top: -42px;
 }
 
 /* Map popups (click a comuna or a line): the layer rail's near-black frosted
@@ -1470,287 +1230,6 @@ ml-map .maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color:
 }
 .panel-section.is-off .panel-section-body:hover {
   opacity: 0.7;
-}
-
-/* Comuna info panel (src/scripts/map-panels.js): opens in the side panel's
-   place when a comuna is clicked; the side panel steps aside meanwhile.
-   Page accent (yellow-lime) for its title and figures. */
-.ml-map-chrome-top-left.side-panel.is-covered {
-  opacity: 0;
-  pointer-events: none !important;
-}
-.comuna-panel {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: var(--rail-x, 0px);
-  z-index: 2;
-  width: min(var(--side-w), 85vw);
-  box-sizing: border-box;
-  padding: 12px 14px;
-  overflow-y: auto;
-  background: var(--map-glass);
-  -webkit-backdrop-filter: blur(12px) saturate(140%);
-  backdrop-filter: blur(12px) saturate(140%);
-  border-right: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.35);
-  color: #d4d7db;
-  font-family: var(--font-sans);
-  font-weight: 400;
-  font-size: 12px;
-  --cp: #c6ff33;
-}
-.comuna-panel[hidden] {
-  display: none;
-}
-.cp-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 4px 0 10px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-.comuna-panel h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  font-size: 1.05rem;
-  color: var(--cp);
-}
-.comuna-panel h3 {
-  margin: 0 0 6px;
-  font-family: var(--font-display);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  font-size: 0.78rem;
-  color: color-mix(in srgb, var(--cp) 75%, #d4d7db);
-}
-.comuna-panel section {
-  padding: 10px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-.cp-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 2px 0;
-}
-.cp-row b {
-  font-weight: 600;
-  color: #e8e8e8;
-}
-.cp-close {
-  border: 0;
-  background: none;
-  color: var(--cp);
-  font-size: 20px;
-  line-height: 1;
-  padding: 0 4px;
-  cursor: pointer;
-}
-.cp-close:hover {
-  text-shadow: 0 0 6px var(--cp);
-}
-.cp-close:focus-visible {
-  outline: 2px solid var(--cp);
-  outline-offset: 2px;
-}
-/* Comuna panel: twice the side panel's width; info groups fold from their
-   header, coloured like the layer each comes from (Urbanization pink,
-   Puntos críticos magenta); the comuna name keeps the page accent. */
-.comuna-panel {
-  width: min(calc(var(--side-w) * 2), 92vw);
-  padding: 14px 18px;
-}
-.cp-group[data-section="growth"] { --gc: #ff0080; }
-.cp-group[data-section="hash"] { --gc: #ff00ff; }
-.cp-group[data-section="hydro"] { --gc: #00ffff; }
-.cp-group[data-section="base"] { --gc: #c6ff33; }
-.cp-group-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: 2px 0 6px;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  text-align: left;
-  font-family: var(--font-display);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  font-size: 0.82rem;
-  color: var(--gc, var(--cp));
-}
-.cp-group-head:focus-visible {
-  outline: 2px solid var(--gc, var(--cp));
-  outline-offset: 2px;
-}
-/* The sign: a line when open, a plus when closed. */
-.cp-sign {
-  position: relative;
-  flex: none;
-  width: 12px;
-  height: 12px;
-}
-.cp-sign::before,
-.cp-sign::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 5px;
-  width: 12px;
-  height: 2px;
-  border-radius: 1px;
-  background: var(--gc, var(--cp));
-  box-shadow: 0 0 5px color-mix(in srgb, var(--gc, var(--cp)) 60%, transparent);
-  transition: transform 0.2s ease;
-}
-.cp-sign::after {
-  transform: rotate(0deg);
-}
-.cp-group.is-closed .cp-sign::after {
-  transform: rotate(90deg);
-}
-.cp-group.is-closed .cp-group-body {
-  display: none;
-}
-.cp-group.is-closed {
-  padding-bottom: 6px;
-}
-/* Comuna panel groups: an × when open, turning into a + when closed. */
-.cp-group .cp-sign::before {
-  transform: rotate(45deg);
-}
-.cp-group .cp-sign::after {
-  transform: rotate(-45deg);
-}
-.cp-group.is-closed .cp-sign::before {
-  transform: rotate(0deg);
-}
-.cp-group.is-closed .cp-sign::after {
-  transform: rotate(90deg);
-}
-/* The × turns as one piece into the +: the strokes stay crossed (one flat,
-   one upright) and the whole sign rotates 45° when the group folds. */
-.cp-group .cp-sign::before,
-.cp-group.is-closed .cp-sign::before {
-  transform: rotate(0deg);
-}
-.cp-group .cp-sign::after,
-.cp-group.is-closed .cp-sign::after {
-  transform: rotate(90deg);
-}
-.cp-group .cp-sign {
-  transform: rotate(45deg);
-  transition: transform 0.25s ease;
-}
-.cp-group.is-closed .cp-sign {
-  transform: rotate(0deg);
-}
-@media (prefers-reduced-motion: reduce) {
-  .cp-group .cp-sign {
-    transition: none;
-  }
-}
-/* Comuna name larger in its panel. */
-.comuna-panel h2 {
-  font-size: 1.7rem;
-  line-height: 1.15;
-}
-.cp-head {
-  padding: 6px 0 14px;
-}
-
-/* Comuna panel group signs drawn like the layer sections' × (same 22 px
-   box, 16 px × 2 px strokes, glow); open ×, closed +. */
-.cp-sign {
-  width: 22px;
-  height: 22px;
-  border-radius: 4px;
-}
-.cp-sign::before,
-.cp-sign::after {
-  top: 50%;
-  left: 3px;
-  width: 16px;
-  height: 2px;
-  margin-top: -1px;
-  box-shadow: 0 0 6px color-mix(in srgb, var(--gc, var(--cp)) 60%, transparent);
-}
-.cp-group-head:hover .cp-sign {
-  background: color-mix(in srgb, var(--gc, var(--cp)) 12%, transparent);
-}
-/* Comuna panel group signs behave exactly like the layer sections': an ×
-   when open that collapses into a flat line when closed (strokes rotate
-   ±45° to 0°; the sign itself no longer turns). */
-.cp-group .cp-sign,
-.cp-group.is-closed .cp-sign {
-  transform: none;
-}
-.cp-group .cp-sign::before {
-  transform: rotate(45deg);
-  transition: transform 0.25s ease, opacity 0.25s ease;
-}
-.cp-group .cp-sign::after {
-  transform: rotate(-45deg);
-  transition: transform 0.25s ease, opacity 0.25s ease;
-}
-.cp-group.is-closed .cp-sign::before,
-.cp-group.is-closed .cp-sign::after {
-  transform: rotate(0deg);
-  opacity: 0.7;
-}
-/* The comuna panel's close × sized to the comuna name. */
-.cp-close {
-  font-size: 2rem;
-  line-height: 1;
-  padding: 0 4px 2px;
-  font-weight: 300;
-}
-/* Page links centred across the panel's width; the row stays centred as
-/* Rail card click area: only the band around the card's own label and the
-   front of its plane, so overlapping cards no longer steal each other's
-   clicks (the empty, overlapped top of a card lets clicks through). */
-.rail-card-main {
-  pointer-events: none;
-}
-.rail-card-main::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 6px;
-  height: 42px;
-  pointer-events: auto;
-  cursor: pointer;
-}
-.rail-card.is-active .rail-card-main::after {
-  height: 60px;
-}
-.rail-card-label {
-  pointer-events: auto;
-  cursor: pointer;
-}
-.rail-card {
-  pointer-events: none;
-}
-
-/* Side panel hidden: no card is selected; all collapse and dim alike. */
-.side-hidden .rail-card.is-active .rail-card-main canvas {
-  height: 74px !important;
-  opacity: 0.55;
-}
-.side-hidden .rail-card.is-active .rail-card-main[aria-pressed="false"] canvas {
-  opacity: 0.25;
-}
-.side-hidden .rail-card.is-active .rail-card-main::after {
-  height: 42px;
 }
 
 /* Methodology button pinned to the bottom of the Explore side panel, in the
@@ -2133,455 +1612,6 @@ body.on-explore .ml-map-loading {
   display: none !important;
 }
 body.on-explore { --ink-0: #15110d; background: #15110d; } /* the page token, so html.dark body's rule picks it up */
-/* Rail previews: drawn at one size and scale (the Province of Santiago),
-   so a collapsed card crops the empty margin instead of squashing the
-   drawing; every preview shows the province at the same scale. */
-.rail-card .rail-card-main canvas {
-  object-fit: cover;
-  object-position: center;
-}
-
-/* Comuna panel visuals (src/scripts/map-panels.js): a big headline figure
-   beside each graphic, like an infographic. */
-.comuna-panel .cp-big {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 46px;
-  line-height: 1;
-  letter-spacing: -0.01em;
-}
-.comuna-panel .cp-pc-lead p,
-.comuna-panel .cp-time-lead p,
-.comuna-panel .cp-growth-lead p {
-  margin: 6px 0 0;
-  font-size: 12px;
-  line-height: 1.45;
-  color: #c4c8cc;
-}
-.comuna-panel .cp-pc-lead b,
-.comuna-panel .cp-time-lead b,
-.comuna-panel .cp-growth-lead b {
-  font-weight: 600;
-  color: #e8e8e8;
-}
-/* Puntos críticos: headline on the left, one dot per point on the right. */
-.comuna-panel .cp-pc {
-  display: grid;
-  grid-template-columns: minmax(120px, 34%) 1fr;
-  gap: 16px;
-  align-items: start;
-  padding: 4px 0 2px;
-}
-.comuna-panel .cp-dots {
-  display: grid;
-  grid-template-columns: repeat(16, 1fr);
-  gap: 3px;
-}
-.comuna-panel .cp-dot {
-  aspect-ratio: 1;
-  border-radius: 2px; /* pixels, like the display font */
-  background: var(--c);
-}
-.comuna-panel .cp-dot.is-top {
-  box-shadow: 0 0 3px var(--c);
-}
-.comuna-panel .cp-dot.is-off,
-.comuna-panel .cp-legend i.is-off {
-  background: rgba(255, 255, 255, 0.12);
-}
-.comuna-panel .cp-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  margin-top: 10px;
-  font-size: 11px;
-  color: #c4c8cc;
-}
-.comuna-panel .cp-legend span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.comuna-panel .cp-legend i {
-  width: 9px;
-  height: 9px;
-  border-radius: 1.5px;
-  background: var(--c);
-}
-.comuna-panel .cp-legend b {
-  font-weight: 600;
-  color: #e8e8e8;
-}
-/* Ranking: the 32 comunas as dots, highest first, the open one lit. */
-.comuna-panel .cp-rank {
-  margin-top: 16px;
-}
-.comuna-panel .cp-rank-head,
-.comuna-panel .cp-rank-foot {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-}
-.comuna-panel .cp-rank-head b {
-  font-weight: 600;
-  color: #e8e8e8;
-}
-.comuna-panel .cp-rank-dots {
-  display: grid;
-  grid-template-columns: repeat(32, 1fr);
-  gap: 3px;
-  margin-top: 8px;
-}
-.comuna-panel .cp-rank-dots button {
-  display: block;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  cursor: pointer;
-  aspect-ratio: 1;
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.16);
-}
-.comuna-panel .cp-rank-dots button:not(.is-me):hover,
-.comuna-panel .cp-rank-dots button:not(.is-me):focus-visible {
-  background: rgba(255, 255, 255, 0.5);
-  outline: none;
-}
-.comuna-panel .cp-rank-dots button.is-me {
-  cursor: default;
-  background: var(--c);
-  box-shadow: 0 0 8px var(--c);
-  transform: scale(1.25);
-}
-.comuna-panel .cp-rank-foot {
-  margin-top: 5px;
-  font-size: 10px;
-  color: #9aa0a6;
-}
-/* Timeline 1541–2024: period bands, years built as a bar, mean as a marker. */
-.comuna-panel .cp-time-lead,
-.comuna-panel .cp-growth-lead {
-  display: flex;
-  align-items: flex-end;
-  gap: 14px;
-}
-.comuna-panel .cp-time-lead p,
-.comuna-panel .cp-growth-lead p {
-  margin: 0 0 3px;
-}
-.comuna-panel .cp-time-track {
-  position: relative;
-  height: 22px;
-  margin: 14px 6px 0;
-}
-.comuna-panel .cp-time-track > i {
-  position: absolute;
-  top: 9px;
-  height: 4px;
-  background: var(--c);
-  opacity: 0.35;
-}
-.comuna-panel .cp-time-range {
-  position: absolute;
-  top: 6px;
-  height: 10px;
-  min-width: 3px;
-  border-radius: 5px;
-  background: rgba(255, 255, 255, 0.35);
-}
-.comuna-panel .cp-time-mean {
-  position: absolute;
-  top: 1px;
-  width: 4px;
-  height: 20px;
-  margin-left: -2px;
-  border-radius: 2px;
-  background: var(--c);
-  box-shadow: 0 0 8px var(--c);
-}
-.comuna-panel .cp-time-axis {
-  position: relative;
-  height: 14px;
-  margin: 2px 6px 0;
-  font-size: 10px;
-  color: #9aa0a6;
-}
-.comuna-panel .cp-time-axis span {
-  position: absolute;
-  transform: translateX(-50%);
-}
-.comuna-panel .cp-time-axis span:first-child { left: 0; transform: none; }
-.comuna-panel .cp-time-axis span:last-child { right: 0; transform: none; }
-.comuna-panel .cp-note {
-  margin: 6px 0 0;
-  font-size: 10px;
-  color: #9aa0a6;
-}
-/* Built area over the whole time span (1541–2024). */
-.comuna-panel .cp-chart {
-  display: block;
-  width: calc(100% - 12px);
-  height: 110px;
-  margin: 14px 6px 0;
-  overflow: visible;
-}
-.comuna-panel .cp-chart-grid {
-  stroke: rgba(255, 255, 255, 0.08);
-  vector-effect: non-scaling-stroke;
-}
-.comuna-panel .cp-chart-fast {
-  fill: rgba(255, 255, 255, 0.07);
-}
-@media (max-width: 520px) {
-  .comuna-panel .cp-pc { grid-template-columns: 1fr; }
-}
-
-/* Comuna panel: the info groups as square tiles in two columns. Each keeps
-   its on/off sign in the header; a closed tile folds to its header. A tile
-   grows taller than square only if its content needs it. */
-.comuna-panel {
-  width: min(640px, 92vw);
-}
-.comuna-panel .cp-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  align-items: start;
-  padding-top: 12px;
-}
-.comuna-panel .cp-grid[hidden] {
-  display: none;
-}
-.comuna-panel .cp-grid.is-single {
-  grid-template-columns: minmax(0, 1fr);
-}
-.comuna-panel .cp-grid.is-single .cp-col:empty {
-  display: none;
-}
-/* Each column: tiles stacked with the same 10 px gap as between columns. */
-.comuna-panel .cp-col {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-width: 0;
-}
-.comuna-panel .cp-grid .cp-group {
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-  min-width: 0;
-  padding: 10px 12px 12px;
-  border: 1px solid color-mix(in srgb, var(--gc) 30%, transparent);
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--gc) 4%, rgba(0, 0, 0, 0.25));
-}
-.comuna-panel .cp-grid .cp-group-body {
-  display: flex;
-  flex-direction: column;
-  flex: 0 0 auto;
-}
-.comuna-panel .cp-grid .cp-group.is-closed .cp-group-body {
-  display: none;
-}
-/* Compact contents for the tiles. */
-.comuna-panel .cp-grid .cp-big {
-  font-size: 34px;
-}
-.comuna-panel .cp-grid .cp-pc {
-  grid-template-columns: 1fr;
-  gap: 8px;
-  padding: 0;
-}
-.comuna-panel .cp-grid .cp-pc-lead {
-  display: flex;
-  align-items: flex-end;
-  gap: 10px;
-}
-.comuna-panel .cp-grid .cp-pc-lead p {
-  margin: 0 0 2px;
-  font-size: 11px;
-  line-height: 1.35;
-}
-.comuna-panel .cp-grid .cp-dots {
-  grid-template-columns: repeat(20, 1fr);
-  gap: 2px;
-}
-.comuna-panel .cp-grid .cp-dot {
-  border-radius: 1.5px;
-}
-.comuna-panel .cp-grid .cp-legend {
-  gap: 2px 10px;
-  margin-top: 8px;
-  font-size: 10px;
-}
-.comuna-panel .cp-grid .cp-time-lead,
-.comuna-panel .cp-grid .cp-growth-lead {
-  gap: 10px;
-}
-.comuna-panel .cp-grid .cp-time-lead p,
-.comuna-panel .cp-grid .cp-growth-lead p {
-  font-size: 11px;
-  line-height: 1.35;
-}
-.comuna-panel .cp-grid .cp-chart {
-  height: 78px;
-  margin-top: 10px;
-}
-.comuna-panel .cp-grid .cp-note {
-  font-size: 9.5px;
-}
-/* The ranking sits at the bottom of each tile. */
-.comuna-panel .cp-grid .cp-rank {
-  margin-top: 12px;
-  padding-top: 0;
-  font-size: 11px;
-}
-.comuna-panel .cp-grid .cp-rank-head {
-  flex-wrap: wrap;
-}
-.comuna-panel .cp-grid .cp-rank-dots {
-  gap: 2px;
-}
-.comuna-panel .cp-grid .cp-rank-dots button {
-  border-radius: 1.5px;
-}
-.comuna-panel .cp-grid .cp-row {
-  margin-top: 6px;
-}
-@media (max-width: 640px) {
-  .comuna-panel .cp-grid { grid-template-columns: 1fr; }
-}
-
-/* Closed sections: small boxes with a "+" in a strip right under the comuna
-   name (src/scripts/map-panels.js moves them there), in the layer order. */
-.comuna-panel .cp-closed {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding-top: 12px;
-}
-.comuna-panel .cp-closed[hidden] {
-  display: none;
-}
-.comuna-panel .cp-closed > .cp-group {
-  padding: 0;
-  border: 1px solid color-mix(in srgb, var(--gc) 45%, transparent);
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--gc) 6%, rgba(0, 0, 0, 0.25));
-}
-.comuna-panel .cp-closed > .cp-group .cp-group-body {
-  display: none;
-}
-/* Its mark on the map, its name and a "+". */
-.comuna-panel .cp-closed .cp-group-head {
-  gap: 4px;
-  width: auto;
-  padding: 4px 4px 4px 8px;
-}
-.comuna-panel .cp-closed .cp-group-head:hover {
-  background: color-mix(in srgb, var(--gc) 14%, transparent);
-}
-/* Closed boxes show a "+" (the × strokes turn to 0° and 90°). */
-.comuna-panel .cp-closed .cp-group.is-closed .cp-sign::before {
-  transform: rotate(0deg);
-  opacity: 1;
-}
-.comuna-panel .cp-closed .cp-group.is-closed .cp-sign::after {
-  transform: rotate(90deg);
-  opacity: 1;
-}
-
-/* Comuna panel: each tile's layer switch, left of its ×. On = a circle,
-   off = a vertical line (like I/O). Sits over the header row. */
-.comuna-panel .cp-group {
-  position: relative;
-}
-.cp-group-head > span { display: flex; align-items: center; gap: 8px; }
-.cp-group-head .sk-mark { flex: none; }
-.cp-group-head .sk-mark > * { width: 20px; }
-.comuna-panel .cp-layer {
-  position: absolute;
-  top: 12px; /* level with the × (tile padding 10 + header padding 2) */
-  right: 40px;
-  width: 22px;
-  height: 22px;
-  padding: 0;
-  border: 0;
-  border-radius: 4px;
-  background: none;
-  cursor: pointer;
-}
-.comuna-panel .cp-layer[hidden],
-.comuna-panel .cp-closed .cp-layer {
-  display: none;
-}
-.comuna-panel .cp-layer:hover,
-.comuna-panel .cp-layer:focus-visible {
-  background: color-mix(in srgb, var(--gc) 12%, transparent);
-  outline: none;
-}
-.comuna-panel .cp-layer::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  box-sizing: border-box;
-  transform: translate(-50%, -50%);
-  transition: width 0.2s ease, height 0.2s ease, border-radius 0.2s ease;
-}
-/* A little smaller than the × and +, with the same glow.
-   On: a ring (slightly thicker stroke). */
-.comuna-panel .cp-layer[aria-pressed="true"]::before {
-  width: 13px;
-  height: 13px;
-  border: 2.5px solid var(--gc);
-  border-radius: 50%;
-  box-shadow: 0 0 6px color-mix(in srgb, var(--gc) 60%, transparent), inset 0 0 6px color-mix(in srgb, var(--gc) 60%, transparent);
-}
-/* Off: a horizontal line. */
-.comuna-panel .cp-layer[aria-pressed="false"]::before {
-  width: 13px;
-  height: 2px;
-  border: 0;
-  border-radius: 0;
-  background: var(--gc);
-  box-shadow: 0 0 6px color-mix(in srgb, var(--gc) 60%, transparent);
-}
-/* Header: the × at the top (not centred on a two-line title), so the
-   switch and the × always sit on one line. */
-.comuna-panel .cp-grid .cp-group-head {
-  align-items: flex-start;
-}
-.comuna-panel .cp-grid .cp-group-head > span {
-  padding-top: 3px;
-}
-/* Room for the switch so the title never runs under it. */
-.comuna-panel .cp-grid .cp-group-head > span {
-  padding-right: 30px;
-}
-
-/* The comuna panel's close button: the same × as the sections' (22 px box,
-   16 px x 2 px strokes, glow), in the panel's accent. */
-.comuna-panel .cp-close {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  font-size: 0;
-  line-height: 0;
-}
-.comuna-panel .cp-close .cp-sign::before {
-  transform: rotate(45deg);
-}
-.comuna-panel .cp-close .cp-sign::after {
-  transform: rotate(-45deg);
-}
-.comuna-panel .cp-close:hover {
-  text-shadow: none;
-}
-.comuna-panel .cp-close:hover .cp-sign {
-  background: color-mix(in srgb, var(--cp) 12%, transparent);
-}
 
 /* Side panel tab: about a fifth of the way down the side panel (--tab-top, set
    by src/scripts/map-panels.js), with a rounded arrow in the section colour:
@@ -2685,43 +1715,6 @@ ml-scrollytelling .story-model .sm-eg b {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #9aa0a6;
-}
-
-/* Comuna panel: socio-material (ISMT) group. */
-.cp-group[data-section="social"] { --gc: #c070ff; }
-.comuna-panel .cp-gse {
-  display: flex;
-  gap: 2px;
-  height: 20px;
-  margin: 12px 0 8px;
-}
-.comuna-panel .cp-gse i {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 2px;
-  min-width: 0;
-  font-style: normal;
-}
-.comuna-panel .cp-gse span {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink-0);
-}
-.comuna-panel .cp-gse i:nth-child(-n+2) span { color: var(--text-1); }
-.comuna-panel .cp-gse-key {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  font-size: 10px;
-  color: #c4c8cc;
-}
-.comuna-panel .cp-gse-key i {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 1px;
-  margin-right: 4px;
 }
 
 /* Findings: a small aside under a chapter's text. */
@@ -2839,7 +1832,6 @@ ml-scrollytelling .story-question {
   text-wrap: pretty;
 }
 
-
 /* ==========================================================================
    Design system (Dec 2026). One warm earth ramp, like the basemap:
    Santiago's dry hills at night. Three text roles, one accent: the title's
@@ -2858,7 +1850,6 @@ ml-scrollytelling .story-question {
   --text-3: #928676;  /* muted: 5.3:1 on ink-0, 5.0 on ink-1, 4.5 on ink-2 */
   --accent: #ffff00;  /* now: focus ring, current page, your place in the story */
   --accent-ink: #15110d;
-  --todo: #d9a441;    /* the author's "to fill" marks (Methodology) */
   /* Growth: when a place was built, oldest to newest */
   --g1: #9b00e8;
   --g2: #ff00ff;
@@ -3082,7 +2073,6 @@ html.dark body {
   white-space: nowrap; border: 0;
 }
 
-
 .ov-body .ov-title { color: var(--text-1) !important; }
 /* --- Explore: matched to the main page (Dec 2026) -----------------------
    One solid panel on the left (src/scripts/map-panels.js moves the picked
@@ -3107,11 +2097,11 @@ html.dark body {
   --rail-w: 296px;
   background: #15110d;
 }
-.has-layer-rail :is(.panel-section, .rail-card, .rail-pill-section) {
+.has-layer-rail :is(.panel-section, .rail-pill-section) {
   --map-accent: var(--text-2);
   --sec: var(--text-1);
 }
-.has-layer-rail :is(.layer-rail, .side-panel, .comuna-panel, .ml-map-controls) {
+.has-layer-rail :is(.layer-rail, .side-panel, .ml-map-controls) {
   background: var(--ink-1) !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
@@ -3184,12 +2174,7 @@ body.on-explore { --rail-w: 296px; }
 body.on-explore ml-map::before { background: var(--ink-1); border-right-color: var(--line); }
 
 /* Comuna picker. */
-.has-layer-rail .rail-comuna {
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--line);
-}
-.has-layer-rail .rail-comuna .ml-map-params-label { font: 500 12px var(--font-sans); color: var(--text-3); }
-.has-layer-rail :is(.rail-comuna, .side-panel) select {
+.has-layer-rail :is( .side-panel) select {
   height: 36px;
   padding: 0 8px;
   border: 1px solid var(--line-strong);
@@ -3198,76 +2183,7 @@ body.on-explore ml-map::before { background: var(--ink-1); border-right-color: v
   color: var(--text-1);
   font: 400 14px var(--font-sans);
 }
-.has-layer-rail :is(.rail-comuna, .side-panel) select option { background: var(--ink-1); color: var(--text-1); }
-
-/* The stack (layer-rail.js): each layer on a tilted plane like the main
-   page's Explore preview, pushed right; its name is a small chip over the
-   plane's left side. The picked group's chips are bright; layers switched
-   off are muted. Hovering the stack spreads the planes apart and lifts the
-   one under the cursor. */
-.has-layer-rail .rail-card-main {
-  display: block !important;
-  position: relative;
-  border-radius: var(--r-ctl);
-}
-.has-layer-rail .rail-card-label {
-  position: absolute !important;
-  inset: auto !important;
-  left: 0 !important;
-  top: 50% !important;
-  transform: translateY(-50%);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  max-width: 62%;
-  padding: 3px 7px !important;
-  border: 1px solid var(--line) !important;
-  border-radius: 4px !important;
-  background: rgba(17, 14, 11, 0.88) !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-  color: var(--text-2) !important;
-  font: 500 11px/1.25 var(--font-sans) !important;
-  text-transform: none !important;
-  letter-spacing: 0 !important;
-  white-space: nowrap;
-  pointer-events: auto;
-  transition: color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
-}
-.has-layer-rail .rail-card-label i { width: 7px; height: 7px; border-radius: 2px; flex: none; }
-.has-layer-rail .rail-card.is-active .rail-card-label { color: var(--text-1) !important; border-color: var(--line-strong) !important; }
-.has-layer-rail .rail-card-main[aria-pressed="false"] .rail-card-label { color: var(--text-3) !important; opacity: 1; }
-.has-layer-rail .rail-card-main[aria-pressed="false"] .rail-card-label i { opacity: 0.3; }
-.has-layer-rail .rail-card-main:hover .rail-card-label { color: var(--text-1) !important; border-color: var(--text-3) !important; }
-.has-layer-rail .rail-card-main::after { left: 0; right: 0; }
-.has-layer-rail .rail-card {
-  transition: transform var(--dur-2) var(--ease);
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .has-layer-rail .layer-rail-list:hover .rail-card { transform: translateY(calc((var(--i) - var(--mid, 4)) * 3px)); }
-  .has-layer-rail .layer-rail-list:hover .rail-card:hover { transform: translateY(calc((var(--i) - var(--mid, 4)) * 3px - 6px)); }
-}
-/* Home: back to the main page, beside the comuna picker. */
-.has-layer-rail .rail-comuna { display: flex; align-items: flex-end; gap: 8px; }
-.has-layer-rail .rail-comuna > .ml-map-params-row,
-.has-layer-rail .rail-comuna > :not(.rail-home) { flex: 1; min-width: 0; }
-.has-layer-rail .rail-home {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 10px 0 8px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-ctl);
-  color: var(--text-1);
-  font: 500 13px var(--font-sans);
-  text-decoration: none;
-  flex: none;
-  transition: background-color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
-}
-.has-layer-rail .rail-home:hover { background: var(--ink-2); border-color: var(--text-3); }
-.has-layer-rail .rail-home:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
+.has-layer-rail :is( .side-panel) select option { background: var(--ink-1); color: var(--text-1); }
 
 /* Section heads and labels: sentence case, Oxanium, primary text. */
 .has-layer-rail :is(.panel-section-title, .map-title, .rail-pills-head) {
@@ -3366,17 +2282,13 @@ body.on-explore ml-map::before { background: var(--ink-1); border-right-color: v
 .has-layer-rail .ml-map-controls .ml-control-btn:hover { background: var(--ink-2) !important; color: var(--text-1) !important; }
 
 /* Focus: the site's ring everywhere in the panel. */
-.has-layer-rail :is(.layer-rail, .comuna-panel, .ml-map-controls) :is(a, button, select, label):focus-visible,
+.has-layer-rail :is(.layer-rail, .ml-map-controls) :is(a, button:not(.rail-card-main), select, label):focus-visible,
 .has-layer-rail .period-pill:has(input:focus-visible) {
   outline: 2px solid var(--accent) !important;
   outline-offset: 2px !important;
 }
 
-/* The comuna panel opens beside the layer panel. */
-.has-layer-rail .comuna-panel { left: var(--rail-x, 0px); border-right: 1px solid var(--line) !important; }
-
 /* Layers button: phones only. */
-.layers-toggle { display: none; }
 
 @media (max-width: 640px) {
   /* Map first; the panel is a sheet from the bottom, opened by "Layers". */
@@ -3399,25 +2311,6 @@ body.on-explore ml-map::before { background: var(--ink-1); border-right-color: v
     visibility: visible;
     transition: transform var(--dur-2) var(--ease);
   }
-  .has-layer-rail .layers-toggle {
-    position: absolute;
-    left: 50%;
-    bottom: 48px;
-    z-index: 5;
-    display: inline-flex;
-    align-items: center;
-    height: 40px;
-    padding: 0 20px;
-    transform: translateX(-50%);
-    border: 1px solid var(--line-strong);
-    border-radius: 999px;
-    background: var(--text-1);
-    color: var(--ink-0);
-    font: 500 14px var(--font-sans);
-    cursor: pointer;
-  }
-  .has-layer-rail .layer-rail.is-sheet-open ~ .layers-toggle { bottom: calc(72svh + 12px); }
-  .has-layer-rail .comuna-panel { left: 0; width: 100%; }
   body.on-explore ml-map { --rail-x: 0px; }
   body.on-explore ml-map::before { display: none; }
 }
@@ -3441,14 +2334,6 @@ body.on-explore ml-map::before { background: var(--ink-1); border-right-color: v
   .has-layer-rail .ml-map-chrome-top-left.side-panel.is-floating { left: calc(var(--rail-x, 0px) + 8px) !important; }
   body.on-explore ml-map { --rail-x: 308px; }
   body.on-explore ml-map::before { display: none; }
-  .has-layer-rail .comuna-panel {
-    top: 12px !important;
-    bottom: auto !important;
-    left: calc(var(--rail-x, 0px) + 8px);
-    max-height: calc(100% - 24px);
-    border: 1px solid var(--line) !important;
-    border-radius: var(--r-card);
-  }
 }
 
 /* Hide button in the settings card's header (map-panels.js): the card goes
@@ -3473,26 +2358,10 @@ body.on-explore ml-map::before { background: var(--ink-1); border-right-color: v
 .has-layer-rail .side-panel.is-floating.is-collapsed { display: none !important; }
 .has-layer-rail .side-panel.is-merged .panel-hide { display: none; }
 
-/* Cards of one group sit 40 px apart, room for a two-line name. */
-.has-layer-rail .rail-card[data-section] + .rail-card[data-section] { margin-top: -22px; }
-.has-layer-rail :is(.rail-card[data-section="hydro"] + .rail-card[data-section="hydro"], .rail-card[data-section="base"] + .rail-card[data-section="base"], .rail-card[data-section="social"] + .rail-card[data-section="social"], .rail-card[data-section="criticos"] + .rail-card[data-section="criticos"], .rail-card[data-section="hash"] + .rail-card[data-section="hash"]) { margin-top: -34px; }
-/* The lift is the hover feedback: no box behind the hovered row. */
-.has-layer-rail .rail-card-main:hover { background: none !important; }
-
 /* Switching a layer off drops its plane a little as it fades; on, it slides
    back into place. */
-.has-layer-rail .rail-card-main canvas {
-  transition: opacity var(--dur-2) var(--ease), transform var(--dur-2) var(--ease);
-}
-.has-layer-rail .rail-card-main[aria-pressed="false"] canvas { transform: translateY(5px); }
-@media (prefers-reduced-motion: reduce) {
-  .has-layer-rail .rail-card-main[aria-pressed="false"] canvas { transform: none; }
-  .has-layer-rail .rail-card, .has-layer-rail .rail-card-main canvas { transition: none; }
-}
 
 body.on-explore ml-map { background: #15110d; }
-/* Each stack drawing fades in once it is drawn (layer-rail.js .is-drawn). */
-.has-layer-rail .rail-card:not(.is-drawn) .rail-card-main canvas { opacity: 0 !important; }
 
 /* Period toggles: one row each (no lone pill), swatch and years on the
    left, a check on the right that is filled when the period is on, like
@@ -3534,21 +2403,6 @@ body.on-explore ml-map { background: #15110d; }
 
 /* Layer chips on the stack: the same look as the period toggles (hairline,
    8 px corners, swatch, 12 px), laid over the left of each plane. */
-.has-layer-rail .rail-card-label {
-  min-height: 24px;
-  padding: 2px 8px !important;
-  gap: 8px;
-  border: 1px solid var(--line-strong) !important;
-  border-radius: var(--r-ctl) !important;
-  background: var(--ink-2) !important;
-  font: 500 12px/1.2 var(--font-sans) !important;
-  color: var(--text-1) !important;
-  box-sizing: border-box;
-}
-.has-layer-rail .rail-card-label i { width: 10px; height: 10px; border-radius: 2px; }
-.has-layer-rail .rail-card-main[aria-pressed="false"] .rail-card-label { background: var(--ink-1) !important; border-color: var(--line) !important; color: var(--text-3) !important; }
-.has-layer-rail .rail-card.is-active .rail-card-label { border-color: var(--text-2) !important; }
-.has-layer-rail .rail-card-main:hover .rail-card-label { border-color: var(--text-1) !important; }
 .has-layer-rail .rail-pill, .has-layer-rail .rail-pill * { font-weight: 500 !important; }
 
 /* --- Risk page: matched to Explore and the main page (Dec 2026) ---------
@@ -4076,7 +2930,6 @@ ml-scrollytelling .scrolly-chapter.align-left .chapter-content { transform: none
   ml-scrollytelling .scrolly-chapter.align-left .chapter-content:not(.is-seen) { translate: 0 8px; }
 }
 
-
 /* North arrow and scale bar: on the map, bottom left of its open part; the
    legend card holds only the legend, and only when it applies. */
 ml-scrollytelling > .scrolly-map-container > #map-compass {
@@ -4230,8 +3083,6 @@ ml-scrollytelling .scrolly-footer {
 }
 ml-scrollytelling .scrolly-footer p { max-width: 560px; margin: 0; margin-left: max(0px, calc((100% - 680px) / 2)); font: 400 13px/1.6 var(--font-sans); }
 ml-scrollytelling .scrolly-footer a { color: var(--text-2) !important; }
-/* Explore: Home is the arrow alone, a square control. */
-.has-layer-rail .rail-home { justify-content: center; width: 36px; padding: 0; }
 
 /* ==========================================================================
    One design language for every page (Dec 2026)
@@ -4397,11 +3248,15 @@ ml-scrollytelling .story-scroll-cue {
   transform: translateX(-50%) !important;
   animation: none !important;
   font: 500 13px/1 var(--font-sans) !important;
-  color: var(--text-2) !important;
+  color: var(--text-1) !important;
+  /* (On the map the city can lie under it.) */
+  padding: 8px 12px;
+  border-radius: var(--r-ctl);
+  background: color-mix(in srgb, var(--ink-0) 82%, transparent);
 }
 
 /* One focus ring everywhere: the accent. */
-:is(.rail-btn, .story-home, .rail-home, .panel-hide, .panel-switch, .side-panel-method a, .comuna-panel button, .site-footer a, .ov-toc a, .lost-pages a):focus-visible {
+:is(.rail-btn, .story-home, .panel-hide, .panel-switch, .side-panel-method a, .site-footer a, .ov-toc a, .lost-pages a):focus-visible {
   outline: 2px solid var(--accent) !important;
   outline-offset: 2px !important;
 }
@@ -4450,70 +3305,6 @@ ml-map .maplibregl-ctrl-attrib-button { filter: invert(0.85); }
 .has-layer-rail .panel-section .panel-switch[aria-checked="true"]::after { transform: translateX(12px) !important; background: var(--text-1) !important; }
 .has-layer-rail .panel-section .panel-switch:hover { background: var(--ink-2); border-color: var(--text-3); }
 .has-layer-rail .ml-map-params input[type="checkbox"] { accent-color: var(--text-1); }
-
-/* Explore, phones: Home on the map, top left, as on the other pages. */
-.has-layer-rail > .map-home-phone { display: none; }
-@media (max-width: 640px) {
-  .has-layer-rail > .map-home-phone {
-    display: inline-flex;
-    position: absolute;
-    top: 12px;
-    left: 12px;
-    z-index: 5;
-    background: var(--ink-1);
-  }
-}
-
-/* Explore: the comuna panel in the site's materials. Its sections keep the
-   colour of the data they come from as a 2 px edge; controls are neutral. */
-.comuna-panel { --cp: var(--text-1); }
-.comuna-panel .cp-group[data-section="growth"] { --gc: #ff4d94; }
-.comuna-panel .cp-group[data-section="hash"] { --gc: var(--risk); }
-.comuna-panel .cp-group[data-section="hydro"] { --gc: var(--drain); }
-.comuna-panel .cp-group[data-section="base"] { --gc: #9aa4ac; }
-.comuna-panel .cp-group[data-section="social"] { --gc: var(--people); }
-.comuna-panel .cp-head { border-bottom-color: var(--line); }
-.comuna-panel h2 {
-  font-family: var(--font-display) !important;
-  font-weight: 600 !important;
-  font-size: 1.5rem !important;
-  text-transform: none !important;
-  letter-spacing: 0 !important;
-  color: var(--text-1) !important;
-}
-.comuna-panel h3 { font-weight: 500 !important; text-transform: none !important; letter-spacing: 0 !important; color: var(--text-2) !important; }
-.comuna-panel .cp-group-head {
-  font-family: var(--font-sans) !important;
-  font-weight: 500 !important;
-  font-size: 0.875rem !important;
-  text-transform: none !important;
-  letter-spacing: 0 !important;
-  color: var(--text-1) !important;
-}
-.comuna-panel .cp-grid .cp-group {
-  border: 1px solid var(--line);
-  border-radius: var(--r-card);
-  background: var(--ink-1);
-}
-.comuna-panel .cp-closed > .cp-group {
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-ctl);
-  background: var(--ink-1);
-}
-.comuna-panel .cp-closed .cp-group-head:hover,
-.comuna-panel .cp-close:hover .cp-sign,
-.comuna-panel .cp-layer:is(:hover, :focus-visible) { background: var(--ink-2); }
-.comuna-panel .cp-sign::before,
-.comuna-panel .cp-sign::after { background: var(--text-2) !important; box-shadow: none !important; }
-.comuna-panel :is(.cp-group-head, .cp-close):hover .cp-sign::before,
-.comuna-panel :is(.cp-group-head, .cp-close):hover .cp-sign::after { background: var(--text-1) !important; }
-.comuna-panel .cp-layer::before { box-shadow: none !important; }
-.comuna-panel .cp-layer[aria-pressed="true"]::before { border: 2px solid var(--text-2) !important; }
-.comuna-panel .cp-layer[aria-pressed="false"]::before { background: var(--text-3) !important; }
-.comuna-panel .cp-big { font-weight: 600 !important; }
-.comuna-panel :is(.cp-time-mean, .cp-dot, .cp-rank-dots button) { box-shadow: none !important; }
-.comuna-panel .cp-row b { color: var(--text-1); }
-.comuna-panel :is(.cp-note, .cp-legend, .cp-rank-foot, .cp-rank-head, .cp-time-axis, .cp-gse-key) { font-size: 12px !important; color: var(--text-3) !important; }
 
 /* Muted labels on cards: never under 12 px. */
 ml-scrollytelling .story-kicker,

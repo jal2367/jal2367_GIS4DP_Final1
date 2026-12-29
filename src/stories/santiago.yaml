@@ -23,15 +23,9 @@ config:
   bearing: -20
   interactive: false   # scrolling moves the story, not the map
 
-# Patterns, the same as on the Santiago Map (src/maps/full-page.yaml):
-# a very dense square grid in each period colour, almost solid (public/img/).
+# Patterns (grid-1 to grid-5), the same as on the Explore map: a very dense
+# square grid in each period colour, almost solid (src/scripts/map-start.js).
 # Each period also has a glowing edge (-glow and -line).
-images:
-  grid-1: { url: "/img/grid-1.png", pixelRatio: 2 }
-  grid-2: { url: "/img/grid-2.png", pixelRatio: 2 }
-  grid-3: { url: "/img/grid-3.png", pixelRatio: 2 }
-  grid-4: { url: "/img/grid-4.png", pixelRatio: 2 }
-  grid-5: { url: "/img/grid-5.png", pixelRatio: 2 }
 
 # The five periods, the same mesh colours, filters and sizes as the Growth
 # Periods map, draped over the terrain.
@@ -411,7 +405,7 @@ layers:
       visibility: none
     paint:
       circle-color: "#2f8fff"
-      circle-radius: ["interpolate", ["linear"], ["zoom"], 10, ["*", 17, ["sqrt", ["get", "Density_km_per_km2"]]], 13, ["*", 46, ["sqrt", ["get", "Density_km_per_km2"]]]]
+      circle-radius: ["interpolate", ["linear"], ["zoom"], 9, ["*", 8, ["sqrt", ["get", "Density_km_per_km2"]]], 10, ["*", 17, ["sqrt", ["get", "Density_km_per_km2"]]], 13, ["*", 46, ["sqrt", ["get", "Density_km_per_km2"]]]]
       circle-blur: 1
       circle-opacity: 0
       circle-pitch-alignment: map
@@ -423,7 +417,7 @@ layers:
       visibility: none
     paint:
       circle-color: "#2f8fff"
-      circle-radius: ["interpolate", ["linear"], ["zoom"], 10, ["*", 8, ["sqrt", ["get", "Density_km_per_km2"]]], 13, ["*", 22, ["sqrt", ["get", "Density_km_per_km2"]]]]
+      circle-radius: ["interpolate", ["linear"], ["zoom"], 9, ["*", 4, ["sqrt", ["get", "Density_km_per_km2"]]], 10, ["*", 8, ["sqrt", ["get", "Density_km_per_km2"]]], 13, ["*", 22, ["sqrt", ["get", "Density_km_per_km2"]]]]
       circle-blur: 0.15
       circle-opacity: 0
       circle-stroke-color: "#8fbcff"
@@ -469,7 +463,7 @@ layers:
       visibility: none
     paint:
       circle-color: "#ffdcff"
-      circle-radius: ["interpolate", ["linear"], ["zoom"], 10, 12, 13, 24]
+      circle-radius: ["interpolate", ["linear"], ["zoom"], 9, 7, 10, 12, 13, 24]
       circle-blur: 1
       circle-opacity: 0.4
       circle-stroke-width: 0
@@ -482,7 +476,7 @@ layers:
       visibility: none
     paint:
       circle-color: "#7a2a80"
-      circle-radius: ["interpolate", ["linear"], ["zoom"], 10, 2.4, 13, 5]
+      circle-radius: ["interpolate", ["linear"], ["zoom"], 9, 1.4, 10, 2.4, 13, 5]
       circle-opacity: 1
       circle-stroke-color: "#15110d"
       circle-stroke-width: 1
@@ -496,7 +490,7 @@ layers:
       visibility: none
     paint:
       circle-color: "#b727bb"
-      circle-radius: ["interpolate", ["linear"], ["zoom"], 10, 3, 13, 6]
+      circle-radius: ["interpolate", ["linear"], ["zoom"], 9, 1.8, 10, 3, 13, 6]
       circle-opacity: 1
       circle-stroke-color: "#15110d"
       circle-stroke-width: 1
@@ -510,7 +504,7 @@ layers:
       visibility: none
     paint:
       circle-color: "#ff52ff"
-      circle-radius: ["interpolate", ["linear"], ["zoom"], 10, 3.8, 13, 7.5]
+      circle-radius: ["interpolate", ["linear"], ["zoom"], 9, 2.3, 10, 3.8, 13, 7.5]
       circle-opacity: 1
       circle-stroke-color: "#15110d"
       circle-stroke-width: 1.25
@@ -524,7 +518,7 @@ layers:
       visibility: none
     paint:
       circle-color: "#ffdcff"
-      circle-radius: ["interpolate", ["linear"], ["zoom"], 10, 4.8, 13, 9.5]
+      circle-radius: ["interpolate", ["linear"], ["zoom"], 9, 2.9, 10, 4.8, 13, 9.5]
       circle-opacity: 1
       circle-stroke-color: "#15110d"
       circle-stroke-width: 1.5
@@ -863,9 +857,10 @@ chapters:
       2026 showed.</p>
       <h3>How risk is measured here</h3>
       <p>The hazard is read where it already appears: the puntos críticos de
-      invierno, the places SENAPRED expects to flood each winter, weighted by risk
-      level (Bajo, low, 0.5; Medio, medium, 1; Alto, high, 3; Muy Alto, very high, 8). Each period of growth opens with
-      its <b>risk today</b>: these risk-weighted points per km² built.</p>
+      invierno, the places SENAPRED expects to flood each winter. A point counts by
+      its risk level: low (Bajo) 0.5, medium (Medio) 1, high (Alto) 3, very high
+      (Muy Alto) 8. Each period of growth opens with its <b>risk today</b>: these
+      risk-weighted points per km² built.</p>
     center: [-70.66, -33.47]
     zoom: 10.1
     pitch: 55
@@ -1171,7 +1166,7 @@ chapters:
       metropolitan plan, the Plan Regulador Intercomunal de Santiago (PRIS) in 1960
       (Munizaga 1980; Eliash 2020). Growth began to clearly outpace infrastructure,
       as the city expanded over agricultural land to the south and west.</p>
-      <p class="story-risk"><b>Risk today.</b> 5.7 risk-weighted puntos críticos per km² built, more than twice the older city, and half of them Alto or Muy Alto. The city built fast for the migrants is where the drains fail most.</p>
+      <p class="story-risk"><b>Risk today.</b> 5.7 risk-weighted puntos críticos per km² built, more than twice the older city, and half of the points are of high or very high risk. The city built fast for the migrants is where the drains fail most.</p>
     center: [-70.65, -33.47]   # the centre of what the chapter shows (the map shifts right of the column)
     zoom: 11.19
     pitch: 55
