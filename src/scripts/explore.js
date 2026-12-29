@@ -50,8 +50,8 @@ const LENSES = [
   {
     id: "drains", section: "hydro",
     show: { [DRAIN]: (part) => part === "Collector", [DENSITY]: all, [CITY]: all }, quiet: 0.3,
-    say: () => [h("b", {}, `Santiago has ${num(comunaNamed("Santiago").drains, 1)} km of storm collector for each km² built, Lo Barnechea ${num(comunaNamed("Lo Barnechea").drains, 1)}.`), " Comunas that were built fast have the thinnest networks."],
-    of: (c) => [h("b", {}, c.name), ` has ${num(c.drains, 1)} km of storm collector per km² built, the ${place(c, (x) => x.drains, ["densest", "thinnest", -1])} network of the ${total}. It was the ${place(c, (x) => x.pace, ["fastest", "slowest", -1])} to be built.`],
+    say: () => [h("b", {}, `Santiago has ${num(comunaNamed("Santiago").drains, 1)} km of storm collector for each km² built, Lo Barnechea ${num(comunaNamed("Lo Barnechea").drains, 1)}.`), " Older comunas tend to have denser networks."],
+    of: (c) => [h("b", {}, c.name), ` has ${num(c.drains, 1)} km of storm collector per km² built, the ${place(c, (x) => x.drains, ["densest", "thinnest", -1])} network of the ${total}. By its mean year built, it is the ${place(c, (x) => x.year, ["oldest", "newest", 1])}.`],
     chapter: ["scatter", "Fast growth, thin drainage"],
   },
   {

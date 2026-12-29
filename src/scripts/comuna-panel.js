@@ -101,7 +101,10 @@ function agePart(p) {
 function pacePart(p) {
   const pts = String(p.Built_series || "").split(";").map((t) => t.split(":").map(Number)).filter(([y, v]) => y && !Number.isNaN(v));
   const steps = pts.slice(1).map(([y, v], i) => ({ a: pts[i][0], b: y, rate: ((v - pts[i][1]) * 100) / (y - pts[i][0]) }));
-  const fast = steps.length ? steps.reduce((m, s) => (s.rate > m.rate ? s : m)) : null;
+  // The step to 2000 joins two sources, plans of the city and satellite maps,
+  // and part of it is only that (Methodology, "Limitations"): not a pace.
+  const paces = steps.filter((s) => s.b !== 2000), fast = paces.length ? paces.reduce((m, s) => (s.rate > m.rate ? s : m)) : null;
+  const steeper = fast && steps.some((s) => s.rate > fast.rate);
   const W = 480, H = 96, max = Math.max(...pts.map((d) => d[1]), 0.01);
   const x = (y) => ((Math.min(TO, Math.max(FROM, y)) - FROM) / (TO - FROM)) * W, y = (v) => H - 2 - (v / max) * (H - 8);
   const line = pts.length ? [[pts[0][0], 0], ...pts, [TO, pts.at(-1)[1]]].map(([yr, v], i) => `${i ? "L" : "M"}${x(yr).toFixed(1)},${y(v).toFixed(1)}`).join("") : "";
@@ -112,7 +115,7 @@ function pacePart(p) {
       ${fast ? `<rect class="cp-fast" x="${x(fast.a)}" width="${Math.max(2, x(fast.b) - x(fast.a))}" y="0" height="${H}"/>` : ""}
       <path d="${line}L${W},${H}L${x(pts[0][0])},${H}Z" fill="url(#${id})" opacity="0.35"/><path d="${line}" fill="none" stroke="url(#${id})" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
     ${YEARS}` : ""}
-    ${fast ? `<p class="cp-note">Fastest from ${fast.a} to ${fast.b}, the lighter band: ${num(fast.rate)} hectares a year.</p>` : ""}`;
+    ${fast ? `<p class="cp-note">Fastest from ${fast.a} to ${fast.b}, the lighter band: ${num(fast.rate)} hectares a year.${steeper ? " The step to 2000 is steeper, but part of it is the change from city plans to satellite maps." : ""}</p>` : ""}`;
 }
 
 // Who lives there: its households by socio-economic group (GSE, ABC1 the
